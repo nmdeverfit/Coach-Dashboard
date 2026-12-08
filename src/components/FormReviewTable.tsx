@@ -11,7 +11,7 @@ import { clientsInWeek } from '../lib/week';
 import { sideIsSidebar, useStore } from '../state/store';
 import { ClientCell, HEAD, reducedMotion, SectionHeader } from './ClientListParts';
 import { DraftReminderButton } from './drawer/SessionsBodies';
-import { FormDetailsDialog } from './FormDetailsDialog';
+import { FormDetailsDrawer } from './FormDetailsDrawer';
 import { Tooltip } from './Tooltip';
 
 /**
@@ -19,7 +19,7 @@ import { Tooltip } from './Tooltip';
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
  * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
  * first; Compare responses, disabled with only one, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
- * A row opens Form details (`FormDetailsDialog`, the user's call): the form's preview and its buttons; ✓ completes the Respond
+ * A row opens Form details (`FormDetailsDrawer`, the user's call): the form's preview and its buttons; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
 
@@ -76,10 +76,7 @@ export function FormReviewTable({ query }: { query: string }) {
         empty={past ? 'Overdue forms are today’s.' : query ? 'No overdue form matches your search.' : 'No forms are overdue.'}
       />
       <Section title="Reviewed today" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} onOpen={setDetails} openKey={details} empty="Forms you mark as reviewed today move here." />
-      {(() => {
-        const row = rows.find((r) => rowKey(r) === details);
-        return row ? <FormDetailsDialog row={row} onClose={() => setDetails(null)} /> : null;
-      })()}
+      <FormDetailsDrawer row={rows.find((r) => rowKey(r) === details) ?? null} onClose={() => setDetails(null)} />
     </div>
   );
 }

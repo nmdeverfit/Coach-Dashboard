@@ -134,8 +134,9 @@ the same change.
   with one response, then ✓ Mark form as reviewed, the user's call), Overdue (every form past its
   due date with nothing sent, the at-risk clients' and Leo's; Draft a reminder as on the Booking tab, which opens Olly
   with `formReminderDraft`, the Remind panel's draft, via `OllyRequest.formName`, the user's call) and Reviewed today.
-  A row opens Form details (`FormDetailsDialog`, the user's call, no frame): a 760 px popup titled "Form details", the
-  client's avatar with "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
+  A row opens Form details (`FormDetailsDrawer`, the user's call, no frame): the 720 px drawer from the right like the
+  to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
+  row swaps it), the to-do panel's title block: the client's avatar with "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
   review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
   questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Compare responses (disabled with one) · Send
   message · Mark form as reviewed (Undo review once reviewed), or Send message · Draft a reminder; ✓ completes the Respond
