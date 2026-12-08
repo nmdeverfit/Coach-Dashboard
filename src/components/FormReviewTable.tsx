@@ -17,7 +17,7 @@ import { Tooltip } from './Tooltip';
  * The client list's Form to review tab (the user's call, no frame): one row per form, with the columns of the client
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
  * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
- * first; Compare responses with 2 or more, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
+ * first; Compare responses, disabled with only one, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
  * A row opens its to-do's panel (Respond, or Remind for Leo), else the client on the Form tab; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
@@ -171,19 +171,18 @@ function FormRowView({ row, cols }: { row: FormRow; cols: Cols }) {
           <DraftReminderButton onClick={() => openOlly(client.id, { mode: 'draft', formName: row.form })} />
         ) : (
           <>
-            {canCompare && (
-              <button
-                type="button"
-                aria-label="Compare responses"
-                onClick={() => showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
-                className={`${ICON_BASE} bg-white hover:bg-surface-secondary`}
-              >
-                <img src={iconCompare} alt="" width={18} height={18} />
-                <Tooltip end label="Compare responses" />
-              </button>
-            )}
-            {/* Holds Compare's place, so every row's ✓ lines up. */}
-            {!canCompare && <span className="size-8" aria-hidden />}
+            {/* Compare shows on every submitted form; with one response it is disabled, as there is nothing to set
+                beside it (the user's call). */}
+            <button
+              type="button"
+              aria-label="Compare responses"
+              aria-disabled={!canCompare || undefined}
+              onClick={() => canCompare && showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
+              className={`${ICON_BASE} ${canCompare ? 'bg-white hover:bg-surface-secondary' : 'cursor-not-allowed border-black/10 bg-surface-secondary'}`}
+            >
+              <img src={iconCompare} alt="" width={18} height={18} className={canCompare ? '' : 'opacity-40'} />
+              <Tooltip end label={canCompare ? 'Compare responses' : 'Needs 2 or more responses to compare'} />
+            </button>
             {row.todoId && (
               <button
                 type="button"

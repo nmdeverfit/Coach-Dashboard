@@ -129,8 +129,9 @@ the same change.
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
   user's call).
-  Sections: Waiting for review (longest wait first; Compare responses icon with 2 or more responses, toasting the new
-  tab as the panel's Compare response does, then ✓ Mark form as reviewed, the user's call), Overdue (every form past its
+  Sections: Waiting for review (longest wait first; Compare responses icon, toasting the new
+  tab as the panel's Compare response does, disabled (greyed, hover "Needs 2 or more responses to compare") on a form
+  with one response, then ✓ Mark form as reviewed, the user's call), Overdue (every form past its
   due date with nothing sent, the at-risk clients' and Leo's; Draft a reminder as on the Booking tab, which opens Olly
   with `formReminderDraft`, the Remind panel's draft, via `OllyRequest.formName`, the user's call) and Reviewed today.
   A row opens its to-do's panel (Respond; Remind for Leo), else the client on the Form tab; ✓ completes the Respond
