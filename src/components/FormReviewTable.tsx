@@ -11,6 +11,7 @@ import { clientsInWeek } from '../lib/week';
 import { sideIsSidebar, useStore } from '../state/store';
 import { ClientCell, HEAD, reducedMotion, SectionHeader } from './ClientListParts';
 import { DraftReminderButton } from './drawer/SessionsBodies';
+import { FormDetailsDialog } from './FormDetailsDialog';
 import { Tooltip } from './Tooltip';
 
 /**
@@ -18,7 +19,7 @@ import { Tooltip } from './Tooltip';
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
  * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
  * first; Compare responses, disabled with only one, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
- * A row opens its to-do's panel (Respond, or Remind for Leo), else the client on the Form tab; ✓ completes the Respond
+ * A row opens Form details (`FormDetailsDialog`, the user's call): the form's preview and its buttons; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
 
@@ -30,6 +31,8 @@ type Cols = typeof WIDE;
 export function FormReviewTable({ query }: { query: string }) {
   const { state } = useStore();
   const [open, setOpen] = useState({ waiting: true, overdue: true, reviewed: true });
+  // The row whose Form details popup is open, by client and form.
+  const [details, setDetails] = useState<string | null>(null);
   const cols = sideIsSidebar(state) ? COMPACT : WIDE;
   const past = state.weekOffset !== 0;
   // Forms waiting on review are today's queue; a past week's were reviewed long since.
@@ -58,6 +61,8 @@ export function FormReviewTable({ query }: { query: string }) {
         cols={cols}
         open={open.waiting}
         onToggle={toggle('waiting')}
+        onOpen={setDetails}
+        openKey={details}
         empty={past ? 'Forms to review are today’s queue; this week’s were all reviewed.' : query ? 'No waiting form matches your search.' : 'No forms are waiting for review.'}
       />
       <Section
@@ -66,21 +71,47 @@ export function FormReviewTable({ query }: { query: string }) {
         cols={cols}
         open={open.overdue}
         onToggle={toggle('overdue')}
+        onOpen={setDetails}
+        openKey={details}
         empty={past ? 'Overdue forms are today’s.' : query ? 'No overdue form matches your search.' : 'No forms are overdue.'}
       />
-      <Section title="Reviewed today" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} empty="Forms you mark as reviewed today move here." />
+      <Section title="Reviewed today" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} onOpen={setDetails} openKey={details} empty="Forms you mark as reviewed today move here." />
+      {(() => {
+        const row = rows.find((r) => rowKey(r) === details);
+        return row ? <FormDetailsDialog row={row} onClose={() => setDetails(null)} /> : null;
+      })()}
     </div>
   );
 }
 
-function Section({ title, rows, cols, open, onToggle, empty }: { title: string; rows: FormRow[]; cols: Cols; open: boolean; onToggle: () => void; empty: string }) {
+const rowKey = (r: FormRow) => `${r.client.id}:${r.form}`;
+
+function Section({
+  title,
+  rows,
+  cols,
+  open,
+  onToggle,
+  empty,
+  onOpen,
+  openKey,
+}: {
+  title: string;
+  rows: FormRow[];
+  cols: Cols;
+  open: boolean;
+  onToggle: () => void;
+  empty: string;
+  onOpen: (key: string) => void;
+  openKey: string | null;
+}) {
   return (
     <section>
       <SectionHeader title={title} count={rows.length} open={open} onToggle={onToggle} />
       {open && (
         <div className="mt-2">
           {rows.length ? (
-            rows.map((r) => <FormRowView key={`${r.client.id}:${r.form}`} row={r} cols={cols} />)
+            rows.map((r) => <FormRowView key={rowKey(r)} row={r} cols={cols} selected={openKey === rowKey(r)} onOpen={() => onOpen(rowKey(r))} />)
           ) : (
             <p className="px-4 py-4 text-[13px] leading-[1.5] text-ink-muted">{empty}</p>
           )}
@@ -101,14 +132,13 @@ function formMeta(row: FormRow) {
   return parts.filter(Boolean).join(' | ');
 }
 
-function FormRowView({ row, cols }: { row: FormRow; cols: Cols }) {
-  const { state, selectTodo, selectClient, toggleComplete, showToast, openOlly } = useStore();
+function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols; selected: boolean; onOpen: () => void }) {
+  const { toggleComplete, showToast, openOlly } = useStore();
   const { client } = row;
   const ref = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const overdue = row.kind === 'overdue';
-  const selected = row.todoId ? state.selectedTodoId === row.todoId : state.selectedClientId === client.id;
-  const openForm = () => (row.todoId ? selectTodo(row.todoId) : selectClient(client.id, 'form'));
+  const openForm = onOpen;
 
   // ✓: the row slides left and fades, then the review lands and the row shows in the other section.
   const toggle = () => {

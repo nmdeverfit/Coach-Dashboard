@@ -324,6 +324,9 @@ function checkinAnswers(a: {
   ];
 }
 
+/** The Weekly Check-in's questions alone, for a form not sent yet (Form details on an overdue form). */
+export const CHECKIN_QUESTIONS: FormAnswer[] = checkinAnswers({ nutrition: 0, why: '', water: '', sleep: 0, training: '', energy: '', stress: 0 });
+
 /**
  * More forms waiting on review (the user's call, so the Form to review tab has a queue). Each raised a Respond to-do
  * at the first morning generation after it came in (BL7): Sam's today, the rest on earlier days and carried into

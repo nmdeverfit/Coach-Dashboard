@@ -47,7 +47,18 @@ function Answer({ answer }: { answer: FormAnswer }) {
 }
 
 /** Respond (form review): the questions and answers render directly; Form is the only tab (Spec 4 AC3.3). */
-export function RespondBody({ detail, view, reviewed }: { detail: RespondDetail; view: RespondView; reviewed: boolean }) {
+export function RespondBody({
+  detail,
+  view,
+  reviewed,
+  preview = false,
+}: {
+  detail: RespondDetail;
+  view: RespondView;
+  reviewed: boolean;
+  /** Form details (Form to review): the answers only; Compare sits in the popup's footer. */
+  preview?: boolean;
+}) {
   const { showToast } = useStore();
   return (
     <div className="px-[30px] pb-5">
@@ -66,12 +77,17 @@ export function RespondBody({ detail, view, reviewed }: { detail: RespondDetail;
               <span>
                 Submitted at <span className="text-ink">{formatMonthDay(parseDay(detail.submittedOn))} - {time12(detail.submittedTime)}</span>
               </span>
-              <img src={dot} alt="" width={4} height={4} />
-              <span>{reviewed ? 'Reviewed' : 'Not reviewed'}</span>
+              {/* In Form details the review state sits under the popup's title instead. */}
+              {!preview && (
+                <>
+                  <img src={dot} alt="" width={4} height={4} />
+                  <span>{reviewed ? 'Reviewed' : 'Not reviewed'}</span>
+                </>
+              )}
             </p>
           </div>
           {/* Only with two or more responses to compare; it opens in a new tab (AC3.3). */}
-          {view.canCompare && (
+          {view.canCompare && !preview && (
             <button
               type="button"
               onClick={() => showToast(`Compare response opens ${detail.responseCount} ${detail.form} responses in a new tab`)}
@@ -82,17 +98,24 @@ export function RespondBody({ detail, view, reviewed }: { detail: RespondDetail;
             </button>
           )}
         </header>
+        <FormAnswers answers={detail.answers} />
+      </section>
+    </div>
+  );
+}
+
+/** A form's questions, numbered, each with its answer; `unanswered` lists them for a form not sent yet. */
+export function FormAnswers({ answers, unanswered = false }: { answers: FormAnswer[]; unanswered?: boolean }) {
+  return (
         <ol className="bg-[#f9fafa]">
-          {detail.answers.map((a, i) => (
+          {answers.map((a, i) => (
             <li key={a.question} className={`flex flex-col p-5 ${a.kind === 'scale' ? 'gap-4' : 'gap-2'} ${i ? 'border-t border-[#e6ebf2]' : ''}`}>
               <p className="text-[14px] font-semibold leading-[1.5] tracking-[-0.28px] text-ink">
                 {i + 1}. {a.question}
               </p>
-              <Answer answer={a} />
+              {unanswered ? <p className="text-[13px] italic leading-[1.5] text-ink-muted">No answer yet</p> : <Answer answer={a} />}
             </li>
           ))}
         </ol>
-      </section>
-    </div>
   );
 }
