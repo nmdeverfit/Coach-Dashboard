@@ -16,7 +16,8 @@ import { FooterButton } from './drawer/PanelParts';
 import { FormAnswers, RespondBody } from './drawer/RespondBody';
 import { DrawerAside, useCloseOnOutside, useDrawerPresence } from './drawer/DrawerShell';
 import { PanelFooter } from './drawer/PanelParts';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
 import { Tooltip } from './Tooltip';
@@ -51,13 +52,20 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
   // The row's review state reads the store, so the popup follows a ✓ made while it is open.
   const reviewed = row.todoId ? state.todos.find((t) => t.id === row.todoId)?.state === 'completed' : row.reviewed;
   const canCompare = !overdue && (row.responseCount ?? 0) >= 2;
+  // The client's name is a blue link to the client detail page, as on the to-do panel (Spec 4 AC1.11); ‹ comes back.
+  const [clientOpen, setClientOpen] = useState(false);
+  const name = (
+    <button type="button" title="Open client details" onClick={() => setClientOpen(true)} className="text-brand hover:underline">
+      {client.name}
+    </button>
+  );
   const title = overdue ? (
     <>
-      Remind {client.name} to submit {row.form}
+      Remind {name} to submit {row.form}
     </>
   ) : (
     <>
-      Review {client.name}’s {row.form}
+      Review {name}’s {row.form}
     </>
   );
   const meta = overdue
@@ -106,6 +114,9 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
 
   return (
     <DrawerAside label="Form details" closing={closing}>
+      {clientOpen && <ClientDetailsPanel client={client} onBack={() => setClientOpen(false)} onClose={onClose} />}
+      {/* Kept mounted behind client details so ‹ returns to the same scroll. */}
+      <div className={`relative flex min-h-0 flex-1 flex-col ${clientOpen ? 'hidden' : ''}`}>
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-5 pb-2.5 pt-[15px]">
         <p className="text-[13px] font-semibold leading-[1.5] text-ink-secondary">FORM DETAILS</p>
         <button type="button" aria-label="Close form details" onClick={onClose} className="relative size-5 overflow-hidden rounded hover:opacity-70">
@@ -147,6 +158,7 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
         )}
       </div>
       <PanelFooter>{footer}</PanelFooter>
+      </div>
     </DrawerAside>
   );
 }

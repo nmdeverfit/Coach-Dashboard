@@ -136,7 +136,8 @@ the same change.
   with `formReminderDraft`, the Remind panel's draft, via `OllyRequest.formName`, the user's call) and Reviewed today.
   A row opens Form details (`FormDetailsDrawer`, the user's call, no frame): the 720 px drawer from the right like the
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
-  row swaps it), the to-do panel's title block: the client's avatar with "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
+  row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
+  the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
   review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
   questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Compare responses (disabled with one) · Send
   message · Mark form as reviewed (Undo review once reviewed), or Send message · Draft a reminder; ✓ completes the Respond
