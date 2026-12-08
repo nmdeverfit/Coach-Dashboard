@@ -16,15 +16,15 @@ import { Tooltip } from './Tooltip';
 /**
  * The client list's Form to review tab (the user's call, no frame): one row per form, with the columns of the client
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
- * - 9:14 PM") · Response status · Last submitted · Coach action · Action. Sections Waiting for review (longest wait
+ * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
  * first; Compare responses with 2 or more, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
  * A row opens its to-do's panel (Respond, or Remind for Leo), else the client on the Form tab; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
 
-const WIDE = { client: 'w-[280px] shrink-0', form: 'min-w-0 flex-1', response: 'w-[150px] shrink-0', last: 'w-[140px] shrink-0', coach: 'w-[160px] shrink-0', action: 'w-[160px] shrink-0' };
+const WIDE = { client: 'w-[280px] shrink-0', form: 'min-w-0 flex-1', response: 'w-[150px] shrink-0', last: 'w-[140px] shrink-0', action: 'w-[160px] shrink-0' };
 /** With the sidebar open the table loses 360 px: Client and the status columns narrow; nothing wraps. */
-const COMPACT = { client: 'w-[200px] shrink-0', form: 'min-w-0 flex-1', response: 'w-[140px] shrink-0', last: 'w-[124px] shrink-0', coach: 'w-[144px] shrink-0', action: 'w-[160px] shrink-0' };
+const COMPACT = { client: 'w-[200px] shrink-0', form: 'min-w-0 flex-1', response: 'w-[140px] shrink-0', last: 'w-[124px] shrink-0', action: 'w-[160px] shrink-0' };
 type Cols = typeof WIDE;
 
 export function FormReviewTable({ query }: { query: string }) {
@@ -50,7 +50,6 @@ export function FormReviewTable({ query }: { query: string }) {
         <div className={`${cols.form} px-4 py-2.5 ${HEAD}`}>Form name</div>
         <div className={`${cols.response} px-4 py-2.5 ${HEAD}`}>Response status</div>
         <div className={`${cols.last} px-4 py-2.5 ${HEAD}`}>Last submitted</div>
-        <div className={`${cols.coach} px-4 py-2.5 ${HEAD}`}>Coach action</div>
         <div className={`${cols.action} px-3 py-2.5 text-center ${HEAD}`}>Action</div>
       </div>
       <Section
@@ -160,16 +159,13 @@ function FormRowView({ row, cols }: { row: FormRow; cols: Cols }) {
       }`}
     >
       <ClientCell client={client} className={cols.client} />
-      {/* The Form tab's cells: name · Submitted / Overdue · "3 days ago" · Not yet reviewed / Reviewed. */}
+      {/* The Form tab's cells: name · Submitted / Overdue · "3 days ago". */}
       <span className={`${cols.form} flex flex-col gap-0.5 px-4`}>
         <span className="truncate font-semibold text-ink">{row.form}</span>
         {meta && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{meta}</span>}
       </span>
       <span className={`${cols.response} px-4 font-semibold ${overdue ? 'text-status-risk-fg' : 'text-checked'}`}>{overdue ? 'Overdue' : 'Submitted'}</span>
       <span className={`${cols.last} px-4 text-ink`}>{row.submittedOn ? daysAgo(row.submittedOn, DEMO_TODAY) : '—'}</span>
-      <span className={`${cols.coach} px-4 font-semibold ${row.reviewed ? 'text-[#059669]' : 'text-ink-muted'}`}>
-        {row.submittedOn ? (row.reviewed ? 'Reviewed' : 'Not yet reviewed') : '—'}
-      </span>
       <div className={`${cols.action} flex items-center justify-center gap-1 px-3 py-2`} onClick={(e) => e.stopPropagation()}>
         {overdue ? (
           <DraftReminderButton onClick={() => openOlly(client.id, { mode: 'draft', formName: row.form })} />

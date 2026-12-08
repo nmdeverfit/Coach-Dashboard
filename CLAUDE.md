@@ -127,7 +127,8 @@ the same change.
   `lib/dashboard.ts`; the client, then the Form tab's columns (`FormStatus`, the user's call; no AI Status column):
   Client · Form name, with "6 responses | Latest response: Aug 28 - 9:14pm" under it (`AssignedForm.responseCount` /
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
-  ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Coach action ("Not yet reviewed" / "Reviewed") · Action.
+  ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
+  user's call).
   Sections: Waiting for review (longest wait first; Compare responses icon with 2 or more responses, toasting the new
   tab as the panel's Compare response does, then ✓ Mark form as reviewed, the user's call), Overdue (every form past its
   due date with nothing sent, the at-risk clients' and Leo's; Draft a reminder as on the Booking tab, which opens Olly
