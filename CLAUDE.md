@@ -139,8 +139,9 @@ the same change.
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
   the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
   review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
-  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Compare responses (disabled with one) · Send
-  message · Mark form as reviewed (Undo review once reviewed), or Send message · Draft a reminder; ✓ completes the Respond
+  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (Undo review once reviewed; the user's call) · Compare responses (disabled
+  with one) · Send message, or Send message · Draft a reminder, the same actions also as 32 px icons with tooltips at
+  the right of the title row, as on the client detail page (`IconAction`, the user's call); ✓ completes the Respond
   to-do, the form review (AC3.5), so the tab's count (forms waiting) drops while the row stays under Reviewed today),
   `ClientListParts` (row shell, client cell, section header shared by the tables), `ClientActions` (the
   four 32 px quick actions, shared by the detail page and list rows), `Glyph` (Figma vector with inset/bleed), `StatusChip`, `Toast` (Figma `4805:185601`, top-right, ✕ = `hideToast`; every
