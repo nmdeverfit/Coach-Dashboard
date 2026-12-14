@@ -44,10 +44,11 @@ function IconAction({ label, onClick, disabled, pressed, children }: { label: st
       aria-label={label}
       aria-pressed={pressed}
       aria-disabled={disabled || undefined}
-      onClick={() => !disabled && onClick()}
+      onClick={() => !disabled && !pressed && onClick()}
       className={`group/tip relative flex size-8 items-center justify-center rounded-md border border-black/15 ${
         pressed
-          ? 'bg-checked hover:brightness-110'
+          ? // Done, one way: the client detail page's reviewed ✓.
+            'cursor-default bg-checked'
           : // Disabled: a grey background and a faded icon, as on the Form to review table.
             disabled
             ? 'cursor-not-allowed !border-black/10 bg-surface-secondary [&>img]:opacity-40'
@@ -102,10 +103,11 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
     : // The submission's time is on the preview's own header, so the line under the title skips it.
       [row.responseCount ? plural(row.responseCount, 'response') : null, reviewed ? 'Reviewed' : 'Not yet reviewed'];
 
+  // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
   const markReviewed = () => {
-    if (!row.todoId) return;
+    if (!row.todoId || reviewed) return;
     toggleComplete(row.todoId);
-    showToast(reviewed ? `${client.firstName}’s ${row.form} is back in the queue` : `${client.firstName}’s ${row.form} marked as reviewed`);
+    showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     onClose();
   };
   // The middle column opens as the list's sidebar, so the popup steps aside first.
@@ -124,10 +126,11 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
       {/* Mark form as reviewed leads the row (the user's call). */}
       {row.todoId && (
         <FooterButton
-          variant={reviewed ? 'plain' : 'primary'}
-          // The Respond to-do panel's icon (a filled circle check, white on the primary button; dark on Undo review).
-          icon={<img src={iconCircleCheck} alt="" width={16} height={16} className={reviewed ? 'brightness-0 opacity-70' : ''} />}
-          label={reviewed ? 'Undo review' : 'Mark form as reviewed'}
+          variant="primary"
+          // The Respond to-do panel's icon; once reviewed it reads "Reviewed", disabled, like the client detail page's.
+          icon={<img src={iconCircleCheck} alt="" width={16} height={16} />}
+          label={reviewed ? 'Reviewed' : 'Mark form as reviewed'}
+          disabled={reviewed}
           onClick={markReviewed}
         />
       )}
@@ -166,7 +169,7 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
   ) : (
     <>
       {row.todoId && (
-        <IconAction label={reviewed ? 'Undo review' : 'Mark form as reviewed'} pressed={reviewed} onClick={markReviewed}>
+        <IconAction label={reviewed ? 'Reviewed' : 'Mark form as reviewed'} pressed={reviewed} onClick={markReviewed}>
           <span className="relative size-4">
             <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
               <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
