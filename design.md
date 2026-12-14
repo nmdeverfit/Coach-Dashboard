@@ -214,6 +214,11 @@ Sessions cards use `border-ink/10` with a `#f9fafa` well, as drawn.
 
 ## 7. States and interaction
 
+- **Disabled secondary button** (white icon buttons and `FooterButton variant="plain"`): `surface-secondary`
+  background, `border-black/10`, icon at 40 % opacity, label `ink-muted`, `cursor-not-allowed`, the reason in a
+  tooltip. Icons of one action row share one colour (Text/Secondary `#838d9f`; `icon-compare-muted.svg` is the
+  compare icon in it).
+
 - **To-do row** (`TodoRow`, Figma `3925:6908`): Default · Hover (white, `shadow-row`) · Selected (4 px brand left
   border) · Completed (opacity 60%, line-through, filled check). Past rows show the age at the right. A ticked row
   shows its tick for 150 ms, slides 24 % left and fades out (320 ms, ease-in), then drops to the bottom of its

@@ -84,9 +84,14 @@ export function FooterButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-10 items-center gap-2 rounded-lg border px-6 text-[14px] font-semibold leading-5 tracking-[-0.28px] disabled:cursor-default disabled:opacity-60 ${VARIANT[variant]}`}
+      className={`flex h-10 items-center gap-2 rounded-lg border px-6 text-[14px] font-semibold leading-5 tracking-[-0.28px] disabled:cursor-default ${
+        // A disabled plain button greys its background and fades its icon; the others keep their colour, faded.
+        variant === 'plain'
+          ? 'disabled:cursor-not-allowed disabled:border-black/10 disabled:bg-surface-secondary disabled:text-ink-muted disabled:hover:bg-surface-secondary'
+          : 'disabled:opacity-60'
+      } ${VARIANT[variant]}`}
     >
-      <span className="flex size-5 shrink-0 items-center justify-center">{icon}</span>
+      <span className={`flex size-5 shrink-0 items-center justify-center ${disabled && variant === 'plain' ? 'opacity-40' : ''}`}>{icon}</span>
       {label}
     </button>
   );

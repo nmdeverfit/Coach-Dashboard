@@ -1,4 +1,5 @@
-import iconCompare from '../assets/figma/icon-compare.svg';
+// The Text/Secondary copy of the compare icon, so it matches the other actions' icons.
+import iconCompare from '../assets/figma/icon-compare-muted.svg';
 import dot from '../assets/figma/dot-drawer.svg';
 import iconMarkDone from '../assets/figma/icon-markdone.svg';
 import iconMarkDoneChecked from '../assets/figma/icon-markdone-checked.svg';
@@ -45,7 +46,12 @@ function IconAction({ label, onClick, disabled, pressed, children }: { label: st
       aria-disabled={disabled || undefined}
       onClick={() => !disabled && onClick()}
       className={`group/tip relative flex size-8 items-center justify-center rounded-md border border-black/15 ${
-        pressed ? 'bg-checked hover:brightness-110' : disabled ? 'cursor-not-allowed bg-white' : 'bg-white hover:bg-surface-secondary'
+        pressed
+          ? 'bg-checked hover:brightness-110'
+          : // Disabled: a grey background and a faded icon, as on the Form to review table.
+            disabled
+            ? 'cursor-not-allowed !border-black/10 bg-surface-secondary [&>img]:opacity-40'
+            : 'bg-white hover:bg-surface-secondary'
       }`}
     >
       {children}
@@ -127,7 +133,7 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
       <span className="group/tip relative flex">
         <FooterButton
           variant="plain"
-          icon={<img src={iconCompare} alt="" width={20} height={20} className={canCompare ? '' : 'opacity-40'} />}
+          icon={<img src={iconCompare} alt="" width={20} height={20} />}
           label="Compare responses"
           disabled={!canCompare}
           onClick={compare}
@@ -168,7 +174,7 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
         </IconAction>
       )}
       <IconAction label={canCompare ? 'Compare responses' : COMPARE_OFF} disabled={!canCompare} onClick={compare}>
-        <img src={iconCompare} alt="" width={20} height={20} className={canCompare ? '' : 'opacity-40'} />
+        <img src={iconCompare} alt="" width={20} height={20} />
       </IconAction>
       <IconAction label="Send message" onClick={sendMessage}>
         <img src={iconMessage} alt="" width={16.2} height={16.2} />
