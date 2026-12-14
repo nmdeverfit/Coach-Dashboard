@@ -1,8 +1,6 @@
 // The Text/Secondary copy of the compare icon, so it matches the other actions' icons.
 import iconCompare from '../assets/figma/icon-compare-muted.svg';
 import dot from '../assets/figma/dot-drawer.svg';
-import iconMarkDone from '../assets/figma/icon-markdone.svg';
-import iconMarkDoneChecked from '../assets/figma/icon-markdone-checked.svg';
 import iconCircleCheck from '../assets/figma/icon-circle-check-fill.svg';
 import iconMessage from '../assets/figma/icon-message-dots.svg';
 import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
@@ -19,11 +17,12 @@ import { FooterButton } from './drawer/PanelParts';
 import { FormAnswers, RespondBody } from './drawer/RespondBody';
 import { DrawerAside, useCloseOnOutside, useDrawerPresence } from './drawer/DrawerShell';
 import { PanelFooter } from './drawer/PanelParts';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
 import { Tooltip } from './Tooltip';
+import { COMPARE_OFF, FormIconActions } from './FormActions';
 
 /**
  * Form details (the user's call, no frame): the panel a row of the Form to review tab opens, drawn as the to-do and
@@ -34,32 +33,6 @@ import { Tooltip } from './Tooltip';
  * buttons: Compare responses (disabled with one response) · Send message · Mark form as reviewed, or Draft a reminder ·
  * Send message for an overdue form. Marking reviewed completes the Respond to-do (AC3.5), as the row's ✓ does.
  */
-const COMPARE_OFF = 'Needs 2 or more responses to compare';
-
-/** A 32 px icon action of the title row, the client detail page's (`ClientActions`), its name in a tooltip. */
-function IconAction({ label, onClick, disabled, pressed, children }: { label: string; onClick: () => void; disabled?: boolean; pressed?: boolean; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={pressed}
-      aria-disabled={disabled || undefined}
-      onClick={() => !disabled && !pressed && onClick()}
-      className={`group/tip relative flex size-8 items-center justify-center rounded-md border border-black/15 ${
-        pressed
-          ? // Done, one way: the client detail page's reviewed ✓.
-            'cursor-default bg-checked'
-          : // Disabled: a grey background and a faded icon, as on the Form to review table.
-            disabled
-            ? 'cursor-not-allowed !border-black/10 bg-surface-secondary [&>img]:opacity-40'
-            : 'bg-white hover:bg-surface-secondary'
-      }`}
-    >
-      {children}
-      <Tooltip label={label} />
-    </button>
-  );
-}
 
 export function FormDetailsDrawer({ row: selected, onClose }: { row: FormRow | null; onClose: () => void }) {
   // The last row stays on screen while the panel slides out.
@@ -157,41 +130,17 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
   );
 
   // The same actions as 32 px icons on the title row, as on the client detail page (the user's call).
-  const actions = overdue ? (
-    <>
-      <span className="group/tip relative">
-        <button
-          type="button"
-          aria-label="Draft a reminder"
-          onClick={draftReminder}
-          className="ai-btn flex size-8 items-center justify-center rounded-[4px] border border-black/15 bg-white shadow-[inset_0_0_8px_rgba(222,172,231,0.6)]"
-        >
-          <img src={iconPencilAi} alt="" width={20} height={20} />
-        </button>
-        <Tooltip label="Draft a reminder" />
-      </span>
-      <IconAction label="Send message" onClick={sendMessage}>
-        <img src={iconMessage} alt="" width={16.2} height={16.2} />
-      </IconAction>
-    </>
-  ) : (
-    <>
-      {row.todoId && (
-        <IconAction label={reviewed ? 'Reviewed' : 'Mark form as reviewed'} pressed={reviewed} onClick={markReviewed}>
-          <span className="relative size-4">
-            <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
-              <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
-            </span>
-          </span>
-        </IconAction>
-      )}
-      <IconAction label={canCompare ? 'Compare responses' : COMPARE_OFF} disabled={!canCompare} onClick={compare}>
-        <img src={iconCompare} alt="" width={20} height={20} />
-      </IconAction>
-      <IconAction label="Send message" onClick={sendMessage}>
-        <img src={iconMessage} alt="" width={16.2} height={16.2} />
-      </IconAction>
-    </>
+  const actions = (
+    <FormIconActions
+      overdue={overdue}
+      reviewed={reviewed}
+      canReview={Boolean(row.todoId)}
+      canCompare={canCompare}
+      onReview={markReviewed}
+      onCompare={compare}
+      onSendMessage={sendMessage}
+      onDraftReminder={draftReminder}
+    />
   );
 
   return (

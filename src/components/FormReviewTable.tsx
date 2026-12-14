@@ -1,7 +1,4 @@
 import { useRef, useState } from 'react';
-import iconCompare from '../assets/figma/icon-compare.svg';
-import iconMarkDoneChecked from '../assets/figma/icon-markdone-checked.svg';
-import iconMarkDone from '../assets/figma/icon-markdone.svg';
 import { DEMO_TODAY } from '../data/mock';
 import { getProfile } from '../data/profiles';
 import { formReviewRows, type FormRow } from '../lib/dashboard';
@@ -10,15 +7,14 @@ import { daysAgo, plural, time12 } from '../lib/todos';
 import { clientsInWeek } from '../lib/week';
 import { sideIsSidebar, useStore } from '../state/store';
 import { ClientCell, HEAD, reducedMotion, SectionHeader } from './ClientListParts';
-import { DraftReminderButton } from './drawer/SessionsBodies';
+import { FormIconActions } from './FormActions';
 import { FormDetailsDrawer } from './FormDetailsDrawer';
-import { Tooltip } from './Tooltip';
 
 /**
  * The client list's Form to review tab (the user's call, no frame): one row per form, with the columns of the client
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
  * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
- * first; Compare responses, disabled with only one, ✓ Mark form as reviewed), Overdue (Draft a reminder) and Reviewed today.
+ * first), Overdue and Reviewed today; the Action column has Form details' icons (`FormIconActions`).
  * A row opens Form details (`FormDetailsDrawer`, the user's call): the form's preview and its buttons; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
@@ -118,8 +114,6 @@ function Section({
   );
 }
 
-const ICON_BASE = 'group/tip relative flex size-8 items-center justify-center rounded-md border border-black/15';
-
 /** "6 responses | Latest response: Aug 28 - 9:14 PM"; parts the form does not have are left out. */
 function formMeta(row: FormRow) {
   const parts = [
@@ -130,20 +124,20 @@ function formMeta(row: FormRow) {
 }
 
 function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols; selected: boolean; onOpen: () => void }) {
-  const { toggleComplete, showToast, openOlly } = useStore();
+  const { toggleComplete, showToast, openOlly, openInbox } = useStore();
   const { client } = row;
   const ref = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const overdue = row.kind === 'overdue';
   const openForm = onOpen;
 
-  // ✓: the row slides left and fades, then the review lands and the row shows in the other section.
-  const toggle = () => {
-    if (!row.todoId) return;
+  // ✓ (one way, as in Form details): the row slides left and fades, then the review lands under Reviewed today.
+  const review = () => {
+    if (!row.todoId || row.reviewed) return;
     const id = row.todoId;
     const land = () => {
       toggleComplete(id);
-      showToast(row.reviewed ? `${client.firstName}’s ${row.form} is back in the queue` : `${client.firstName}’s ${row.form} marked as reviewed`);
+      showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     };
     const el = ref.current;
     if (!el || reducedMotion()) return land();
@@ -193,41 +187,19 @@ function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols
       </span>
       <span className={`${cols.response} px-4 font-semibold ${overdue ? 'text-status-risk-fg' : 'text-checked'}`}>{overdue ? 'Overdue' : 'Submitted'}</span>
       <span className={`${cols.last} px-4 text-ink`}>{row.submittedOn ? daysAgo(row.submittedOn, DEMO_TODAY) : '—'}</span>
+      {/* The Form details popup's actions, the same icons in the same order (the user's call). */}
       <div className={`${cols.action} flex items-center justify-center gap-1 px-3 py-2`} onClick={(e) => e.stopPropagation()}>
-        {overdue ? (
-          <DraftReminderButton onClick={() => openOlly(client.id, { mode: 'draft', formName: row.form })} />
-        ) : (
-          <>
-            {/* Compare shows on every submitted form; with one response it is disabled, as there is nothing to set
-                beside it (the user's call). */}
-            <button
-              type="button"
-              aria-label="Compare responses"
-              aria-disabled={!canCompare || undefined}
-              onClick={() => canCompare && showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
-              className={`${ICON_BASE} ${canCompare ? 'bg-white hover:bg-surface-secondary' : 'cursor-not-allowed border-black/10 bg-surface-secondary'}`}
-            >
-              <img src={iconCompare} alt="" width={18} height={18} className={canCompare ? '' : 'opacity-40'} />
-              <Tooltip end label={canCompare ? 'Compare responses' : 'Needs 2 or more responses to compare'} />
-            </button>
-            {row.todoId && (
-              <button
-                type="button"
-                aria-label={row.reviewed ? 'Undo form review' : 'Mark form as reviewed'}
-                aria-pressed={row.reviewed}
-                onClick={toggle}
-                className={row.reviewed ? `${ICON_BASE} bg-checked hover:brightness-110` : `${ICON_BASE} bg-white hover:border-brand`}
-              >
-                <span className="relative size-4">
-                  <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
-                    <img src={row.reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
-                  </span>
-                </span>
-                <Tooltip end label={row.reviewed ? 'Undo form review' : 'Mark form as reviewed'} />
-              </button>
-            )}
-          </>
-        )}
+        <FormIconActions
+          overdue={overdue}
+          reviewed={row.reviewed}
+          canReview={Boolean(row.todoId)}
+          canCompare={canCompare}
+          onReview={review}
+          onCompare={() => showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
+          onSendMessage={() => openInbox(client.id)}
+          onDraftReminder={() => openOlly(client.id, { mode: 'draft', formName: row.form })}
+          tipEnd
+        />
       </div>
     </div>
   );

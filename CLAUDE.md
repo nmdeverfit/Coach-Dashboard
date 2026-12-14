@@ -131,11 +131,12 @@ the same change.
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
   user's call).
-  Sections: Waiting for review (longest wait first; Compare responses icon, toasting the new
-  tab as the panel's Compare response does, disabled (greyed, hover "Needs 2 or more responses to compare") on a form
-  with one response, then ✓ Mark form as reviewed, the user's call), Overdue (every form past its
-  due date with nothing sent, the at-risk clients' and Leo's; Draft a reminder as on the Booking tab, which opens Olly
-  with `formReminderDraft`, the Remind panel's draft, via `OllyRequest.formName`, the user's call) and Reviewed today.
+  Sections: Waiting for review (longest wait first), Overdue (every form past its due date with nothing sent, the
+  at-risk clients' and Leo's) and Reviewed today. The Action column has Form details' title-row icons, same set and
+  order (`FormIconActions` in `FormActions.tsx`, shared, the user's call): ✓ Mark form as reviewed (one way) · Compare
+  responses (toasts the new tab; disabled, greyed, hover "Needs 2 or more responses to compare", with one response) ·
+  Send message, or Draft a reminder (Olly with `formReminderDraft`, the Remind panel's draft, via
+  `OllyRequest.formName`) · Send message.
   A row opens Form details (`FormDetailsDrawer`, the user's call, no frame): the 720 px drawer from the right like the
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
