@@ -115,6 +115,7 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
           onClick={markReviewed}
         />
       )}
+      <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
       <span className="group/tip relative flex">
         <FooterButton
           variant="plain"
@@ -125,7 +126,6 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
         />
         {!canCompare && <Tooltip label={COMPARE_OFF} />}
       </span>
-      <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
     </>
   );
 

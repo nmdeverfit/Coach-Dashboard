@@ -50,8 +50,8 @@ function IconAction({
 
 /**
  * A form's actions as 32 px icons, the same set and order on the Form details title row and in the Form to review
- * table's Action column (the user's call): ✓ Mark form as reviewed (checked, one way, once reviewed) · Compare
- * responses (disabled with one response) · Send message, or Draft a reminder · Send message for an overdue form.
+ * table's Action column (the user's call): ✓ Mark form as reviewed (checked, one way, once reviewed) · Send message ·
+ * Compare responses (disabled with one response), or Draft a reminder · Send message for an overdue form.
  */
 export function FormIconActions({
   overdue,
@@ -108,10 +108,11 @@ export function FormIconActions({
           </span>
         </IconAction>
       )}
+      {send}
+      {/* Compare comes after Send message (the user's call). */}
       <IconAction label={canCompare ? 'Compare responses' : COMPARE_OFF} disabled={!canCompare} onClick={onCompare} tipEnd={tipEnd}>
         <img src={iconCompare} alt="" width={20} height={20} />
       </IconAction>
-      {send}
     </>
   );
 }
