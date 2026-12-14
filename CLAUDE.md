@@ -143,7 +143,9 @@ the same change.
   review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
   questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed", disabled, and the title-row ✓ stays checked with no undo, as on the client detail page; the user's call) · Compare responses (disabled
   with one) · Send message, or Draft a reminder · Send message (the user's call), the same actions also as 32 px icons with tooltips at
-  the right of the title row, as on the client detail page (`IconAction`, the user's call); ✓ completes the Respond
+  the right of the title row, as on the client detail page (`IconAction`, the user's call); Send message and Draft a
+  reminder keep the popup open and dock the middle column to its left, closing with it (`formPanelClientId` /
+  `setFormPanel` in the store, read by `panelClientId`, the user's call); ✓ completes the Respond
   to-do, the form review (AC3.5), so the tab's count (forms waiting) drops while the row stays under Reviewed today),
   `ClientListParts` (row shell, client cell, section header shared by the tables), `ClientActions` (the
   four 32 px quick actions, shared by the detail page and list rows), `Glyph` (Figma vector with inset/bleed), `StatusChip`, `Toast` (Figma `4805:185601`, top-right, ✕ = `hideToast`; every

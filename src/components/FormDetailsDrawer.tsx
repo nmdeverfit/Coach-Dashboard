@@ -19,7 +19,7 @@ import { FooterButton } from './drawer/PanelParts';
 import { FormAnswers, RespondBody } from './drawer/RespondBody';
 import { DrawerAside, useCloseOnOutside, useDrawerPresence } from './drawer/DrawerShell';
 import { PanelFooter } from './drawer/PanelParts';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
@@ -67,6 +67,14 @@ export function FormDetailsDrawer({ row: selected, onClose }: { row: FormRow | n
   if (selected) last.current = selected;
   const { shown, closing } = useDrawerPresence(selected ? `${selected.client.id}:${selected.form}` : null);
   useCloseOnOutside(Boolean(selected), onClose);
+  // The middle column (Send message, Draft a reminder) docks to the left of the open popup and closes with it.
+  // The store's actions change with its state, so the effects read the setter through a ref.
+  const { setFormPanel: set } = useStore();
+  const setFormPanel = useRef(set);
+  setFormPanel.current = set;
+  const clientId = selected?.client.id ?? null;
+  useEffect(() => setFormPanel.current(clientId), [clientId]);
+  useEffect(() => () => setFormPanel.current(null), []);
   const row = last.current;
   if (!shown || !row) return null;
   // Into <body>: the list's view layer slides with a transform, which would hold a fixed panel inside it.
@@ -110,9 +118,9 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
     showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     onClose();
   };
-  // The middle column opens as the list's sidebar, so the popup steps aside first.
-  const sendMessage = () => (onClose(), openInbox(client.id));
-  const draftReminder = () => (onClose(), openOlly(client.id, { mode: 'draft', formName: row.form }));
+  // The middle column opens beside the popup, which stays open (the user's call), as on the to-do panel.
+  const sendMessage = () => openInbox(client.id);
+  const draftReminder = () => openOlly(client.id, { mode: 'draft', formName: row.form });
   const compare = () => canCompare && showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`);
 
   const footer = overdue ? (

@@ -65,6 +65,8 @@ interface State {
   selectedClientId: string | null;
   /** A group session's details panel (Upcoming bookings), by occurrence id. One panel at a time. */
   selectedSessionId: string | null;
+  /** The client whose Form details is open (Form to review tab): the middle column docks beside it. */
+  formPanelClientId: string | null;
   /** The tab the client detail page opens on, when the coach came from a list that implies one (the Booking tab). */
   selectedClientTab: ClientTabKey | null;
   /** The client panel shows Booking details only (opened from the client list's Booking tab), not the detail page. */
@@ -184,6 +186,7 @@ type Action =
   | { type: 'sideTab'; tab: SideTab }
   | { type: 'closeSideTab'; tab: SideTab }
   | { type: 'closeSide' }
+  | { type: 'setFormPanel'; clientId: string | null }
   | { type: 'sendMessage'; clientId: string; text: string; highlightId?: string }
   | { type: 'dismissHighlight'; id: string }
   | { type: 'restoreHighlight'; id: string }
@@ -204,6 +207,7 @@ const initialState: State = {
   selectedTodoId: null,
   selectedClientId: null,
   selectedSessionId: null,
+  formPanelClientId: null,
   selectedClientTab: null,
   selectedClientBooking: false,
   reviewed: {},
@@ -226,6 +230,10 @@ const isPrevious = (t: Todo) => t.raisedOn < DEMO_TODAY;
 
 const todoClient = (state: State) => state.todos.find((t) => t.id === state.selectedTodoId)?.clientId ?? null;
 
+/** The client whose panel is open (a to-do, the client detail page or Form details): the middle column docks beside it. */
+export const panelClientId = (state: State) =>
+  (state.selectedTodoId ? todoClient(state) : state.selectedClientId) ?? state.formPanelClientId;
+
 /**
  * Opened from a Client highlight on the brief, or from a row on the client list (Dashboard view), with no client panel
  * beside it, the middle column is a sidebar (the user's call): it takes 360 px of the page, which reflows beside it,
@@ -236,8 +244,7 @@ export const sideIsSidebar = (state: State) => {
   const fromList = state.view === 'dashboard';
   const fromHighlight = state.view === 'brief' && Boolean(state.side.highlightId);
   if (!fromList && !fromHighlight) return false;
-  const panel = state.selectedTodoId ? todoClient(state) : state.selectedClientId;
-  return panel !== state.side.clientId;
+  return panelClientId(state) !== state.side.clientId;
 };
 
 /** The middle column belongs to one client's panel: it closes with the panel or when another client opens. */
@@ -369,6 +376,14 @@ function reducer(state: State, action: Action): State {
     }
     case 'closeSide':
       return { ...state, side: null };
+    case 'setFormPanel':
+      if (action.clientId === state.formPanelClientId) return state;
+      // Opening keeps only this client's middle column; closing takes the column docked beside it away too.
+      return {
+        ...state,
+        formPanelClientId: action.clientId,
+        side: action.clientId ? keepSide(state.side, action.clientId) : state.side?.clientId === state.formPanelClientId ? null : state.side,
+      };
     case 'sendMessage': {
       const sent = { ...state.sent, [action.clientId]: [...(state.sent[action.clientId] ?? []), { text: action.text, at: `${DEMO_TODAY}T06:00` }] };
       // A message sent from a highlight's Draft with AI or Send message completes it (moves it to History).
@@ -535,6 +550,8 @@ interface Store {
   setSideTab: (tab: SideTab) => void;
   closeSideTab: (tab: SideTab) => void;
   closeSide: () => void;
+  /** Form details opened (or closed, null) for a client. */
+  setFormPanel: (clientId: string | null) => void;
   sendMessage: (clientId: string, text: string, highlightId?: string) => void;
   dismissHighlight: (id: string) => void;
   /** Takes a dismissed highlight out of History, back to Need attention. */
@@ -640,6 +657,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSideTab: (tab) => dispatch({ type: 'sideTab', tab }),
       closeSideTab: (tab) => dispatch({ type: 'closeSideTab', tab }),
       closeSide: () => dispatch({ type: 'closeSide' }),
+      setFormPanel: (clientId) => dispatch({ type: 'setFormPanel', clientId }),
       // No toast: Olly and the Inbox show the sent message themselves (the user's call).
       sendMessage: (clientId, text, highlightId) => dispatch({ type: 'sendMessage', clientId, text, highlightId }),
       dismissHighlight: (id) => dispatch({ type: 'dismissHighlight', id }),

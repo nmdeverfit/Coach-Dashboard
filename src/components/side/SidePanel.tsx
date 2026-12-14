@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import iconExternal from '../../assets/figma/icon-external.svg';
 import iconClose from '../../assets/figma/icon-olly-close.svg';
 import iconTabClose from '../../assets/figma/icon-panel-close-tab.svg';
-import { getClient, sideIsSidebar, useStore, type SidePanelState, type SideTab } from '../../state/store';
+import { getClient, panelClientId, sideIsSidebar, useStore, type SidePanelState, type SideTab } from '../../state/store';
 import { AiPill } from '../AiPill';
 import { useCloseOnOutside } from '../drawer/DrawerShell';
 import { InboxConversation } from './InboxConversation';
@@ -61,8 +61,7 @@ export function SidePanel() {
   const { state, setSideTab, closeSideTab, closeSide, showToast } = useStore();
   const { side, closing } = useSidePresence(state.side);
   // Docked beside the client's open panel, or on its own at the right edge when opened from a list row.
-  const panelClient = state.selectedTodoId ? state.todos.find((t) => t.id === state.selectedTodoId)?.clientId : state.selectedClientId;
-  const docked = Boolean(side && panelClient === side.clientId);
+  const docked = Boolean(side && panelClientId(state) === side.clientId);
   // From a Client highlight it is a sidebar the page makes room for (`sideIsSidebar`): no overlay shadow, and only
   // × or Esc close it, so the coach can keep working on the brief beside it.
   const sidebar = sideIsSidebar(state);
