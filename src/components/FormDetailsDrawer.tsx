@@ -2,6 +2,7 @@ import iconCompare from '../assets/figma/icon-compare.svg';
 import dot from '../assets/figma/dot-drawer.svg';
 import iconMarkDone from '../assets/figma/icon-markdone.svg';
 import iconMarkDoneChecked from '../assets/figma/icon-markdone-checked.svg';
+import iconCircleCheck from '../assets/figma/icon-circle-check-fill.svg';
 import iconMessage from '../assets/figma/icon-message-dots.svg';
 import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
 import { CHECKIN_QUESTIONS, todoDetails } from '../data/details';
@@ -117,7 +118,8 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
       {row.todoId && (
         <FooterButton
           variant={reviewed ? 'plain' : 'primary'}
-          icon={<img src={iconMarkDone} alt="" width={14} height={14} className={reviewed ? '' : 'brightness-0 invert'} />}
+          // The Respond to-do panel's icon (a filled circle check, white on the primary button; dark on Undo review).
+          icon={<img src={iconCircleCheck} alt="" width={16} height={16} className={reviewed ? 'brightness-0 opacity-70' : ''} />}
           label={reviewed ? 'Undo review' : 'Mark form as reviewed'}
           onClick={markReviewed}
         />
