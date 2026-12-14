@@ -31,8 +31,8 @@ import { Tooltip } from './Tooltip';
  * closes it, another row swaps it).
  * the client's avatar with "Review {Name}'s {form}" or, for an overdue form, "Remind {Name} to submit {form}"; the form
  * preview (the answers as on the Respond panel, or the questions with "No answer yet" when nothing was sent); then the
- * buttons: Compare responses (disabled with one response) · Send message · Mark form as reviewed, or Send message ·
- * Draft a reminder for an overdue form. Marking reviewed completes the Respond to-do (AC3.5), as the row's ✓ does.
+ * buttons: Compare responses (disabled with one response) · Send message · Mark form as reviewed, or Draft a reminder ·
+ * Send message for an overdue form. Marking reviewed completes the Respond to-do (AC3.5), as the row's ✓ does.
  */
 const COMPARE_OFF = 'Needs 2 or more responses to compare';
 
@@ -115,8 +115,9 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
 
   const footer = overdue ? (
     <>
-      <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
+      {/* Draft a reminder comes before Send message (the user's call). */}
       <FooterButton variant="ai" icon={<img src={iconPencilAi} alt="" width={20} height={20} />} label="Draft a reminder" onClick={draftReminder} />
+      <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
     </>
   ) : (
     <>
@@ -147,9 +148,6 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
   // The same actions as 32 px icons on the title row, as on the client detail page (the user's call).
   const actions = overdue ? (
     <>
-      <IconAction label="Send message" onClick={sendMessage}>
-        <img src={iconMessage} alt="" width={16.2} height={16.2} />
-      </IconAction>
       <span className="group/tip relative">
         <button
           type="button"
@@ -161,6 +159,9 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
         </button>
         <Tooltip label="Draft a reminder" />
       </span>
+      <IconAction label="Send message" onClick={sendMessage}>
+        <img src={iconMessage} alt="" width={16.2} height={16.2} />
+      </IconAction>
     </>
   ) : (
     <>
