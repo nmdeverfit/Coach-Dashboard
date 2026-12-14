@@ -9,6 +9,7 @@ import type { Assessment } from '../lib/checkin';
 import type { ClientTabKey } from '../components/drawer/ClientTabs';
 import type { DashboardTab } from '../lib/dashboard';
 import { MIN_WEEK_OFFSET, seededReview } from '../lib/week';
+import { START_ON_FORMS } from '../lib/flags';
 
 export type View = 'brief' | 'dashboard';
 
@@ -195,9 +196,9 @@ type Action =
 
 const initialState: State = {
   todos: seedTodos,
-  view: 'brief',
+  view: START_ON_FORMS ? 'dashboard' : 'brief',
   weekOffset: 0,
-  dashboardTab: 'all',
+  dashboardTab: START_ON_FORMS ? 'form_review' : 'all',
   toast: null,
   toastSeq: 0,
   selectedTodoId: null,

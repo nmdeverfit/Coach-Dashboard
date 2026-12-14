@@ -17,7 +17,9 @@ the same change.
   `npm run build:artifact` (single-file page in `dist-single/coach-dashboard.html`, published as a claude.ai Artifact),
   `npm run build:artifact:grouped` (the grouped to-dos trial, `VITE_GROUPED_TODOS=1`, written to
   `dist-single/coach-dashboard-grouped.html` and published as its own artifact, "Check-in Dashboard v2 · Grouped
-  to-dos"; the default builds drop its code). Each build empties `dist-single/`, so publish right after building.
+  to-dos"; the default builds drop its code), `npm run build:artifact:forms` (`VITE_START_FORMS=1`, `START_ON_FORMS` in
+  `lib/flags.ts`: opens on the Dashboard view with the Form to review tab active, the user's call; written to
+  `dist-single/coach-dashboard-forms.html`, titled "Form to review", and published as the "Form to review" artifact). Each build empties `dist-single/`, so publish right after building.
   Keep the page small: the artifact service rejected the page once it passed about 3.5 MB (it read it as a
   "review page, too large"). Photos go in as JPEG (the banner `hero-2.jpg` is 177 KB), and `mock.ts` globs every
   PNG in `src/assets/figma/`, so a large PNG there is embedded even when nothing imports it.
