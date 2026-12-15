@@ -333,7 +333,7 @@ function Body({ todo, client, detail, form, onForm }: { todo: Todo; client: Clie
       return <CheckinBody client={client} detail={detail} />;
     case 'respond':
       return (
-        <RespondBody detail={detail} active={form} onSelect={onForm} reviewedOf={(f) => isFormReviewed(state, todo.id, f)} clientFirst={first} />
+        <RespondBody detail={detail} active={form} onSelect={onForm} reviewedOf={(f) => isFormReviewed(state, todo.id, f)} clientId={client.id} />
       );
     case 'build':
       return <BuildBody client={client} detail={detail} view={buildBuildView(detail, first, DEMO_TODAY)} />;

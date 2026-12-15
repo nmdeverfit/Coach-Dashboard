@@ -203,7 +203,6 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
             active={row.form}
             onSelect={setActive}
             reviewedOf={(f) => (row.todoId ? isFormReviewed(state, row.todoId, f) : row.reviewed)}
-            clientFirst={client.firstName}
             clientId={client.id}
             picks={picks}
             onPick={(form, key) => setPicks({ ...picks, [form]: key })}

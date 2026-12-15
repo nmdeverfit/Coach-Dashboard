@@ -1,3 +1,4 @@
+import type { ResponseComment } from '../lib/comments';
 import { createContext, useCallback, useContext, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { DEMO_TODAY, clients, findPerson, generatedStatus, setEffectiveStatus } from '../data/mock';
 import { seedTodos } from '../data/groupedTodos';
@@ -81,6 +82,8 @@ interface State {
   formReviews: Record<string, true>;
   /** Earlier responses the coach marked reviewed in Form details, by `formKey` + "@" + the response's day (session only). */
   responseReviews: Record<string, true>;
+  /** Comments the coach adds to a form response's thread (`commentKey`), session only. */
+  responseComments: Record<string, ResponseComment[]>;
   /** Olly and the inbox, beside the open panel. */
   side: SidePanelState | null;
   /** Messages the coach sent in this session, by client. Sending never completes a to-do (AC2.2). */
@@ -187,6 +190,7 @@ type Action =
   | { type: 'completeFromPanel'; id: string }
   | { type: 'reviewForm'; todoId: string; form: string; close: boolean }
   | { type: 'reviewResponse'; key: string }
+  | { type: 'addComment'; key: string; comment: ResponseComment }
   | { type: 'feedback'; clientId: string; value: FeedbackState }
   | { type: 'changeStatus'; clientId: string; change: StatusChange | null }
   | { type: 'openOlly'; clientId: string; request: Omit<OllyRequest, 'seq'> }
@@ -222,6 +226,7 @@ const initialState: State = {
   pastReviewed: {},
   formReviews: {},
   responseReviews: {},
+  responseComments: {},
   side: null,
   sent: {},
   highlightLog: {},
@@ -490,6 +495,8 @@ function reducer(state: State, action: Action): State {
     }
     case 'reviewResponse':
       return state.responseReviews[action.key] ? state : { ...state, responseReviews: { ...state.responseReviews, [action.key]: true } };
+    case 'addComment':
+      return { ...state, responseComments: { ...state.responseComments, [action.key]: [...(state.responseComments[action.key] ?? []), action.comment] } };
     case 'completeFromPanel':
       // The panel's ✓ is the same write as the row checkbox, and closes the panel on every type (Spec 4 AC1.9).
       return {
@@ -546,6 +553,8 @@ interface Store {
   reviewForm: (todoId: string, form: string, close?: boolean) => boolean;
   /** Marks one earlier response reviewed (Form details); the form's own review stays with its latest response. */
   reviewResponse: (key: string) => void;
+  /** Adds the coach's comment to a response's thread (the Comments popup); commenting never completes (AC3.7). */
+  addComment: (key: string, text: string) => void;
   dismiss: (id: string) => void;
   dismissAllPrevious: () => void;
   setView: (view: View) => void;
@@ -636,6 +645,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return all;
       },
       reviewResponse: (key) => dispatch({ type: 'reviewResponse', key }),
+      addComment: (key, text) => dispatch({ type: 'addComment', key, comment: { id: `c${Date.now()}`, author: 'coach', text, when: 'Just now' } }),
       dismiss: (id) => {
         dispatch({ type: 'dismiss', id });
         showToast('To-do has been dismissed');

@@ -12,6 +12,7 @@ import { respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
 import { COMPARE_OFF } from '../FormActions';
 import { Tooltip } from '../Tooltip';
+import { CommentsDialog } from './CommentsDialog';
 import { ResponsePicker } from './ResponsePicker';
 
 function Answer({ answer }: { answer: FormAnswer }) {
@@ -62,7 +63,6 @@ export function RespondBody({
   active,
   onSelect,
   reviewedOf,
-  clientFirst,
   clientId = '',
   preview = false,
   picks: picksIn,
@@ -75,7 +75,6 @@ export function RespondBody({
   onSelect?: (form: string) => void;
   /** Whether a form is reviewed (a to-do completed, or that form marked on its own). */
   reviewedOf: (form: string) => boolean;
-  clientFirst: string;
   /** Seeds the earlier responses in Form details' response picker. */
   clientId?: string;
   /** The response picked per form, held by Form details (whose ✓ waits on the latest response); local otherwise. */
@@ -107,6 +106,9 @@ export function RespondBody({
   const picks = picksIn ?? ownPicks;
   const pick = onPick ?? ((form: string, key: string) => setOwnPicks({ ...ownPicks, [form]: key }));
   const response = responses.find((r) => r.key === picks[shown.form]) ?? responses[0];
+  // Comments open the shown response's thread in a popup (Figma 4980:479018); the panel shows the latest response.
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const commentsOn = response ?? { on: shown.submittedOn, latest: true, reviewed: false };
   const responseReviewed = response ? responseReviewedOf?.(shown.form, response) ?? (response.latest ? reviewed : response.reviewed) : reviewed;
   return (
     <div className="px-[30px] pb-5">
@@ -169,7 +171,7 @@ export function RespondBody({
                 <button
                   type="button"
                   aria-label="Comments"
-                  onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
+                  onClick={() => setCommentsOpen(true)}
                   className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
                 >
                   <img src={iconCommentsCard} alt="" width={16} height={16} />
@@ -218,7 +220,7 @@ export function RespondBody({
                 <button
                   type="button"
                   aria-label="Comments"
-                  onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
+                  onClick={() => setCommentsOpen(true)}
                   className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
                 >
                   <img src={iconCommentsCard} alt="" width={16} height={16} />
@@ -230,6 +232,7 @@ export function RespondBody({
         )}
         <FormAnswers answers={response?.answers ?? shown.answers} />
       </section>
+      {commentsOpen && <CommentsDialog clientId={clientId} form={shown.form} response={commentsOn} onClose={() => setCommentsOpen(false)} />}
     </div>
   );
 }

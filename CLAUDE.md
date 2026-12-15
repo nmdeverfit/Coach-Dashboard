@@ -49,7 +49,10 @@ the same change.
   (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
   form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted on `#f0f0f2`,
   Figma `7279:286770`), and the header, Compare response then Comments (36 px icon buttons with tooltips, the user's
-  call; Comments is AC3.7 and toasts) and answers follow the tab. Mark form as reviewed
+  call; Comments is AC3.7 and opens `CommentsDialog`, Figma `4980:479018`: "Comments (N)", the shown response's
+  thread (avatar, bold name + text, date), a composer with camera / GIF (toast, not in the demo), "Add a comment.."
+  and the round send; seeded comments on earlier reviewed responses (`seededComments` in `lib/comments.ts`), the
+  coach's own in `responseComments` / `addComment` in the store, session only; commenting never completes) and answers follow the tab. Mark form as reviewed
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Many tabs scroll sideways, the one on show kept in view. Form details shows the
