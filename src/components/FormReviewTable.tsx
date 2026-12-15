@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { DEMO_TODAY } from '../data/mock';
 import { getProfile } from '../data/profiles';
 import { formReviewRows, type FormRow } from '../lib/dashboard';
@@ -219,23 +219,7 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
       {/* The Form tab's cells: name · Submitted / Overdue · "3 days ago". */}
       {many && MULTI_FORM_LAYOUT === 'names' ? (
         <span className={`${cols.form} flex min-w-0 flex-col gap-0.5 px-4`}>
-          <span className="truncate font-semibold text-ink">
-            {rows.map((r, i) => (
-              <span key={r.form}>
-                {i > 0 && ', '}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpen(r);
-                  }}
-                  className="hover:text-brand"
-                >
-                  {r.form}
-                </button>
-              </span>
-            ))}
-          </span>
+          <FormNames rows={rows} onOpen={onOpen} />
           <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{plural(rows.length, 'form')}</span>
         </span>
       ) : many ? (
@@ -292,5 +276,65 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
         />
       </div>
     </div>
+  );
+}
+
+/** Lines the form names may take in a row of several forms; the rest read "+ N forms" (the user's call). */
+const NAME_LINES = 2;
+const NAME_LINE_PX = 18;
+
+/**
+ * A row's form names, comma-separated, wrapping only between names, on at most `NAME_LINES` lines. Names that do not
+ * fit fold into "+ N forms" at the end (a click opens the first of them); the count is measured, so it follows the
+ * column's width (the sidebar narrows it).
+ */
+function FormNames({ rows, onOpen }: { rows: FormRow[]; onOpen: (row: FormRow) => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(rows.length);
+  // Bumped when the column's width changes, so the count is measured again from every name.
+  const [pass, setPass] = useState(0);
+  useLayoutEffect(() => setShown(rows.length), [pass, rows.length]);
+  // Too tall: drop one more name and measure again (one name always shows).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el && shown > 1 && el.scrollHeight > NAME_LINES * NAME_LINE_PX + 1) setShown(shown - 1);
+  }, [shown, pass, rows.length]);
+  // A new width starts the count over.
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    let width = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      setPass((n) => n + 1);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [rows.length]);
+  const open = (r: FormRow) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onOpen(r);
+  };
+  const rest = rows.length - shown;
+  return (
+    <span ref={ref} className="whitespace-normal font-semibold leading-[18px] text-ink">
+      {rows.slice(0, shown).map((r, i) => (
+        <span key={r.form}>
+          {i > 0 && ', '}
+          <button type="button" onClick={open(r)} className="whitespace-nowrap hover:text-brand">
+            {r.form}
+          </button>
+        </span>
+      ))}
+      {rest > 0 && (
+        <>
+          {' '}
+          <button type="button" onClick={open(rows[shown])} className="whitespace-nowrap text-ink-secondary hover:text-brand">
+            + {plural(rest, 'form')}
+          </button>
+        </>
+      )}
+    </span>
   );
 }
