@@ -90,8 +90,8 @@ export function RespondBody({
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
         {forms.length > 1 && (
-          <div ref={strip} role="tablist" aria-label="Forms waiting for review" className="relative flex items-center overflow-x-auto border-b border-ink/10 bg-white p-1">
-            {forms.map((f) => {
+          <div ref={strip} role="tablist" aria-label="Forms waiting for review" className="relative flex items-center overflow-x-auto border-b border-ink/10 bg-[#f9fafa]">
+            {forms.map((f, i) => {
               const on = f.form === shown.form;
               return (
                 <button
@@ -100,9 +100,8 @@ export function RespondBody({
                   role="tab"
                   aria-selected={on}
                   onClick={() => onSelect?.(f.form)}
-                  // Figma 7279:286772: the form on show is a white pill (Border/Default, a soft shadow), the rest muted text.
-                  className={`shrink-0 whitespace-nowrap rounded px-4 text-[12px] font-semibold leading-none ${
-                    on ? 'border border-line bg-white py-2 text-ink-tertiary shadow-[0_1px_4px_rgba(0,0,0,0.1)]' : 'py-3 text-ink-muted hover:text-ink-tertiary'
+                  className={`shrink-0 whitespace-nowrap px-4 py-3 text-[12px] font-semibold leading-none ${
+                    on ? `border-r border-line-light bg-white text-ink ${i ? 'border-l' : ''}` : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   {f.form}

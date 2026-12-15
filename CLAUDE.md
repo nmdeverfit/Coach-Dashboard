@@ -47,7 +47,7 @@ the same change.
   tab, the Form tab and the panels agree (14 forms waiting from 8 clients).
   Several forms waiting (Figma `6696:254088`, the user's call): a `RespondDetail` lists the others in `more`
   (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
-  form card opens on a tab strip (one tab per form; Figma `7279:286772`: the active one a white pill with a `line` border, 4 px radius and a soft shadow in a 4 px padded white strip (the user's call), the rest muted text), and the
+  form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted), and the
   header, Comments (36 px icon, AC3.7, toasts), Compare response (a 36 px square icon beside Comments whose label slides out on hover, the user's call) and answers follow the tab. Mark form as reviewed
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
