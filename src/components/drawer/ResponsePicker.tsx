@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import iconCalendar from '../../assets/figma/icon-response-calendar.svg';
-import iconCaret from '../../assets/figma/icon-response-caret.svg';
+import iconCaret from '../../assets/figma/icon-response-caret-12.svg';
 import { responseLabel, type FormResponse } from '../../lib/responses';
 import { Dropdown } from './Pickers';
 
 /**
- * Form details' response picker (Figma Forms Comparison `753:24987`, the user's call): the response on show as
+ * Form details' response picker (Figma Forms Comparison `753:24987`, 36 px in the card as `7279:286770` draws it, the user's call): the response on show as
  * "08/28/2026 - 9:14 PM" with a calendar icon and a caret; the list gives every response, newest first, the latest
  * tagged, the one on show ticked.
  */
@@ -23,11 +23,11 @@ export function ResponsePicker({ responses, value, onChange }: { responses: Form
         aria-expanded={open}
         aria-label={`Response shown: ${responseLabel(shown)}`}
         onClick={() => setOpen(!open)}
-        className={`flex shrink-0 items-center gap-2 rounded-lg border bg-white px-2.5 py-3 hover:border-ink/30 ${open ? 'border-brand' : 'border-[#dadfea]'}`}
+        className={`flex h-9 shrink-0 items-center gap-2 rounded-lg border bg-white px-3 hover:border-ink/30 ${open ? 'border-brand' : 'border-[#dadfea]'}`}
       >
         <img src={iconCalendar} alt="" width={16} height={16} />
         <span className="whitespace-nowrap text-[13px] font-semibold leading-[1.2] text-ink">{responseLabel(shown)}</span>
-        <img src={iconCaret} alt="" width={16} height={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+        <img src={iconCaret} alt="" width={12} height={12} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <Dropdown anchor={anchor} width={260} alignEnd onClose={() => setOpen(false)}>

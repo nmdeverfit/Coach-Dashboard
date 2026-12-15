@@ -47,16 +47,19 @@ the same change.
   tab, the Form tab and the panels agree (14 forms waiting from 8 clients).
   Several forms waiting (Figma `6696:254088`, the user's call): a `RespondDetail` lists the others in `more`
   (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
-  form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted), and the
-  header, Comments (36 px icon, AC3.7, toasts), Compare response (a 36 px square icon beside Comments whose label slides out on hover, the user's call) and answers follow the tab. Mark form as reviewed
+  form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted on `#f0f0f2`,
+  Figma `7279:286770`), and the header, Compare response then Comments (36 px icon buttons with tooltips, the user's
+  call; Comments is AC3.7 and toasts) and answers follow the tab. Mark form as reviewed
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Many tabs scroll sideways, the one on show kept in view. Form details shows the
   same tabs for a client's forms waiting together, titled "Review {Name}'s check-in forms" with "6 forms" (and "1
   reviewed" once some are) under it, and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
-  details (the user's call, 15 Dec): instead Form details' preview header carries a response picker (`ResponsePicker`,
-  Figma Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a list newest first with the
-  latest tagged) that swaps the answers on show, each form keeping its pick. While an earlier response is on show, Mark form as reviewed is
+  details (the user's call, 15 Dec): instead Form details' preview header follows Figma `7279:286770`: the form's name (16 px bold), then a response
+  picker (`ResponsePicker`, 36 px, Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a
+  list newest first with the latest tagged) that swaps the answers on show, each form keeping its pick, a divider and
+  that response's review state (the latest reads the form's, an earlier one "Reviewed"), with Compare response
+  (disabled with one response) and Comments as icon buttons on the right. While an earlier response is on show, Mark form as reviewed is
   disabled, tooltip "Only the latest response can be marked as reviewed" (`REVIEW_OFF`; picks held in Form details, the user's call). The earlier responses come from
   `formResponses` in `lib/responses.ts` (one cadence apart, a month for monthly forms, a week otherwise; scales move a
   point at most, choices stay, written answers take a neutral line, seeded per client and form).

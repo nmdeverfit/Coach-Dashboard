@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import iconCheckboxTick from '../../assets/figma/icon-checkbox-tick.svg';
 import iconChevron from '../../assets/figma/icon-chevron-form.svg';
-import iconCompare from '../../assets/figma/icon-compare.svg';
 import dot from '../../assets/figma/dot-drawer.svg';
-import iconComments from '../../assets/figma/icon-chat-feedback.svg';
+import iconCompareCard from '../../assets/figma/icon-compare-card.svg';
+import iconCommentsCard from '../../assets/figma/icon-comments-card.svg';
+import lineDivider from '../../assets/figma/line-response-divider.svg';
 import type { FormAnswer, RespondDetail } from '../../data/types';
 import { formatMonthDay, parseDay } from '../../lib/dates';
 import { formResponses } from '../../lib/responses';
 import { respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
+import { COMPARE_OFF } from '../FormActions';
 import { Tooltip } from '../Tooltip';
 import { ResponsePicker } from './ResponsePicker';
 
@@ -102,6 +104,7 @@ export function RespondBody({
   const picks = picksIn ?? ownPicks;
   const pick = onPick ?? ((form: string, key: string) => setOwnPicks({ ...ownPicks, [form]: key }));
   const response = responses.find((r) => r.key === picks[shown.form]) ?? responses[0];
+  const responseReviewed = response ? (response.latest ? reviewed : true) : reviewed;
   return (
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
@@ -116,8 +119,9 @@ export function RespondBody({
                   role="tab"
                   aria-selected={on}
                   onClick={() => onSelect?.(f.form)}
+                  // Figma 7279:286770: the form on show white with a Border/Light edge, the rest on Background/Tertiary.
                   className={`shrink-0 whitespace-nowrap px-4 py-3 text-[12px] font-semibold leading-none ${
-                    on ? `border-r border-line-light bg-white text-ink ${i ? 'border-l' : ''}` : 'text-ink-muted hover:text-ink'
+                    on ? `border-r border-line-light bg-white text-ink ${i ? 'border-l' : ''}` : 'bg-[#f0f0f2] text-ink-muted hover:text-ink'
                   }`}
                 >
                   {f.form}
@@ -126,18 +130,62 @@ export function RespondBody({
             })}
           </div>
         )}
-        <header className={`flex items-center justify-between border-b border-ink/10 bg-white p-4 ${forms.length > 1 ? '' : 'rounded-t-lg'}`}>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => showToast(`The ${shown.form} response opens in the client’s Forms tab`)}
-              className="flex items-center gap-1 text-[15px] font-semibold leading-[18px] text-ink hover:text-brand"
-            >
-              {shown.form}
-              <img src={iconChevron} alt="" width={16} height={16} />
-            </button>
-            {/* In Form details the picker on the right says which response is on show, so this line is the panel's only. */}
-            {!preview && (
+        {preview && response ? (
+          // Form details (Figma 7279:286770): the form's name, then the response picker and that response's review state;
+          // Compare and Comments as 36 px icon buttons on the right (the user's call).
+          <header className={`flex items-center justify-between border-b border-ink/10 bg-white p-4 ${forms.length > 1 ? '' : 'rounded-t-lg'}`}>
+            <div className="flex min-w-0 flex-col gap-3">
+              <h3 className="text-[16px] font-bold leading-[18px] text-ink">{shown.form}</h3>
+              <div className="flex items-center gap-3">
+                <ResponsePicker responses={responses} value={response.key} onChange={(key) => pick(shown.form, key)} />
+                <span aria-hidden className="flex h-4 w-0 items-center justify-center">
+                  <img src={lineDivider} alt="" width={16} height={1} className="max-w-none rotate-90" />
+                </span>
+                {/* The response on show: the latest reads the form's review; an earlier one was reviewed in its week. */}
+                <span className={`whitespace-nowrap text-[13px] ${responseReviewed ? 'font-semibold text-[#059669]' : 'text-ink-tertiary'}`}>
+                  {responseReviewed ? 'Reviewed' : 'Not reviewed'}
+                </span>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="group/tip relative flex">
+                <button
+                  type="button"
+                  aria-label="Compare response"
+                  aria-disabled={!canCompare || undefined}
+                  onClick={() => canCompare && showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
+                  className={`flex size-9 items-center justify-center rounded-md border ${
+                    canCompare ? 'border-black/15 bg-white hover:bg-surface-secondary' : 'cursor-not-allowed border-black/10 bg-surface-secondary [&>img]:opacity-40'
+                  }`}
+                >
+                  <img src={iconCompareCard} alt="" width={20} height={20} />
+                </button>
+                <Tooltip label={canCompare ? 'Compare response' : COMPARE_OFF} end />
+              </span>
+              <span className="group/tip relative flex">
+                <button
+                  type="button"
+                  aria-label="Comments"
+                  onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
+                  className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
+                >
+                  <img src={iconCommentsCard} alt="" width={16} height={16} />
+                </button>
+                <Tooltip label="Comments" end />
+              </span>
+            </div>
+          </header>
+        ) : (
+          <header className={`flex items-center justify-between border-b border-ink/10 bg-white p-4 ${forms.length > 1 ? '' : 'rounded-t-lg'}`}>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => showToast(`The ${shown.form} response opens in the client’s Forms tab`)}
+                className="flex items-center gap-1 text-[15px] font-semibold leading-[18px] text-ink hover:text-brand"
+              >
+                {shown.form}
+                <img src={iconChevron} alt="" width={16} height={16} />
+              </button>
               <p className="flex items-center gap-2 text-[13px] leading-normal text-ink-tertiary">
                 <span>
                   Submitted at <span className="text-ink">{formatMonthDay(parseDay(shown.submittedOn))} - {time12(shown.submittedTime)}</span>
@@ -145,41 +193,38 @@ export function RespondBody({
                 <img src={dot} alt="" width={4} height={4} />
                 <span>{reviewed ? 'Reviewed' : 'Not reviewed'}</span>
               </p>
-            )}
-          </div>
-          {preview && response && (
-            <ResponsePicker responses={responses} value={response.key} onChange={(key) => pick(shown.form, key)} />
-          )}
-          {!preview && (
+            </div>
+            {/* Compare, then Comments, as 36 px icon buttons (Figma 7279:286770, the user's call). */}
             <div className="flex items-center gap-2">
-              {/* Comments go onto the form response's thread, which the client sees in the app (AC3.7). */}
-              <button
-                type="button"
-                aria-label="Comments"
-                onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
-                className="group/tip relative flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
-              >
-                <img src={iconComments} alt="" width={16} height={16} />
-                <Tooltip label="Comments" />
-              </button>
               {/* Only with two or more responses to compare; it opens in a new tab (AC3.3). */}
               {canCompare && (
-                // Beside Comments it is a 36 px square icon; hovering slides its label out (the user's call).
+                <span className="group/tip relative flex">
+                  <button
+                    type="button"
+                    aria-label="Compare response"
+                    onClick={() => showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
+                    className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
+                  >
+                    <img src={iconCompareCard} alt="" width={20} height={20} />
+                  </button>
+                  <Tooltip label="Compare response" end />
+                </span>
+              )}
+              {/* Comments go onto the form response's thread, which the client sees in the app (AC3.7). */}
+              <span className="group/tip relative flex">
                 <button
                   type="button"
-                  aria-label="Compare response"
-                  onClick={() => showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
-                  className="group/cmp flex h-9 items-center rounded-md border border-black/15 bg-white px-[7px] text-[13px] font-semibold leading-5 tracking-[-0.26px] text-ink transition-[padding] duration-200 hover:bg-surface-secondary hover:pr-[13px]"
+                  aria-label="Comments"
+                  onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
+                  className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
                 >
-                  <img src={iconCompare} alt="" width={20} height={20} className="shrink-0" />
-                  <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover/cmp:ml-2 group-hover/cmp:max-w-[140px] group-hover/cmp:opacity-100 group-focus-visible/cmp:ml-2 group-focus-visible/cmp:max-w-[140px] group-focus-visible/cmp:opacity-100">
-                    Compare response
-                  </span>
+                  <img src={iconCommentsCard} alt="" width={16} height={16} />
                 </button>
-              )}
+                <Tooltip label="Comments" end />
+              </span>
             </div>
-          )}
-        </header>
+          </header>
+        )}
         <FormAnswers answers={response?.answers ?? shown.answers} />
       </section>
     </div>
