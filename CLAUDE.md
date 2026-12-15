@@ -145,7 +145,7 @@ the same change.
   lists them (`MULTI_FORM_LAYOUT = 'lines'`, the user's call), one form name per line (a click opens that form's tab;
   on trial without the responses / latest response line, `MULTI_FORM_META = false`, the user's call; hovering a
   name shows them in a tooltip: name, "8 responses", "Latest response: Aug 26 - 7:40pm"), at most
-  `MAX_FORM_LINES` = 3, and only past that a plain "+3 more forms" note (not a link: the row opens Form details,
+  `MAX_FORM_LINES` = 3, in Form details' tab order (`byClient`, the user's call), and only past that a plain "+3 more forms" note (not a link: the row opens Form details,
   whose tabs hold every form).
   The other layout, `'names'` (tried and set aside), put the names on two lines, the rest as "+ N forms" (`FormNames`,
   measured), and "6 forms" under them; Last submitted reads the latest, the ✓ ("Mark N forms as

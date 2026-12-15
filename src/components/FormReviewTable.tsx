@@ -3,7 +3,8 @@ import { DEMO_TODAY } from '../data/mock';
 import { getProfile } from '../data/profiles';
 import { formReviewRows, type FormRow } from '../lib/dashboard';
 import { formatMonthDay, parseDay } from '../lib/dates';
-import { daysAgo, plural, time12 } from '../lib/todos';
+import { daysAgo, plural, respondForms, time12 } from '../lib/todos';
+import { todoDetails } from '../data/details';
 import { clientsInWeek } from '../lib/week';
 import { sideIsSidebar, useStore } from '../state/store';
 import { ClientCell, HEAD, reducedMotion, SectionHeader } from './ClientListParts';
@@ -80,11 +81,19 @@ export function FormReviewTable({ query }: { query: string }) {
 
 const rowKey = (r: FormRow) => `${r.client.id}:${r.form}`;
 
-/** A section's forms, one row per client (first-come order), so a client with several forms reads as one row. */
+/**
+ * A section's forms, one row per client (first-come order), so a client with several forms reads as one row. Within a
+ * row the forms keep Form details' tab order (the to-do's own order, `respondForms`), so the list and the tabs agree.
+ */
 function byClient(rows: FormRow[]): FormRow[][] {
   const groups = new Map<string, FormRow[]>();
   for (const r of rows) groups.set(r.client.id, [...(groups.get(r.client.id) ?? []), r]);
-  return [...groups.values()];
+  const tabOrder = (r: FormRow) => {
+    const d = r.todoId ? todoDetails[r.todoId] : undefined;
+    const i = d?.kind === 'respond' ? respondForms(d).findIndex((f) => f.form === r.form) : -1;
+    return i < 0 ? Infinity : i;
+  };
+  return [...groups.values()].map((g) => [...g].sort((a, b) => tabOrder(a) - tabOrder(b)));
 }
 
 /** Form lines a row shows; "View all" appears only past this many (the user's call). */
