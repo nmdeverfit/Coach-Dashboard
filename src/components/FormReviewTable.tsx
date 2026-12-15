@@ -92,9 +92,11 @@ const MAX_FORM_LINES = 3;
 /**
  * How a row of several forms fills the Form name column (both the user's calls; `lines` is the one in use):
  * `names` gives the form names on one line and their count under them, as a single form's name and meta line;
- * `lines` lists each form with its own meta line, then "View N more forms" past `MAX_FORM_LINES`.
+ * `lines` lists each form (its meta line only with `MULTI_FORM_META`), then "+N more forms" past `MAX_FORM_LINES`.
  */
 const MULTI_FORM_LAYOUT: 'names' | 'lines' = 'lines';
+/** `lines` with each form's responses and latest response under its name; off, the names alone (the user's trial). */
+const MULTI_FORM_META = false;
 
 function Section({
   title,
@@ -223,7 +225,7 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
           <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{plural(rows.length, 'form')}</span>
         </span>
       ) : many ? (
-        <span className={`${cols.form} flex flex-col gap-2 px-4 py-3`}>
+        <span className={`${cols.form} flex flex-col ${MULTI_FORM_META ? 'gap-2' : 'gap-1'} px-4 py-3`}>
           {rows.slice(0, MAX_FORM_LINES).map((r) => (
             <button
               key={r.form}
@@ -235,20 +237,14 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
               className="group/line flex min-w-0 flex-col gap-0.5 text-left"
             >
               <span className="truncate font-semibold text-ink group-hover/line:text-brand">{r.form}</span>
-              <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>
+              {MULTI_FORM_META && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>}
             </button>
           ))}
+          {/* A note, not a link: the row (or a name) opens Form details, whose tabs hold every form (the user's call). */}
           {rows.length > MAX_FORM_LINES && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpen(rows[MAX_FORM_LINES]);
-              }}
-              className="self-start text-[12px] font-semibold leading-[1.5] text-brand hover:underline"
-            >
-              View {rows.length - MAX_FORM_LINES} more {rows.length - MAX_FORM_LINES === 1 ? 'form' : 'forms'}
-            </button>
+            <span className="text-[12px] leading-[1.5] text-ink-secondary">
+              +{rows.length - MAX_FORM_LINES} more {rows.length - MAX_FORM_LINES === 1 ? 'form' : 'forms'}
+            </span>
           )}
         </span>
       ) : (
