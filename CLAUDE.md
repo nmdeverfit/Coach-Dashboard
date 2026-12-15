@@ -56,7 +56,7 @@ the same change.
   reviewed" once some are) under it, and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
   details (the user's call, 15 Dec): instead Form details' preview header carries a response picker (`ResponsePicker`,
   Figma Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a list newest first with the
-  latest tagged) that swaps the answers on show, each form keeping its pick. While an earlier response is on show, Mark form as reviewed and the title-row ✓ are
+  latest tagged) that swaps the answers on show, each form keeping its pick. While an earlier response is on show, Mark form as reviewed is
   disabled, tooltip "Only the latest response can be marked as reviewed" (`REVIEW_OFF`; picks held in Form details, the user's call). The earlier responses come from
   `formResponses` in `lib/responses.ts` (one cadence apart, a month for monthly forms, a week otherwise; scales move a
   point at most, choices stay, written answers take a neutral line, seeded per client and form).
@@ -157,8 +157,8 @@ the same change.
   reviewed") reviews them all, Compare waits for one form open ("Open a form to compare its responses"), and the
   section counts rows (clients), as the tab does).
   Sections: Waiting for review (longest wait first), Overdue (every form past its due date with nothing sent, the
-  at-risk clients' and Leo's) and Reviewed today. The Action column has Form details' title-row icons, same set and
-  order (`FormIconActions` in `FormActions.tsx`, shared, the user's call): ✓ Mark form as reviewed (one way) · Send
+  at-risk clients' and Leo's) and Reviewed today. The Action column has Form details' footer actions as icons, same set and
+  order (`FormIconActions` in `FormActions.tsx`, the user's call): ✓ Mark form as reviewed (one way) · Send
   message · Compare responses after it (the user's call; toasts the new tab; disabled, greyed, hover "Needs 2 or more
   responses to compare", with one response), or Draft a reminder (Olly with `formReminderDraft`, the Remind panel's draft, via
   `OllyRequest.formName`) · Send message.
@@ -166,9 +166,9 @@ the same change.
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
   the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
-  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed", disabled, and the title-row ✓ stays checked with no undo, as on the client detail page; the user's call) · Send message · Compare
-  responses (disabled with one; after Send message, the user's call), or Draft a reminder · Send message (the user's call), the same actions also as 32 px icons with tooltips at
-  the right of the title row, as on the client detail page (`IconAction`, the user's call); Send message and Draft a
+  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed", disabled, with no undo, as on the client detail page; the user's call) · Send message · Compare
+  responses (disabled with one; after Send message, the user's call), or Draft a reminder · Send message (the user's call); the title row has no action icons (they were dropped, the
+  user's call, 15 Dec); Send message and Draft a
   reminder keep the popup open and dock the middle column to its left, closing with it (`formPanelClientId` /
   `setFormPanel` in the store, read by `panelClientId`, the user's call); ✓ completes the Respond
   to-do, the form review (AC3.5), so the tab's count (forms waiting) drops while the row stays under Reviewed today),

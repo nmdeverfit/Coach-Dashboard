@@ -22,7 +22,7 @@ import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
 import { Tooltip } from './Tooltip';
-import { COMPARE_OFF, FormIconActions, REVIEW_OFF } from './FormActions';
+import { COMPARE_OFF, REVIEW_OFF } from './FormActions';
 
 /**
  * Form details (the user's call, no frame): the panel a row of the Form to review tab opens, drawn as the to-do and
@@ -58,7 +58,7 @@ export function FormDetailsDrawer({ row: selected, rows, onClose }: { row: FormR
 
 function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow; siblings: FormRow[]; closing: boolean; onClose: () => void }) {
   const { state, reviewForm, showToast, openInbox, openOlly } = useStore();
-  // The tab on show: the row the coach opened first; the title, meta line and actions follow it.
+  // The tab on show: the row the coach opened first; the title, meta line and footer follow it.
   const [active, setActive] = useState(opened.form);
   const row = siblings.find((r) => r.form === active) ?? opened;
   const { client } = row;
@@ -154,23 +154,6 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
     </>
   );
 
-  // The same actions as 32 px icons on the title row, as on the client detail page (the user's call).
-  const actions = (
-    <FormIconActions
-      overdue={overdue}
-      reviewed={reviewed}
-      canReview={Boolean(row.todoId)}
-      canCompare={canCompare}
-      reviewOff={earlier ? REVIEW_OFF : undefined}
-      // At the panel's right edge the tooltips align to the buttons' right edge, so a long one stays on screen.
-      tipEnd
-      onReview={markReviewed}
-      onCompare={compare}
-      onSendMessage={sendMessage}
-      onDraftReminder={draftReminder}
-    />
-  );
-
   return (
     <DrawerAside label="Form details" closing={closing}>
       {clientOpen && <ClientDetailsPanel client={client} onBack={() => setClientOpen(false)} onClose={onClose} />}
@@ -197,7 +180,7 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
               ))}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1">{actions}</div>
+          {/* No action icons on the title row: the footer holds the form's actions (the user's call, 15 Dec). */}
         </div>
         {/* The form preview: the answers sent, or the questions still waiting on an overdue form. */}
         {respond ? (
