@@ -8,6 +8,7 @@ import { clientsInWeek } from '../lib/week';
 import { sideIsSidebar, useStore } from '../state/store';
 import { ClientCell, HEAD, reducedMotion, SectionHeader } from './ClientListParts';
 import { FormIconActions } from './FormActions';
+import { Tooltip } from './Tooltip';
 import { FormDetailsDrawer } from './FormDetailsDrawer';
 
 /**
@@ -234,10 +235,28 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
                 e.stopPropagation();
                 onOpen(r);
               }}
-              className="group/line flex min-w-0 flex-col gap-0.5 text-left"
+              className="group/line group/tip relative flex min-w-0 flex-col gap-0.5 self-start text-left"
             >
               <span className="truncate font-semibold text-ink group-hover/line:text-brand">{r.form}</span>
               {MULTI_FORM_META && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>}
+              {/* Names alone in the cell: the hover gives the form's name, responses and latest response (the user's call). */}
+              {!MULTI_FORM_META && (
+                <Tooltip
+                  start
+                  label={
+                    <span className="flex flex-col gap-0.5 py-1">
+                      <span className="font-semibold">{r.form}</span>
+                      {r.responseCount ? <span>{plural(r.responseCount, 'response')}</span> : null}
+                      {r.submittedOn ? (
+                        <span>
+                          Latest response: {formatMonthDay(parseDay(r.submittedOn))}
+                          {r.submittedTime ? ` - ${time12(r.submittedTime)}` : ''}
+                        </span>
+                      ) : null}
+                    </span>
+                  }
+                />
+              )}
             </button>
           ))}
           {/* A note, not a link: the row (or a name) opens Form details, whose tabs hold every form (the user's call). */}

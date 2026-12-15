@@ -143,7 +143,8 @@ the same change.
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
   user's call), drawn one row per client within a section (`byClient`, the user's call): a client with several forms
   lists them (`MULTI_FORM_LAYOUT = 'lines'`, the user's call), one form name per line (a click opens that form's tab;
-  on trial without the responses / latest response line, `MULTI_FORM_META = false`, the user's call), at most
+  on trial without the responses / latest response line, `MULTI_FORM_META = false`, the user's call; hovering a
+  name shows them in a tooltip: name, "8 responses", "Latest response: Aug 26 - 7:40pm"), at most
   `MAX_FORM_LINES` = 3, and only past that a plain "+3 more forms" note (not a link: the row opens Form details,
   whose tabs hold every form).
   The other layout, `'names'` (tried and set aside), put the names on two lines, the rest as "+ N forms" (`FormNames`,

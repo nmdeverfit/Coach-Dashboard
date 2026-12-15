@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /**
  * Dark tooltip from the design ("Dismiss" on the panel title row). Shows above its trigger, which must carry the
  * `group/tip` class and `relative` positioning. `wide` lets a sentence wrap at 240 px instead of one line;
@@ -12,7 +14,8 @@ export function Tooltip({
   below = false,
   end = false,
 }: {
-  label: string;
+  /** Text, or a few lines of it (a form's name, responses and latest response). */
+  label: ReactNode;
   wide?: boolean;
   start?: boolean;
   below?: boolean;
