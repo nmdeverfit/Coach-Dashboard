@@ -34,7 +34,8 @@ the same change.
 
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,
-  nutrition focus), `t2` / `p3` Respond (form answers), `t4` Build (Glen's training log; program ended Thu 27 Aug),
+  nutrition focus), `t2` / `p3` Respond (form answers; Sidney's `t2` also carries a Nutrition form in `more`, so her
+  panel shows two forms as tabs), `t4` Build (Glen's training log; program ended Thu 27 Aug),
   `t8` Remind (Leo's assigned forms + training + nutrition), `t5` Unblock (credit batches), `t6` Prepare (bookings).
   `t7` Acknowledge (Darrell's nutrition log + training), a Phase 2 type trialled at the user's request. Kudos (Cody)
   and Aima's carried Check-in have none and open a placeholder panel.
@@ -43,7 +44,15 @@ the same change.
   five carried in Previous, each raised the morning after its form came in: Nora Fields `p4` (Aug 29), Ryan Ford `p5`
   (Aug 28), Hana Sato `p6` (Aug 27), Chloe Martin `p7` (a Monthly Progress Check-in, Aug 26, beside her reviewed Weekly
   Check-in) and Grace Adams `p8` (Aug 25). None of them has another to-do; their profiles read the same forms, so the
-  tab, the Form tab and the panels agree (8 forms waiting).
+  tab, the Form tab and the panels agree (9 forms waiting from 8 clients).
+  Several forms waiting (Figma `6696:254088`, the user's call): a `RespondDetail` lists the others in `more`
+  (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
+  form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted), and the
+  header, Comments (36 px icon, AC3.7, toasts), Compare response and answers follow the tab. Mark form as reviewed
+  reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
+  to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
+  complete the whole to-do (every form). Form details shows the same tabs for a client's forms waiting together, and
+  the Form to review table's ✓ reviews one form.
 - `src/data/profiles.ts`: `getProfile(clientId)` gives every client a `ClientProfile` (focus, nutrition, training,
   forms, tasks, habits, notes, messages) for the client detail page and all six data tabs. Clients with to-do data reuse it
   (Clint t3, Glen t4, Leo t8, Darrell t7, the Respond forms; Aima goes silent for 15 days to match her row); the rest

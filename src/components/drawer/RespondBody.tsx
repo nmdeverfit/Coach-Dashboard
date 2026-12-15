@@ -2,10 +2,12 @@ import iconCheckboxTick from '../../assets/figma/icon-checkbox-tick.svg';
 import iconChevron from '../../assets/figma/icon-chevron-form.svg';
 import iconCompare from '../../assets/figma/icon-compare.svg';
 import dot from '../../assets/figma/dot-drawer.svg';
+import iconComments from '../../assets/figma/icon-chat-feedback.svg';
 import type { FormAnswer, RespondDetail } from '../../data/types';
 import { formatMonthDay, parseDay } from '../../lib/dates';
-import { time12, type RespondView } from '../../lib/todos';
+import { respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
+import { Tooltip } from '../Tooltip';
 
 function Answer({ answer }: { answer: FormAnswer }) {
   if (answer.kind === 'text') return <p className="text-[13px] leading-[1.5] text-ink">{answer.answer}</p>;
@@ -46,36 +48,71 @@ function Answer({ answer }: { answer: FormAnswer }) {
   );
 }
 
-/** Respond (form review): the questions and answers render directly; Form is the only tab (Spec 4 AC3.3). */
+/**
+ * Respond (form review): the questions and answers render directly; Form is the only tab (Spec 4 AC3.3). A client who
+ * sent several forms gets one tab per form above the form's header (Figma 6696:254088, the user's call).
+ */
 export function RespondBody({
   detail,
-  view,
-  reviewed,
+  active,
+  onSelect,
+  reviewedOf,
+  clientFirst,
   preview = false,
 }: {
   detail: RespondDetail;
-  view: RespondView;
-  reviewed: boolean;
-  /** Form details (Form to review): the answers only; Compare sits in the popup's footer. */
+  /** The form on show; the first one when absent. */
+  active?: string;
+  onSelect?: (form: string) => void;
+  /** Whether a form is reviewed (a to-do completed, or that form marked on its own). */
+  reviewedOf: (form: string) => boolean;
+  clientFirst: string;
+  /** Form details (Form to review): the answers only; Compare and Send message sit on the popup's title row and footer. */
   preview?: boolean;
 }) {
   const { showToast } = useStore();
+  const forms = respondForms(detail);
+  const shown = forms.find((f) => f.form === active) ?? forms[0];
+  const reviewed = reviewedOf(shown.form);
+  // Compare needs two responses to set side by side (AC3.3); it opens in a new tab.
+  const canCompare = shown.responseCount >= 2;
   return (
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
-        <header className="flex items-center justify-between rounded-t-lg border-b border-ink/10 bg-white p-4">
+        {forms.length > 1 && (
+          <div role="tablist" aria-label="Forms waiting for review" className="flex items-center border-b border-ink/10 bg-[#f9fafa]">
+            {forms.map((f, i) => {
+              const on = f.form === shown.form;
+              return (
+                <button
+                  key={f.form}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => onSelect?.(f.form)}
+                  className={`px-4 py-3 text-[12px] font-semibold leading-none ${
+                    on ? `border-r border-line-light bg-white text-ink ${i ? 'border-l' : ''}` : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {f.form}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <header className={`flex items-center justify-between border-b border-ink/10 bg-white p-4 ${forms.length > 1 ? '' : 'rounded-t-lg'}`}>
           <div className="flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => showToast(`The ${detail.form} response opens in the client’s Forms tab`)}
+              onClick={() => showToast(`The ${shown.form} response opens in the client’s Forms tab`)}
               className="flex items-center gap-1 text-[15px] font-semibold leading-[18px] text-ink hover:text-brand"
             >
-              {detail.form}
+              {shown.form}
               <img src={iconChevron} alt="" width={16} height={16} />
             </button>
             <p className="flex items-center gap-2 text-[13px] leading-normal text-ink-tertiary">
               <span>
-                Submitted at <span className="text-ink">{formatMonthDay(parseDay(detail.submittedOn))} - {time12(detail.submittedTime)}</span>
+                Submitted at <span className="text-ink">{formatMonthDay(parseDay(shown.submittedOn))} - {time12(shown.submittedTime)}</span>
               </span>
               {/* In Form details the review state sits under the popup's title instead. */}
               {!preview && (
@@ -86,19 +123,33 @@ export function RespondBody({
               )}
             </p>
           </div>
-          {/* Only with two or more responses to compare; it opens in a new tab (AC3.3). */}
-          {view.canCompare && !preview && (
-            <button
-              type="button"
-              onClick={() => showToast(`Compare response opens ${detail.responseCount} ${detail.form} responses in a new tab`)}
-              className="flex h-9 items-center gap-2 rounded-md border border-black/15 bg-white px-[13px] text-[13px] font-semibold leading-5 tracking-[-0.26px] text-ink hover:bg-surface-secondary"
-            >
-              <img src={iconCompare} alt="" width={20} height={20} />
-              Compare response
-            </button>
+          {!preview && (
+            <div className="flex items-center gap-2">
+              {/* Comments go onto the form response's thread, which the client sees in the app (AC3.7). */}
+              <button
+                type="button"
+                aria-label="Comments"
+                onClick={() => showToast(`Comments open the ${shown.form} response thread; ${clientFirst} sees them in the app`)}
+                className="group/tip relative flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
+              >
+                <img src={iconComments} alt="" width={16} height={16} />
+                <Tooltip label="Comments" />
+              </button>
+              {/* Only with two or more responses to compare; it opens in a new tab (AC3.3). */}
+              {canCompare && (
+                <button
+                  type="button"
+                  onClick={() => showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
+                  className="flex h-9 items-center gap-2 rounded-md border border-black/15 bg-white px-[13px] text-[13px] font-semibold leading-5 tracking-[-0.26px] text-ink hover:bg-surface-secondary"
+                >
+                  <img src={iconCompare} alt="" width={20} height={20} />
+                  Compare response
+                </button>
+              )}
+            </div>
           )}
         </header>
-        <FormAnswers answers={detail.answers} />
+        <FormAnswers answers={shown.answers} />
       </section>
     </div>
   );

@@ -3,7 +3,7 @@ import type { Booking, Client, ClientMessage, ClientProfile, ClientStatus, Sessi
 import { addDays, weekdayLabel } from './checkin';
 import { buildClientAssessment } from './client';
 import { daysBetween, formatMonthDay, parseDay } from './dates';
-import { buildUnblockView, inDays, plural, timeSpan } from './todos';
+import { buildUnblockView, formKey, inDays, plural, timeSpan } from './todos';
 
 /**
  * The client-list view (Figma 5676:145292): which tab a client sits in, the one-line status summary, the Activity
@@ -171,7 +171,14 @@ export interface FormRow {
  * every form past its due date with nothing sent. A form whose Respond to-do the coach completed today stays, marked
  * reviewed, so the tab shows what was done; `hasFormToReview` (the tab's count) drops it.
  */
-export function formReviewRows(list: Client[], todos: Todo[], today: string, formsOf: (client: Client) => ClientProfile['forms']): FormRow[] {
+export function formReviewRows(
+  list: Client[],
+  todos: Todo[],
+  today: string,
+  formsOf: (client: Client) => ClientProfile['forms'],
+  /** Forms reviewed one by one inside a Respond to-do that covers several (the store's `formReviews`). */
+  formReviews: Record<string, true> = {},
+): FormRow[] {
   const todoOf = (client: Client, type: Todo['type']) => todos.find((t) => t.clientId === client.id && t.type === type && t.state !== 'dismissed');
   return list
     .flatMap((client) =>
@@ -182,7 +189,8 @@ export function formReviewRows(list: Client[], todos: Todo[], today: string, for
         }
         if (!f.reviewed && f.lastSubmittedOn) {
           const todo = todoOf(client, 'respond');
-          return [{ ...base, kind: 'review', todoId: todo?.id, reviewed: todo?.state === 'completed' }];
+          const reviewed = todo?.state === 'completed' || Boolean(todo && formReviews[formKey(todo.id, f.name)]);
+          return [{ ...base, kind: 'review', todoId: todo?.id, reviewed }];
         }
         return [];
       }),

@@ -183,6 +183,22 @@ export const todoDetails: Record<string, TodoDetail> = {
       { kind: 'text', question: 'How are your energy levels and motivation?', answer: '100%' },
       { kind: 'scale', question: 'How is your stress level?', min: 0, max: 5, value: 1 },
     ],
+    // A second form waiting on review: the panel shows the two as tabs (Figma 6696:254088).
+    more: [
+      {
+        form: 'Nutrition form',
+        submittedOn: '2026-08-29',
+        submittedTime: '08:40',
+        responseCount: 1,
+        answers: [
+          { kind: 'scale', question: 'How closely did you follow your meal plan this week?', min: 0, max: 5, value: 3 },
+          { kind: 'choice', question: 'Which meals were hardest to stick to?', selected: ['Dinner'] },
+          { kind: 'text', question: 'What did you eat on the days you went off plan?', answer: 'Restaurant meals on the trip, mostly pasta and pizza.' },
+          { kind: 'scale', question: 'How hungry did you feel between meals?', min: 0, max: 5, value: 2 },
+          { kind: 'text', question: 'Anything you want to change in the plan?', answer: 'More quick breakfast options for travel days.' },
+        ],
+      },
+    ],
   },
   // Carried over from Wed 26 Aug: Jenny's form is still waiting.
   p3: {

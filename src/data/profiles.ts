@@ -1,4 +1,5 @@
 import { addDays } from '../lib/checkin';
+import { respondForms } from '../lib/todos';
 import { dayAt, MORE_FORMS, todoDetails } from './details';
 import { DEMO_TODAY, findPerson, generatedStatus } from './mock';
 import { noteBody } from './notes';
@@ -267,9 +268,8 @@ function fromTodoDetails(client: Client, base: ClientProfile): ClientProfile {
   const t4 = todoDetails.t4 as BuildDetail;
   const t7 = todoDetails.t7 as AcknowledgeDetail;
   const t8 = todoDetails.t8 as RemindDetail;
-  const respond = (d: RespondDetail): AssignedForm[] => [
-    { name: d.form, lastSubmittedOn: d.submittedOn, submittedTime: d.submittedTime, responseCount: d.responseCount, reviewed: false },
-  ];
+  const respond = (d: RespondDetail): AssignedForm[] =>
+    respondForms(d).map((f) => ({ name: f.form, lastSubmittedOn: f.submittedOn, submittedTime: f.submittedTime, responseCount: f.responseCount, reviewed: false }));
   switch (client.id) {
     case 'clint-jacobi':
       return {

@@ -34,7 +34,7 @@ export function FormReviewTable({ query }: { query: string }) {
   // Forms waiting on review are today's queue; a past week's were reviewed long since.
   const rows = past
     ? []
-    : formReviewRows(clientsInWeek(0), state.todos, DEMO_TODAY, (c) => getProfile(c.id).forms).filter(
+    : formReviewRows(clientsInWeek(0), state.todos, DEMO_TODAY, (c) => getProfile(c.id).forms, state.formReviews).filter(
         (r) => !query || r.client.name.toLowerCase().includes(query) || r.form.toLowerCase().includes(query),
       );
   const waiting = rows.filter((r) => r.kind === 'review' && !r.reviewed);
@@ -72,7 +72,7 @@ export function FormReviewTable({ query }: { query: string }) {
         empty={past ? 'Overdue forms are today’s.' : query ? 'No overdue form matches your search.' : 'No forms are overdue.'}
       />
       <Section title="Reviewed today" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} onOpen={setDetails} openKey={details} empty="Forms you mark as reviewed today move here." />
-      <FormDetailsDrawer row={rows.find((r) => rowKey(r) === details) ?? null} onClose={() => setDetails(null)} />
+      <FormDetailsDrawer row={rows.find((r) => rowKey(r) === details) ?? null} rows={rows} onClose={() => setDetails(null)} />
     </div>
   );
 }
@@ -124,7 +124,7 @@ function formMeta(row: FormRow) {
 }
 
 function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols; selected: boolean; onOpen: () => void }) {
-  const { toggleComplete, showToast, openOlly, openInbox } = useStore();
+  const { reviewForm, showToast, openOlly, openInbox } = useStore();
   const { client } = row;
   const ref = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
@@ -136,7 +136,7 @@ function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols
     if (!row.todoId || row.reviewed) return;
     const id = row.todoId;
     const land = () => {
-      toggleComplete(id);
+      reviewForm(id, row.form);
       showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     };
     const el = ref.current;

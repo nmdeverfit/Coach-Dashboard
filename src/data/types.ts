@@ -132,8 +132,8 @@ export type FormAnswer =
   | { kind: 'choice'; question: string; selected: string[] };
 
 /** Raw inputs for a Respond (form review) to-do: the response waiting for the coach. */
-export interface RespondDetail {
-  kind: 'respond';
+/** One submitted form waiting on review: the Respond panel shows it as a tab when the client sent more than one. */
+export interface RespondForm {
   form: string;
   submittedOn: string;
   /** Time of day it came in, "HH:MM". */
@@ -141,6 +141,12 @@ export interface RespondDetail {
   /** Responses this client has sent to the form so far; Compare response needs 2 or more (Spec 4 AC3.3). */
   responseCount: number;
   answers: FormAnswer[];
+}
+
+export interface RespondDetail extends RespondForm {
+  kind: 'respond';
+  /** Other forms the client sent that also wait on review; with them the panel shows one tab per form (the user's call). */
+  more?: RespondForm[];
 }
 
 export type SessionLocation = 'in_person' | 'phone' | 'video';

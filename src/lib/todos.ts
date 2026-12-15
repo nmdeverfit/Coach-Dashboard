@@ -7,6 +7,7 @@ import type {
   PrepareDetail,
   RemindDetail,
   RespondDetail,
+  RespondForm,
   SessionLocation,
   TodoDetail,
   UnblockDetail,
@@ -42,10 +43,18 @@ export interface RespondView {
   canCompare: boolean;
 }
 
+/** A form inside a Respond to-do, for the store's `formReviews`. */
+export const formKey = (todoId: string, form: string) => `${todoId}:${form}`;
+
+/** Every form a Respond to-do covers: the one that raised it first, then the others waiting with it. */
+export const respondForms = (d: RespondDetail): RespondForm[] => [d, ...(d.more ?? [])];
+
 export function buildRespondView(d: RespondDetail, firstName: string, today: string): RespondView {
   const waitingDays = daysBetween(d.submittedOn, today);
+  const count = respondForms(d).length;
   return {
-    rowReason: `${firstName}’s ${d.form} has been waiting ${plural(waitingDays, 'day')}.`,
+    // Several forms: the design's line (Figma 6696:254088); the tabs name each form.
+    rowReason: count > 1 ? `${count} check-in forms are waiting for review.` : `${firstName}’s ${d.form} has been waiting ${plural(waitingDays, 'day')}.`,
     waitingDays,
     canCompare: d.responseCount >= 2,
   };

@@ -10,8 +10,8 @@ import type { RespondDetail } from '../data/types';
 import type { FormRow } from '../lib/dashboard';
 import { formatMonthDay, parseDay } from '../lib/dates';
 import { daysBetween } from '../lib/dates';
-import { buildRespondView, plural } from '../lib/todos';
-import { useStore } from '../state/store';
+import { plural } from '../lib/todos';
+import { isFormReviewed, useStore } from '../state/store';
 import { Avatar } from './Avatar';
 import { FooterButton } from './drawer/PanelParts';
 import { FormAnswers, RespondBody } from './drawer/RespondBody';
@@ -34,7 +34,7 @@ import { COMPARE_OFF, FormIconActions } from './FormActions';
  * Send message for an overdue form. Marking reviewed completes the Respond to-do (AC3.5), as the row's ✓ does.
  */
 
-export function FormDetailsDrawer({ row: selected, onClose }: { row: FormRow | null; onClose: () => void }) {
+export function FormDetailsDrawer({ row: selected, rows, onClose }: { row: FormRow | null; rows: FormRow[]; onClose: () => void }) {
   // The last row stays on screen while the panel slides out.
   const last = useRef<FormRow | null>(selected);
   if (selected) last.current = selected;
@@ -51,17 +51,22 @@ export function FormDetailsDrawer({ row: selected, onClose }: { row: FormRow | n
   const row = last.current;
   if (!shown || !row) return null;
   // Into <body>: the list's view layer slides with a transform, which would hold a fixed panel inside it.
-  return createPortal(<FormDetails key={shown} row={row} closing={closing} onClose={onClose} />, document.body);
+  // The client's other forms waiting with this one show as tabs (Figma 6696:254088, the user's call).
+  const siblings = row.kind === 'review' ? rows.filter((r) => r.kind === 'review' && r.client.id === row.client.id) : [row];
+  return createPortal(<FormDetails key={shown} row={row} siblings={siblings} closing={closing} onClose={onClose} />, document.body);
 }
 
-function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean; onClose: () => void }) {
-  const { state, toggleComplete, showToast, openInbox, openOlly } = useStore();
+function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow; siblings: FormRow[]; closing: boolean; onClose: () => void }) {
+  const { state, reviewForm, showToast, openInbox, openOlly } = useStore();
+  // The tab on show: the row the coach opened first; the title, meta line and actions follow it.
+  const [active, setActive] = useState(opened.form);
+  const row = siblings.find((r) => r.form === active) ?? opened;
   const { client } = row;
   const overdue = row.kind === 'overdue';
   const detail = row.todoId ? todoDetails[row.todoId] : undefined;
   const respond = detail?.kind === 'respond' ? (detail as RespondDetail) : undefined;
   // The row's review state reads the store, so the popup follows a ✓ made while it is open.
-  const reviewed = row.todoId ? state.todos.find((t) => t.id === row.todoId)?.state === 'completed' : row.reviewed;
+  const reviewed = row.todoId ? isFormReviewed(state, row.todoId, row.form) : row.reviewed;
   const canCompare = !overdue && (row.responseCount ?? 0) >= 2;
   // The client's name is a blue link to the client detail page, as on the to-do panel (Spec 4 AC1.11); ‹ comes back.
   const [clientOpen, setClientOpen] = useState(false);
@@ -85,11 +90,14 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
       [row.responseCount ? plural(row.responseCount, 'response') : null, reviewed ? 'Reviewed' : 'Not yet reviewed'];
 
   // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
+  // With tabs it moves on to the next form still waiting; the last one (or a single form) closes the popup.
   const markReviewed = () => {
     if (!row.todoId || reviewed) return;
-    toggleComplete(row.todoId);
+    reviewForm(row.todoId, row.form);
     showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
-    onClose();
+    const next = siblings.find((r) => r.form !== row.form && r.todoId && !isFormReviewed(state, r.todoId, r.form));
+    if (next) setActive(next.form);
+    else onClose();
   };
   // The middle column opens beside the popup, which stays open (the user's call), as on the to-do panel.
   const sendMessage = () => openInbox(client.id);
@@ -173,7 +181,14 @@ function FormDetails({ row, closing, onClose }: { row: FormRow; closing: boolean
         </div>
         {/* The form preview: the answers sent, or the questions still waiting on an overdue form. */}
         {respond ? (
-          <RespondBody detail={respond} view={buildRespondView(respond, client.firstName, DEMO_TODAY)} reviewed={reviewed} preview />
+          <RespondBody
+            detail={respond}
+            active={row.form}
+            onSelect={setActive}
+            reviewedOf={(f) => (row.todoId ? isFormReviewed(state, row.todoId, f) : row.reviewed)}
+            clientFirst={client.firstName}
+            preview
+          />
         ) : (
           <div className="px-[30px] pb-5">
             <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">

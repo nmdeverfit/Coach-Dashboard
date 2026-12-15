@@ -10,6 +10,8 @@ import type { ClientTabKey } from '../components/drawer/ClientTabs';
 import type { DashboardTab } from '../lib/dashboard';
 import { MIN_WEEK_OFFSET, seededReview } from '../lib/week';
 import { START_ON_FORMS } from '../lib/flags';
+import { todoDetails } from '../data/details';
+import { formKey, respondForms } from '../lib/todos';
 
 export type View = 'brief' | 'dashboard';
 
@@ -75,6 +77,8 @@ interface State {
   reviewed: Record<string, boolean>;
   /** Reviews the coach changed on past weeks, by week offset (the rest come from `seededReview`). */
   pastReviewed: Record<number, Record<string, boolean>>;
+  /** Forms reviewed one by one inside a Respond to-do that covers several (`formKey`); the to-do completes with the last. */
+  formReviews: Record<string, true>;
   /** Olly and the inbox, beside the open panel. */
   side: SidePanelState | null;
   /** Messages the coach sent in this session, by client. Sending never completes a to-do (AC2.2). */
@@ -179,6 +183,7 @@ type Action =
   | { type: 'setDashboardTab'; tab: DashboardTab }
   | { type: 'markReviewed'; clientId: string }
   | { type: 'completeFromPanel'; id: string }
+  | { type: 'reviewForm'; todoId: string; form: string; close: boolean }
   | { type: 'feedback'; clientId: string; value: FeedbackState }
   | { type: 'changeStatus'; clientId: string; change: StatusChange | null }
   | { type: 'openOlly'; clientId: string; request: Omit<OllyRequest, 'seq'> }
@@ -212,6 +217,7 @@ const initialState: State = {
   selectedClientBooking: false,
   reviewed: {},
   pastReviewed: {},
+  formReviews: {},
   side: null,
   sent: {},
   highlightLog: {},
@@ -246,6 +252,10 @@ export const sideIsSidebar = (state: State) => {
   if (!fromList && !fromHighlight) return false;
   return panelClientId(state) !== state.side.clientId;
 };
+
+/** Reviewed: the whole to-do is completed, or this form was marked on its own. */
+export const isFormReviewed = (state: Pick<State, 'todos' | 'formReviews'>, todoId: string, form: string) =>
+  state.todos.find((t) => t.id === todoId)?.state === 'completed' || Boolean(state.formReviews[formKey(todoId, form)]);
 
 /** The middle column belongs to one client's panel: it closes with the panel or when another client opens. */
 const keepSide = (side: SidePanelState | null, clientId: string | null) => (side && side.clientId === clientId ? side : null);
@@ -461,6 +471,19 @@ function reducer(state: State, action: Action): State {
         selectedTodoId: null,
         side: null,
       };
+    case 'reviewForm': {
+      const formReviews: State['formReviews'] = { ...state.formReviews, [formKey(action.todoId, action.form)]: true };
+      const detail = todoDetails[action.todoId];
+      const all = detail?.kind !== 'respond' || respondForms(detail).every((f) => formReviews[formKey(action.todoId, f.form)]);
+      return {
+        ...state,
+        formReviews,
+        // The last form waiting completes the Respond to-do (AC3.5), as the row checkbox does.
+        todos: all ? state.todos.map((t) => (t.id === action.todoId ? { ...t, state: 'completed' } : t)) : state.todos,
+        selectedTodoId: all && action.close ? null : state.selectedTodoId,
+        side: all && action.close ? null : state.side,
+      };
+    }
     case 'completeFromPanel':
       // The panel's ✓ is the same write as the row checkbox, and closes the panel on every type (Spec 4 AC1.9).
       return {
@@ -510,6 +533,11 @@ interface Store {
   previous: Todo[];
   openSuggestedCount: number;
   toggleComplete: (id: string) => void;
+  /**
+   * Marks one form of a Respond to-do reviewed; the last one completes the to-do (and, with `close`, closes its panel).
+   * Returns whether the to-do is now complete.
+   */
+  reviewForm: (todoId: string, form: string, close?: boolean) => boolean;
   dismiss: (id: string) => void;
   dismissAllPrevious: () => void;
   setView: (view: View) => void;
@@ -592,6 +620,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const done = state.todos.find((t) => t.id === id)?.state === 'completed';
         dispatch({ type: 'toggleComplete', id });
         showToast(done ? 'To-do has been reopened' : 'To-do has been completed');
+      },
+      reviewForm: (todoId, form, close = false) => {
+        const detail = todoDetails[todoId];
+        const all = detail?.kind !== 'respond' || respondForms(detail).every((f) => f.form === form || isFormReviewed(state, todoId, f.form));
+        dispatch({ type: 'reviewForm', todoId, form, close });
+        return all;
       },
       dismiss: (id) => {
         dispatch({ type: 'dismiss', id });

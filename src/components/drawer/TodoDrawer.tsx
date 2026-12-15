@@ -18,8 +18,8 @@ import { getProfile } from '../../data/profiles';
 import type { CheckinDetail, Client, Todo, TodoDetail } from '../../data/types';
 import { buildCheckinView } from '../../lib/checkin';
 import { buildClientAssessment } from '../../lib/client';
-import { buildAcknowledgeView, buildBuildView, buildPrepareView, buildRemindView, buildRespondView, buildUnblockView } from '../../lib/todos';
-import { getClient, useStore } from '../../state/store';
+import { buildAcknowledgeView, buildBuildView, buildPrepareView, buildRemindView, buildUnblockView, respondForms } from '../../lib/todos';
+import { getClient, isFormReviewed, useStore } from '../../state/store';
 import { Avatar } from '../Avatar';
 import { CountChip } from '../CountChip';
 import { SHORT_ACTION } from '../TodoRow';
@@ -206,8 +206,22 @@ function RelatedTodos({ todo }: { todo: Todo }) {
 }
 
 /** One footer per type: primary action plus at most two secondary controls (Spec 4 BL1 G). */
-function Footer({ todo, client, detail, onComplete }: { todo: Todo; client: Client; detail?: TodoDetail; onComplete: () => void }) {
-  const { showToast } = useStore();
+function Footer({
+  todo,
+  client,
+  detail,
+  onComplete,
+  form,
+  onForm,
+}: {
+  todo: Todo;
+  client: Client;
+  detail?: TodoDetail;
+  onComplete: () => void;
+  form?: string;
+  onForm: (form: string) => void;
+}) {
+  const { state, showToast, reviewForm } = useStore();
   const done = todo.state === 'completed';
   const white = (src: string, size = 20) => <img src={src} alt="" width={size} height={size} />;
   const checkinFooter = (
@@ -221,15 +235,30 @@ function Footer({ todo, client, detail, onComplete }: { todo: Todo; client: Clie
   switch (detail.kind) {
     case 'checkin':
       return checkinFooter;
-    case 'respond':
+    case 'respond': {
       // Reviewing clears only this client's Respond to-do and never counts as a check-in review (AC3.5).
+      const forms = respondForms(detail);
+      // Several forms (tabs): the button reviews the form on show; the last one completes the to-do and closes the panel.
+      const shown = forms.find((f) => f.form === form) ?? forms[0];
+      const formDone = isFormReviewed(state, todo.id, shown.form);
+      const reviewShown = () => {
+        if (reviewForm(todo.id, shown.form, true)) return showToast('To-do has been completed');
+        showToast(`${client.firstName}’s ${shown.form} marked as reviewed`);
+        const next = forms.find((f) => f.form !== shown.form && !isFormReviewed(state, todo.id, f.form));
+        if (next) onForm(next.form);
+      };
       return (
         <PanelFooter>
-          <FooterButton variant="primary" icon={white(iconCircleCheck, 16)} label={done ? 'Form reviewed' : 'Mark form as reviewed'} disabled={done} onClick={onComplete} />
+          {forms.length > 1 ? (
+            <FooterButton variant="primary" icon={white(iconCircleCheck, 16)} label={formDone ? 'Form reviewed' : 'Mark form as reviewed'} disabled={formDone} onClick={reviewShown} />
+          ) : (
+            <FooterButton variant="primary" icon={white(iconCircleCheck, 16)} label={done ? 'Form reviewed' : 'Mark form as reviewed'} disabled={done} onClick={onComplete} />
+          )}
           <DraftWithAiButton clientId={client.id} todoId={todo.id} />
           <SendMessageButton clientId={client.id} />
         </PanelFooter>
       );
+    }
     case 'build':
       // Assigning does not complete the to-do (AC4.6); there is no Program Copilot hand-off (AC4.5).
       return (
@@ -282,13 +311,16 @@ function Footer({ todo, client, detail, onComplete }: { todo: Todo; client: Clie
   }
 }
 
-function Body({ todo, client, detail }: { todo: Todo; client: Client; detail: TodoDetail }) {
+function Body({ todo, client, detail, form, onForm }: { todo: Todo; client: Client; detail: TodoDetail; form?: string; onForm: (form: string) => void }) {
+  const { state } = useStore();
   const first = client.firstName;
   switch (detail.kind) {
     case 'checkin':
       return <CheckinBody client={client} detail={detail} />;
     case 'respond':
-      return <RespondBody detail={detail} view={buildRespondView(detail, first, DEMO_TODAY)} reviewed={todo.state === 'completed'} />;
+      return (
+        <RespondBody detail={detail} active={form} onSelect={onForm} reviewedOf={(f) => isFormReviewed(state, todo.id, f)} clientFirst={first} />
+      );
     case 'build':
       return <BuildBody client={client} detail={detail} view={buildBuildView(detail, first, DEMO_TODAY)} />;
     case 'remind':
@@ -318,12 +350,15 @@ export function TodoDrawer() {
   const { shown: shownId, closing } = useDrawerPresence(state.selectedTodoId);
   const [confirmDismiss, setConfirmDismiss] = useState(false);
   const [clientOpen, setClientOpen] = useState(false);
+  // The form on show when a Respond to-do covers several (its tabs); the footer reviews that one.
+  const [form, setForm] = useState<string | undefined>();
   const close = useCallback(() => selectTodo(null), [selectTodo]);
   useCloseOnOutside(Boolean(state.selectedTodoId), close);
 
   useEffect(() => {
     setConfirmDismiss(false);
     setClientOpen(false);
+    setForm(undefined);
   }, [state.selectedTodoId]);
 
   const todo = state.todos.find((t) => t.id === shownId);
@@ -348,14 +383,14 @@ export function TodoDrawer() {
           <TitleBlock todo={todo} client={client} onComplete={complete} onDismiss={() => setConfirmDismiss(true)} onOpenClient={() => setClientOpen(true)} />
           {GROUPED_TODOS && <RelatedTodos todo={todo} />}
           {detail ? (
-            <Body todo={todo} client={client} detail={detail} />
+            <Body todo={todo} client={client} detail={detail} form={form} onForm={setForm} />
           ) : todo.type === 'checkin' && GROUPED_TODOS ? (
             <ProfileCheckinBody client={client} />
           ) : (
             <PlaceholderBody />
           )}
         </div>
-        {(detail || GROUPED_TODOS) && <Footer todo={todo} client={client} detail={detail} onComplete={complete} />}
+        {(detail || GROUPED_TODOS) && <Footer todo={todo} client={client} detail={detail} onComplete={complete} form={form} onForm={setForm} />}
       </div>
 
       {confirmDismiss && (
