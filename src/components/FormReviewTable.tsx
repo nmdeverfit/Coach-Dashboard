@@ -90,11 +90,11 @@ function byClient(rows: FormRow[]): FormRow[][] {
 const MAX_FORM_LINES = 3;
 
 /**
- * How a row of several forms fills the Form name column (both the user's calls; `names` is the one on trial):
+ * How a row of several forms fills the Form name column (both the user's calls; `lines` is the one in use):
  * `names` gives the form names on one line and their count under them, as a single form's name and meta line;
- * `lines` lists each form with its own meta line, then "View all" past `MAX_FORM_LINES`.
+ * `lines` lists each form with its own meta line, then "View N more forms" past `MAX_FORM_LINES`.
  */
-const MULTI_FORM_LAYOUT: 'names' | 'lines' = 'names';
+const MULTI_FORM_LAYOUT: 'names' | 'lines' = 'lines';
 
 function Section({
   title,
@@ -243,11 +243,11 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                openForm();
+                onOpen(rows[MAX_FORM_LINES]);
               }}
               className="self-start text-[12px] font-semibold leading-[1.5] text-brand hover:underline"
             >
-              View all {plural(rows.length, 'form')}
+              View {rows.length - MAX_FORM_LINES} more {rows.length - MAX_FORM_LINES === 1 ? 'form' : 'forms'}
             </button>
           )}
         </span>
