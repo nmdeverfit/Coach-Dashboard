@@ -95,8 +95,8 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
     ? [plural(formCount, 'form'), reviewedCount ? `${reviewedCount} reviewed` : null]
     : overdue
     ? [row.dueOn ? `Due ${formatMonthDay(parseDay(row.dueOn))}` : null, row.dueOn ? `${plural(daysBetween(row.dueOn, DEMO_TODAY), 'day')} overdue` : null]
-    : // The submission's time is on the preview's own header, so the line under the title skips it.
-      [row.responseCount ? plural(row.responseCount, 'response') : null, reviewed ? 'Reviewed' : 'Not yet reviewed'];
+    : // The response on show is in the preview's own picker; no count of responses here (the user's call).
+      [reviewed ? 'Reviewed' : 'Not yet reviewed'];
 
   // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
   // With tabs it moves on to the next form still waiting; the last one (or a single form) closes the popup.
@@ -196,6 +196,7 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
             onSelect={setActive}
             reviewedOf={(f) => (row.todoId ? isFormReviewed(state, row.todoId, f) : row.reviewed)}
             clientFirst={client.firstName}
+            clientId={client.id}
             preview
           />
         ) : (

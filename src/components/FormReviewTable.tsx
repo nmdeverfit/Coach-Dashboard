@@ -157,10 +157,9 @@ function Section({
   );
 }
 
-/** "6 responses | Latest response: Aug 28 - 9:14 PM"; parts the form does not have are left out. */
+/** "Latest response: Aug 28 - 9:14 PM" (no count of responses, the user's call); empty when nothing was sent. */
 function formMeta(row: FormRow) {
   const parts = [
-    row.responseCount ? plural(row.responseCount, 'response') : null,
     row.submittedOn ? `Latest response: ${formatMonthDay(parseDay(row.submittedOn))}${row.submittedTime ? ` - ${time12(row.submittedTime)}` : ''}` : null,
   ];
   return parts.filter(Boolean).join(' | ');
@@ -254,14 +253,13 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
             >
               <span className="truncate font-semibold text-ink group-hover/line:text-brand">{r.form}</span>
               {showMeta && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>}
-              {/* Names alone in the cell: the hover gives the form's name, responses and latest response (the user's call). */}
+              {/* Names alone in the cell: the hover gives the form's name and latest response (the user's call). */}
               {!showMeta && (
                 <Tooltip
                   start
                   label={
                     <span className="flex flex-col gap-0.5 py-1">
                       <span className="font-semibold">{r.form}</span>
-                      {r.responseCount ? <span>{plural(r.responseCount, 'response')}</span> : null}
                       {r.submittedOn ? (
                         <span>
                           Latest response: {formatMonthDay(parseDay(r.submittedOn))}

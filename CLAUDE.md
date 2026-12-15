@@ -53,8 +53,12 @@ the same change.
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Many tabs scroll sideways, the one on show kept in view. Form details shows the
   same tabs for a client's forms waiting together, titled "Review {Name}'s check-in forms" with "6 forms" (and "1
-  reviewed" once some are) under it, each tab's header adding its responses ("• 2 responses"; the user's call), and
-  the Form to review table's ✓ reviews one form.
+  reviewed" once some are) under it, and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
+  details (the user's call, 15 Dec): instead Form details' preview header carries a response picker (`ResponsePicker`,
+  Figma Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a list newest first with the
+  latest tagged) that swaps the answers on show, each form keeping its pick. The earlier responses come from
+  `formResponses` in `lib/responses.ts` (one cadence apart, a month for monthly forms, a week otherwise; scales move a
+  point at most, choices stay, written answers take a neutral line, seeded per client and form).
 - `src/data/profiles.ts`: `getProfile(clientId)` gives every client a `ClientProfile` (focus, nutrition, training,
   forms, tasks, habits, notes, messages) for the client detail page and all six data tabs. Clients with to-do data reuse it
   (Clint t3, Glen t4, Leo t8, Darrell t7, the Respond forms; Aima goes silent for 15 days to match her row); the rest
@@ -138,13 +142,13 @@ the same change.
   and the Booking tab's two cards, nothing else, the user's call),
   `FormReviewTable` (its Form to review tab, the user's call, no frame: one row per form (`formReviewRows` in
   `lib/dashboard.ts`; the client, then the Form tab's columns (`FormStatus`, the user's call; no AI Status column):
-  Client · Form name, with "6 responses | Latest response: Aug 28 - 9:14pm" under it (`AssignedForm.responseCount` /
+  Client · Form name, with "Latest response: Aug 28 - 9:14pm" under it (no count of responses, the user's call) (`AssignedForm.responseCount` /
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
   user's call), drawn one row per client within a section (`byClient`, the user's call): a client with several forms
   lists them (`MULTI_FORM_LAYOUT = 'lines'`, the user's call), one form name per line (a click opens that form's tab;
   without the responses / latest response line past two forms, `MULTI_FORM_META = false` and `META_UP_TO` = 2,
-  so a client with two keeps them, the user's call; there hovering a name shows them in a tooltip: name, "8 responses", "Latest response: Aug 26 - 7:40pm"), at most
+  so a client with two keeps them, the user's call; there hovering a name shows them in a tooltip: name, "Latest response: Aug 26 - 7:40pm"), at most
   `MAX_FORM_LINES` = 3, in Form details' tab order (`byClient`, the user's call), and only past that a plain "+3 more forms" note (not a link: the row opens Form details,
   whose tabs hold every form).
   The other layout, `'names'` (tried and set aside), put the names on two lines, the rest as "+ N forms" (`FormNames`,
@@ -160,8 +164,7 @@ the same change.
   A row opens Form details (`FormDetailsDrawer`, the user's call, no frame): the 720 px drawer from the right like the
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
-  the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (submitted, responses,
-  review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
+  the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
   questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed", disabled, and the title-row ✓ stays checked with no undo, as on the client detail page; the user's call) · Send message · Compare
   responses (disabled with one; after Send message, the user's call), or Draft a reminder · Send message (the user's call), the same actions also as 32 px icons with tooltips at
   the right of the title row, as on the client detail page (`IconAction`, the user's call); Send message and Draft a

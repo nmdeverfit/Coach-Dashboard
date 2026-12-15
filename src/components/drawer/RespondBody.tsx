@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import iconCheckboxTick from '../../assets/figma/icon-checkbox-tick.svg';
 import iconChevron from '../../assets/figma/icon-chevron-form.svg';
 import iconCompare from '../../assets/figma/icon-compare.svg';
@@ -6,9 +6,11 @@ import dot from '../../assets/figma/dot-drawer.svg';
 import iconComments from '../../assets/figma/icon-chat-feedback.svg';
 import type { FormAnswer, RespondDetail } from '../../data/types';
 import { formatMonthDay, parseDay } from '../../lib/dates';
-import { plural, respondForms, time12 } from '../../lib/todos';
+import { formResponses } from '../../lib/responses';
+import { respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
 import { Tooltip } from '../Tooltip';
+import { ResponsePicker } from './ResponsePicker';
 
 function Answer({ answer }: { answer: FormAnswer }) {
   if (answer.kind === 'text') return <p className="text-[13px] leading-[1.5] text-ink">{answer.answer}</p>;
@@ -59,6 +61,7 @@ export function RespondBody({
   onSelect,
   reviewedOf,
   clientFirst,
+  clientId = '',
   preview = false,
 }: {
   detail: RespondDetail;
@@ -68,6 +71,8 @@ export function RespondBody({
   /** Whether a form is reviewed (a to-do completed, or that form marked on its own). */
   reviewedOf: (form: string) => boolean;
   clientFirst: string;
+  /** Seeds the earlier responses in Form details' response picker. */
+  clientId?: string;
   /** Form details (Form to review): the answers only; Compare and Send message sit on the popup's title row and footer. */
   preview?: boolean;
 }) {
@@ -86,6 +91,10 @@ export function RespondBody({
   }, [shown.form]);
   // Compare needs two responses to set side by side (AC3.3); it opens in a new tab.
   const canCompare = shown.responseCount >= 2;
+  // Form details: a response picker swaps the answers on show (the user's call); each form keeps its own pick.
+  const responses = preview ? formResponses(clientId, shown) : [];
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const response = responses.find((r) => r.key === picks[shown.form]) ?? responses[0];
   return (
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
@@ -120,26 +129,20 @@ export function RespondBody({
               {shown.form}
               <img src={iconChevron} alt="" width={16} height={16} />
             </button>
-            <p className="flex items-center gap-2 text-[13px] leading-normal text-ink-tertiary">
-              <span>
-                Submitted at <span className="text-ink">{formatMonthDay(parseDay(shown.submittedOn))} - {time12(shown.submittedTime)}</span>
-              </span>
-              {/* Form details with several forms: each tab names its responses, as a single form's title line does. */}
-              {preview && forms.length > 1 && (
-                <>
-                  <img src={dot} alt="" width={4} height={4} />
-                  <span>{plural(shown.responseCount, 'response')}</span>
-                </>
-              )}
-              {/* In Form details the review state sits under the popup's title instead. */}
-              {!preview && (
-                <>
-                  <img src={dot} alt="" width={4} height={4} />
-                  <span>{reviewed ? 'Reviewed' : 'Not reviewed'}</span>
-                </>
-              )}
-            </p>
+            {/* In Form details the picker on the right says which response is on show, so this line is the panel's only. */}
+            {!preview && (
+              <p className="flex items-center gap-2 text-[13px] leading-normal text-ink-tertiary">
+                <span>
+                  Submitted at <span className="text-ink">{formatMonthDay(parseDay(shown.submittedOn))} - {time12(shown.submittedTime)}</span>
+                </span>
+                <img src={dot} alt="" width={4} height={4} />
+                <span>{reviewed ? 'Reviewed' : 'Not reviewed'}</span>
+              </p>
+            )}
           </div>
+          {preview && response && (
+            <ResponsePicker responses={responses} value={response.key} onChange={(key) => setPicks({ ...picks, [shown.form]: key })} />
+          )}
           {!preview && (
             <div className="flex items-center gap-2">
               {/* Comments go onto the form response's thread, which the client sees in the app (AC3.7). */}
@@ -170,7 +173,7 @@ export function RespondBody({
             </div>
           )}
         </header>
-        <FormAnswers answers={shown.answers} />
+        <FormAnswers answers={response?.answers ?? shown.answers} />
       </section>
     </div>
   );

@@ -12,15 +12,19 @@ import { parseDay } from '../../lib/dates';
  * a dropdown under the field, rendered into <body> so the popup's scrolling body never clips it.
  */
 
-/** A dropdown pinned under `anchor`. Closes on Esc (without closing the popup behind) or a click outside. */
-function Dropdown({ anchor, width, onClose, children }: { anchor: RefObject<HTMLElement>; width?: number; onClose: () => void; children: ReactNode }) {
+/**
+ * A dropdown pinned under `anchor` (its right edge with `alignEnd`). Closes on Esc (without closing the popup behind)
+ * or a click outside; a click inside never closes the panel it was opened from (`data-keep-open`).
+ */
+export function Dropdown({ anchor, width, alignEnd = false, onClose, children }: { anchor: RefObject<HTMLElement>; width?: number; alignEnd?: boolean; onClose: () => void; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
 
   useLayoutEffect(() => {
     const place = () => {
       const r = anchor.current?.getBoundingClientRect();
-      if (r) setPos({ left: r.left, top: r.bottom + 4, width: width ?? r.width });
+      const w = width ?? (r ? r.width : 0);
+      if (r) setPos({ left: alignEnd ? r.right - w : r.left, top: r.bottom + 4, width: w });
     };
     place();
     window.addEventListener('resize', place);
@@ -29,7 +33,7 @@ function Dropdown({ anchor, width, onClose, children }: { anchor: RefObject<HTML
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [anchor, width]);
+  }, [anchor, width, alignEnd]);
 
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
@@ -54,6 +58,7 @@ function Dropdown({ anchor, width, onClose, children }: { anchor: RefObject<HTML
   return createPortal(
     <div
       ref={panel}
+      data-keep-open
       className="fixed z-[60] animate-fade-in rounded-lg border border-[#e0e0e0] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
       style={{ left: pos.left, top: pos.top, width: pos.width }}
     >

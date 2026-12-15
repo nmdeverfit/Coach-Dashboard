@@ -300,7 +300,7 @@ Sessions cards use `border-ink/10` with a `#f9fafa` well, as drawn.
   the client detail page's Form tab columns after the client (the user's call; no AI Status column). Columns Client
   280 · Form name (fills) · Response status 150 · Last submitted 140 · Coach action 160 · Action 160; with the sidebar
   open Client 200 · 140 · 124 · 144 · 160. Nothing wraps (`whitespace-nowrap`; the form's second line truncates).
-  Cells as in the Form tab, 13 px / 18 px: name semibold ink, then "6 responses | Latest response: Aug 28 - 9:14pm"
+  Cells as in the Form tab, 13 px / 18 px: name semibold ink, then "Latest response: Aug 28 - 9:14pm"
   12 px `ink-secondary`; "Submitted" semibold `checked` or "Overdue" semibold `status-risk-fg`; "3 days ago" ink;
   "Not yet reviewed" semibold `ink-muted` or "Reviewed" semibold `#059669`. Action, centred: on a form to review, the
   32 px Compare responses icon (`icon-compare`, the panel's Compare response; only with 2 or more responses, else an
