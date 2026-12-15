@@ -23,7 +23,7 @@ export function ResponsePicker({ responses, value, onChange }: { responses: Form
         aria-expanded={open}
         aria-label={`Response shown: ${responseLabel(shown)}`}
         onClick={() => setOpen(!open)}
-        className={`flex shrink-0 items-center gap-2 rounded-lg border bg-white px-2.5 py-3 hover:border-ink/30 ${open ? 'border-brand' : 'border-[#dadfea]'}`}
+        className={`flex h-8 shrink-0 items-center gap-2 rounded-lg border bg-white px-2.5 hover:border-ink/30 ${open ? 'border-brand' : 'border-[#dadfea]'}`}
       >
         <img src={iconCalendar} alt="" width={16} height={16} />
         <span className="whitespace-nowrap text-[13px] font-semibold leading-[1.2] text-ink">{responseLabel(shown)}</span>
