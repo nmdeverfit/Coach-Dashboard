@@ -90,7 +90,7 @@ export function RespondBody({
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
         {forms.length > 1 && (
-          <div ref={strip} role="tablist" aria-label="Forms waiting for review" className="relative flex items-center overflow-x-auto border-b border-ink/10 bg-[#f9fafa] p-1">
+          <div ref={strip} role="tablist" aria-label="Forms waiting for review" className="relative flex items-center overflow-x-auto border-b border-ink/10 bg-white p-1">
             {forms.map((f) => {
               const on = f.form === shown.form;
               return (
