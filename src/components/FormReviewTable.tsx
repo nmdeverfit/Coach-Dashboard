@@ -86,8 +86,8 @@ function byClient(rows: FormRow[]): FormRow[][] {
   return [...groups.values()];
 }
 
-/** Form lines shown in a row before "View all" (the user's call). */
-const MAX_FORM_LINES = 2;
+/** Form lines a row shows; "View all" appears only past this many (the user's call). */
+const MAX_FORM_LINES = 3;
 
 function Section({
   title,
@@ -145,7 +145,7 @@ function formMeta(row: FormRow) {
 
 /**
  * One client's row. With several forms the Form name column lists them, one line each (a click opens that form), up to
- * `MAX_FORM_LINES`, then a "View all" line that opens Form details on its tabs (the user's call); the other columns
+ * `MAX_FORM_LINES`; past that a "View all" line opens Form details on its tabs (the user's call); the other columns
  * read the client's forms together: Last submitted the latest, ✓ reviews them all, Compare waits for one form open.
  */
 function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: Cols; selected: boolean; onOpen: (row: FormRow) => void }) {
@@ -226,16 +226,18 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
               <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>
             </button>
           ))}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              openForm();
-            }}
-            className="self-start text-[12px] font-semibold leading-[1.5] text-brand hover:underline"
-          >
-            View all {plural(rows.length, 'form')}
-          </button>
+          {rows.length > MAX_FORM_LINES && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openForm();
+              }}
+              className="self-start text-[12px] font-semibold leading-[1.5] text-brand hover:underline"
+            >
+              View all {plural(rows.length, 'form')}
+            </button>
+          )}
         </span>
       ) : (
         <span className={`${cols.form} flex flex-col gap-0.5 px-4`}>
