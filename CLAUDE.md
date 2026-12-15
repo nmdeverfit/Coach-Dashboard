@@ -43,7 +43,7 @@ the same change.
   form answers (`checkinAnswers`): Sam Rivera's (`t9`, submitted Sun 30 Aug, today's Suggested, after Sidney's) and
   five carried in Previous, each raised the morning after its form came in: Nora Fields `p4` (Aug 29), Ryan Ford `p5`
   (Aug 28; with five more forms in `more`, six waiting on one client, the user's call), Hana Sato `p6` (Aug 27), Chloe Martin `p7` (a Monthly Progress Check-in, Aug 26, beside her reviewed Weekly
-  Check-in) and Grace Adams `p8` (Aug 25). None of them has another to-do; their profiles read the same forms, so the
+  Check-in) and Grace Adams `p8` (Aug 25). Jenny Wilson's `p3` has 6 responses, so the response picker has a list (the user's call). None of them has another to-do; their profiles read the same forms, so the
   tab, the Form tab and the panels agree (14 forms waiting from 8 clients).
   Several forms waiting (Figma `6696:254088`, the user's call): a `RespondDetail` lists the others in `more`
   (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
@@ -169,7 +169,7 @@ the same change.
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
   the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
-  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed", disabled, with no undo, as on the client detail page; the user's call) · Send message · Compare
+  questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed" on a subtle button, `FooterButton variant="subtle"`: `brand-subtle` tint, brand text and the brand circle check, disabled, with no undo; the Respond panel's footer does the same; the user's call) · Send message · Compare
   responses (disabled with one; after Send message, the user's call), or Draft a reminder · Send message (the user's call); the title row has no action icons (they were dropped, the
   user's call, 15 Dec); Send message and Draft a
   reminder keep the popup open and dock the middle column to its left, closing with it (`formPanelClientId` /

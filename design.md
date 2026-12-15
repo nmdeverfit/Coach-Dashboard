@@ -214,6 +214,8 @@ Sessions cards use `border-ink/10` with a `#f9fafa` well, as drawn.
 
 ## 7. States and interaction
 
+- **Subtle button** (`FooterButton variant="subtle"`): a done state in the primary's place, e.g. a reviewed form's
+  "Reviewed": `brand-subtle` background, no border, brand label, `icon-circle-check-brand.svg`, disabled without fading.
 - **Disabled secondary button** (white icon buttons and `FooterButton variant="plain"`): `surface-secondary`
   background, `border-black/10`, icon at 40 % opacity, label `ink-muted`, `cursor-not-allowed`, the reason in a
   tooltip. Icons of one action row share one colour (Text/Secondary `#838d9f`; `icon-compare-muted.svg` is the

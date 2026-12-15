@@ -206,7 +206,8 @@ export const todoDetails: Record<string, TodoDetail> = {
     form: 'Weekly Check-in',
     submittedOn: '2026-08-23',
     submittedTime: '19:40',
-    responseCount: 1,
+    // Several earlier Weekly Check-ins to pick from in Form details (the user's call).
+    responseCount: 6,
     answers: [
       { kind: 'scale', question: 'How well have you stuck to your nutrition plan this week?', min: 0, max: 5, value: 4 },
       {

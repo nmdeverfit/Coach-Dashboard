@@ -2,6 +2,7 @@
 import iconCompare from '../assets/figma/icon-compare-muted.svg';
 import dot from '../assets/figma/dot-drawer.svg';
 import iconCircleCheck from '../assets/figma/icon-circle-check-fill.svg';
+import iconCircleCheckBrand from '../assets/figma/icon-circle-check-brand.svg';
 import iconMessage from '../assets/figma/icon-message-dots.svg';
 import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
 import { CHECKIN_QUESTIONS, todoDetails } from '../data/details';
@@ -130,9 +131,9 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
       {row.todoId && (
         <span className="group/tip relative flex">
           <FooterButton
-            variant="primary"
-            // The Respond to-do panel's icon; once reviewed it reads "Reviewed", disabled, like the client detail page's.
-            icon={<img src={iconCircleCheck} alt="" width={16} height={16} />}
+            // The Respond to-do panel's icon; once reviewed it reads "Reviewed" on a subtle button, disabled (the user's call).
+            variant={reviewed ? 'subtle' : 'primary'}
+            icon={<img src={reviewed ? iconCircleCheckBrand : iconCircleCheck} alt="" width={16} height={16} />}
             label={reviewed ? 'Reviewed' : 'Mark form as reviewed'}
             disabled={reviewed || earlier}
             onClick={markReviewed}

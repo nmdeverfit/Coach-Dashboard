@@ -4,6 +4,7 @@ import iconCheckWhite from '../../assets/figma/icon-check-white.svg';
 import iconAddWhite from '../../assets/figma/icon-add-white.svg';
 import iconAlarmWhite from '../../assets/figma/icon-alarm-white.svg';
 import iconCircleCheck from '../../assets/figma/icon-circle-check-fill.svg';
+import iconCircleCheckBrand from '../../assets/figma/icon-circle-check-brand.svg';
 import iconClose from '../../assets/figma/icon-close.svg';
 import dot from '../../assets/figma/dot-drawer.svg';
 import iconDuplicateWhite from '../../assets/figma/icon-duplicate-white.svg';
@@ -250,9 +251,22 @@ function Footer({
       return (
         <PanelFooter>
           {forms.length > 1 ? (
-            <FooterButton variant="primary" icon={white(iconCircleCheck, 16)} label={formDone ? 'Form reviewed' : 'Mark form as reviewed'} disabled={formDone} onClick={reviewShown} />
+            // A reviewed form reads "Reviewed" on a subtle button (the user's call), as in Form details.
+            <FooterButton
+              variant={formDone ? 'subtle' : 'primary'}
+              icon={white(formDone ? iconCircleCheckBrand : iconCircleCheck, 16)}
+              label={formDone ? 'Reviewed' : 'Mark form as reviewed'}
+              disabled={formDone}
+              onClick={reviewShown}
+            />
           ) : (
-            <FooterButton variant="primary" icon={white(iconCircleCheck, 16)} label={done ? 'Form reviewed' : 'Mark form as reviewed'} disabled={done} onClick={onComplete} />
+            <FooterButton
+              variant={done ? 'subtle' : 'primary'}
+              icon={white(done ? iconCircleCheckBrand : iconCircleCheck, 16)}
+              label={done ? 'Reviewed' : 'Mark form as reviewed'}
+              disabled={done}
+              onClick={onComplete}
+            />
           )}
           <DraftWithAiButton clientId={client.id} todoId={todo.id} />
           <SendMessageButton clientId={client.id} />

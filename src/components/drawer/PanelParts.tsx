@@ -58,12 +58,14 @@ export function TabPlaceholder({ label }: { label: string }) {
   );
 }
 
-type Variant = 'primary' | 'ai' | 'plain';
+type Variant = 'primary' | 'ai' | 'plain' | 'subtle';
 
 const VARIANT: Record<Variant, string> = {
   primary: 'border-black/10 bg-brand text-white hover:bg-brand/90',
   ai: 'ai-btn border-line-light bg-white text-ink shadow-ai-draft',
   plain: 'border-line-light bg-white text-ink hover:bg-surface-secondary',
+  // A done state in the primary's place, e.g. a reviewed form's "Reviewed" (the user's call): brand on its subtle tint.
+  subtle: 'border-transparent bg-brand-subtle text-brand',
 };
 
 export function FooterButton({
@@ -88,7 +90,9 @@ export function FooterButton({
         // A disabled plain button greys its background and fades its icon; the others keep their colour, faded.
         variant === 'plain'
           ? 'disabled:cursor-not-allowed disabled:border-black/10 disabled:bg-surface-secondary disabled:text-ink-muted disabled:hover:bg-surface-secondary'
-          : 'disabled:opacity-60'
+          : variant === 'subtle'
+            ? ''
+            : 'disabled:opacity-60'
       } ${VARIANT[variant]}`}
     >
       <span className={`flex size-5 shrink-0 items-center justify-center ${disabled && variant === 'plain' ? 'opacity-40' : ''}`}>{icon}</span>
