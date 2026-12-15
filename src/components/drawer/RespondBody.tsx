@@ -7,7 +7,7 @@ import iconCommentsCard from '../../assets/figma/icon-comments-card.svg';
 import lineDivider from '../../assets/figma/line-response-divider.svg';
 import type { FormAnswer, RespondDetail } from '../../data/types';
 import { formatMonthDay, parseDay } from '../../lib/dates';
-import { formResponses } from '../../lib/responses';
+import { formResponses, type FormResponse } from '../../lib/responses';
 import { respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
 import { COMPARE_OFF } from '../FormActions';
@@ -67,6 +67,7 @@ export function RespondBody({
   preview = false,
   picks: picksIn,
   onPick,
+  responseReviewedOf,
 }: {
   detail: RespondDetail;
   /** The form on show; the first one when absent. */
@@ -80,6 +81,8 @@ export function RespondBody({
   /** The response picked per form, held by Form details (whose ✓ waits on the latest response); local otherwise. */
   picks?: Record<string, string>;
   onPick?: (form: string, key: string) => void;
+  /** Whether the response on show is reviewed (Form details: the latest reads the form, an earlier one its own). */
+  responseReviewedOf?: (form: string, r: FormResponse) => boolean;
   /** Form details (Form to review): the answers only; Compare and Send message sit on the popup's title row and footer. */
   preview?: boolean;
 }) {
@@ -104,7 +107,7 @@ export function RespondBody({
   const picks = picksIn ?? ownPicks;
   const pick = onPick ?? ((form: string, key: string) => setOwnPicks({ ...ownPicks, [form]: key }));
   const response = responses.find((r) => r.key === picks[shown.form]) ?? responses[0];
-  const responseReviewed = response ? (response.latest ? reviewed : true) : reviewed;
+  const responseReviewed = response ? responseReviewedOf?.(shown.form, response) ?? (response.latest ? reviewed : response.reviewed) : reviewed;
   return (
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
@@ -141,7 +144,7 @@ export function RespondBody({
                 <span aria-hidden className="flex h-4 w-0 items-center justify-center">
                   <img src={lineDivider} alt="" width={16} height={1} className="max-w-none rotate-90" />
                 </span>
-                {/* The response on show: the latest reads the form's review; an earlier one was reviewed in its week. */}
+                {/* The response on show: the latest reads the form's review; an earlier one its own (some never were). */}
                 <span className={`whitespace-nowrap text-[13px] ${responseReviewed ? 'font-semibold text-[#059669]' : 'text-ink-tertiary'}`}>
                   {responseReviewed ? 'Reviewed' : 'Not reviewed'}
                 </span>

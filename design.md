@@ -308,7 +308,7 @@ Sessions cards use `border-ink/10` with a `#f9fafa` well, as drawn.
   32 px Compare responses icon (`icon-compare`, the panel's Compare response; only with 2 or more responses, else an
   empty 32 px slot so the ✓ lines up) and the ✓ (Mark form as reviewed, `checked` fill once done, toggles); tooltips
   align right. On an overdue form, the Booking tab's 28 px "Draft a reminder" (`DraftReminderButton`), opening Olly's
-  draft. Sections Waiting for review (longest wait first), Overdue and Reviewed today; ✓ slides the row out like the
+  draft. Sections Waiting for review (longest wait first), Overdue and Reviewed; ✓ slides the row out like the
   list's and toasts "{First}’s {form} marked as reviewed". A row opens the form's panel. The Respond panel's header
   reads "Submitted at Aug 28 - 9:14pm".
 - **Booking tab** (Figma `5689:514998`): same shell as the list (metric row, tabs, search; no Status dropdown).

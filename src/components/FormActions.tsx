@@ -8,8 +8,6 @@ import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
 import { Tooltip } from './Tooltip';
 
 export const COMPARE_OFF = 'Needs 2 or more responses to compare';
-/** The ✓'s tooltip while an earlier response is on show: only the latest can be marked reviewed (the user's call). */
-export const REVIEW_OFF = 'Only the latest response can be marked as reviewed';
 
 /** A 32 px icon action, the client detail page's (`ClientActions`), its name in a tooltip. */
 function IconAction({
@@ -62,7 +60,6 @@ export function FormIconActions({
   canCompare,
   compareOff = COMPARE_OFF,
   reviewLabel = 'Mark form as reviewed',
-  reviewOff,
   onReview,
   onCompare,
   onSendMessage,
@@ -77,8 +74,6 @@ export function FormIconActions({
   compareOff?: string;
   /** The ✓'s name before review (a row of several forms reviews them all). */
   reviewLabel?: string;
-  /** Why the ✓ is off while the form waits (an earlier response on show); its tooltip. */
-  reviewOff?: string;
   onReview: () => void;
   onCompare: () => void;
   onSendMessage: () => void;
@@ -112,9 +107,8 @@ export function FormIconActions({
     <>
       {canReview && (
         <IconAction
-          label={reviewed ? 'Reviewed' : reviewOff ?? reviewLabel}
+          label={reviewed ? 'Reviewed' : reviewLabel}
           pressed={reviewed}
-          disabled={!reviewed && Boolean(reviewOff)}
           onClick={onReview}
           tipEnd={tipEnd}
         >

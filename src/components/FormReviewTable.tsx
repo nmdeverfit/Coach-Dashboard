@@ -16,7 +16,7 @@ import { FormDetailsDrawer } from './FormDetailsDrawer';
  * The client list's Form to review tab (the user's call, no frame): one row per form, with the columns of the client
  * detail page's Form tab (`FormStatus`) after the client: Client · Form name (+ "6 responses | Latest response: Aug 28
  * - 9:14 PM") · Response status · Last submitted · Action (no Coach action column: the section says it, the user's call). Sections Waiting for review (longest wait
- * first), Overdue and Reviewed today; the Action column has Form details' icons (`FormIconActions`).
+ * first), Overdue and Reviewed ("Reviewed today" until the user's call); the Action column has Form details' icons (`FormIconActions`).
  * A row opens Form details (`FormDetailsDrawer`, the user's call): the form's preview and its buttons; ✓ completes the Respond
  * to-do, which is the form review (Spec 4 AC3.5), so it never counts as a check-in review.
  */
@@ -73,7 +73,7 @@ export function FormReviewTable({ query }: { query: string }) {
         openKey={details}
         empty={past ? 'Overdue forms are today’s.' : query ? 'No overdue form matches your search.' : 'No forms are overdue.'}
       />
-      <Section title="Reviewed today" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} onOpen={setDetails} openKey={details} empty="Forms you mark as reviewed today move here." />
+      <Section title="Reviewed" rows={reviewed} cols={cols} open={open.reviewed} onToggle={toggle('reviewed')} onOpen={setDetails} openKey={details} empty="Forms you mark as reviewed today move here." />
       <FormDetailsDrawer row={rows.find((r) => rowKey(r) === details) ?? null} rows={rows} onClose={() => setDetails(null)} />
     </div>
   );
@@ -181,7 +181,7 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
   const openForm = () => onOpen(row);
   const reviewed = rows.every((r) => r.reviewed);
 
-  // ✓ (one way, as in Form details): the row slides left and fades, then the review lands under Reviewed today.
+  // ✓ (one way, as in Form details): the row slides left and fades, then the review lands under Reviewed.
   const review = () => {
     const waiting = rows.filter((r) => r.todoId && !r.reviewed);
     if (!waiting.length) return;

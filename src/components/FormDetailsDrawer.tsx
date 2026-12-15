@@ -11,7 +11,8 @@ import type { RespondDetail } from '../data/types';
 import type { FormRow } from '../lib/dashboard';
 import { formatMonthDay, parseDay } from '../lib/dates';
 import { daysBetween } from '../lib/dates';
-import { plural, respondForms } from '../lib/todos';
+import { formKey, plural, respondForms } from '../lib/todos';
+import { formResponses, responseKey, type FormResponse } from '../lib/responses';
 import { isFormReviewed, useStore } from '../state/store';
 import { Avatar } from './Avatar';
 import { FooterButton } from './drawer/PanelParts';
@@ -23,7 +24,7 @@ import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
 import { Tooltip } from './Tooltip';
-import { COMPARE_OFF, REVIEW_OFF } from './FormActions';
+import { COMPARE_OFF } from './FormActions';
 
 /**
  * Form details (the user's call, no frame): the panel a row of the Form to review tab opens, drawn as the to-do and
@@ -58,7 +59,7 @@ export function FormDetailsDrawer({ row: selected, rows, onClose }: { row: FormR
 }
 
 function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow; siblings: FormRow[]; closing: boolean; onClose: () => void }) {
-  const { state, reviewForm, showToast, openInbox, openOlly } = useStore();
+  const { state, reviewForm, reviewResponse, showToast, openInbox, openOlly } = useStore();
   // The tab on show: the row the coach opened first; the title, meta line and footer follow it.
   const [active, setActive] = useState(opened.form);
   const row = siblings.find((r) => r.form === active) ?? opened;
@@ -68,11 +69,18 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   const respond = detail?.kind === 'respond' ? (detail as RespondDetail) : undefined;
   // The row's review state reads the store, so the popup follows a ✓ made while it is open.
   const reviewed = row.todoId ? isFormReviewed(state, row.todoId, row.form) : row.reviewed;
-  // The response picked per form (the preview's picker). An earlier response can't be marked reviewed: the ✓ and
-  // Mark form as reviewed wait for the latest one (the user's call).
+  // The response picked per form (the preview's picker). Every response has its own review (the user's call): the
+  // latest's is the form's (it completes the to-do), an earlier one's is stored on its own; only a reviewed one is off.
   const [picks, setPicks] = useState<Record<string, string>>({});
-  const latestOn = respond ? respondForms(respond).find((f) => f.form === row.form)?.submittedOn : undefined;
-  const earlier = Boolean(picks[row.form] && latestOn && picks[row.form] !== latestOn);
+  const responseReviewed = (form: string, r: FormResponse) =>
+    r.latest
+      ? row.todoId ? isFormReviewed(state, row.todoId, form) : row.reviewed
+      : r.reviewed || Boolean(row.todoId && state.responseReviews[responseKey(formKey(row.todoId, form), r)]);
+  const shownForm = respond ? respondForms(respond).find((f) => f.form === row.form) : undefined;
+  const responses = shownForm ? formResponses(client.id, shownForm) : [];
+  const response = responses.find((r) => r.key === picks[row.form]) ?? responses[0];
+  const earlier = Boolean(response && !response.latest);
+  const shownReviewed = response ? responseReviewed(row.form, response) : reviewed;
   const canCompare = !overdue && (row.responseCount ?? 0) >= 2;
   // The client's name is a blue link to the client detail page, as on the to-do panel (Spec 4 AC1.11); ‹ comes back.
   const [clientOpen, setClientOpen] = useState(false);
@@ -107,7 +115,13 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
   // With tabs it moves on to the next form still waiting; the last one (or a single form) closes the popup.
   const markReviewed = () => {
-    if (!row.todoId || reviewed || earlier) return;
+    if (!row.todoId || shownReviewed) return;
+    // An earlier response: marks just that one; the popup stays on it (the form still waits on its latest).
+    if (earlier && response) {
+      reviewResponse(responseKey(formKey(row.todoId, row.form), response));
+      showToast(`${client.firstName}’s ${row.form} response from ${formatMonthDay(parseDay(response.on))} marked as reviewed`);
+      return;
+    }
     reviewForm(row.todoId, row.form);
     showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     const next = siblings.find((r) => r.form !== row.form && r.todoId && !isFormReviewed(state, r.todoId, r.form));
@@ -131,14 +145,13 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
       {row.todoId && (
         <span className="group/tip relative flex">
           <FooterButton
-            // The Respond to-do panel's icon; once reviewed it reads "Reviewed" on a subtle button, disabled (the user's call).
-            variant={reviewed ? 'subtle' : 'primary'}
-            icon={<img src={reviewed ? iconCircleCheckBrand : iconCircleCheck} alt="" width={16} height={16} />}
-            label={reviewed ? 'Reviewed' : 'Mark form as reviewed'}
-            disabled={reviewed || earlier}
+            // Follows the response on show: a reviewed one reads "Reviewed" on a subtle button, disabled (the user's call).
+            variant={shownReviewed ? 'subtle' : 'primary'}
+            icon={<img src={shownReviewed ? iconCircleCheckBrand : iconCircleCheck} alt="" width={16} height={16} />}
+            label={shownReviewed ? 'Reviewed' : 'Mark form as reviewed'}
+            disabled={shownReviewed}
             onClick={markReviewed}
           />
-          {!reviewed && earlier && <Tooltip label={REVIEW_OFF} />}
         </span>
       )}
       <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
@@ -194,6 +207,7 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
             clientId={client.id}
             picks={picks}
             onPick={(form, key) => setPicks({ ...picks, [form]: key })}
+            responseReviewedOf={responseReviewed}
             preview
           />
         ) : (

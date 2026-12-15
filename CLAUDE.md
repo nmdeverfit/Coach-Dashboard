@@ -58,9 +58,12 @@ the same change.
   details (the user's call, 15 Dec): instead Form details' preview header follows Figma `7279:286770`: the form's name (16 px bold), then a response
   picker (`ResponsePicker`, 36 px, Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a
   list newest first with the latest tagged) that swaps the answers on show, each form keeping its pick, a divider and
-  that response's review state (the latest reads the form's, an earlier one "Reviewed"), with Compare response
-  (disabled with one response) and Comments as icon buttons on the right. While an earlier response is on show, Mark form as reviewed is
-  disabled, tooltip "Only the latest response can be marked as reviewed" (`REVIEW_OFF`; picks held in Form details, the user's call). The earlier responses come from
+  that response's review state (the latest reads the form's, an earlier one its own), with Compare response
+  (disabled with one response) and Comments as icon buttons on the right. Every response has its own review (the user's call, replacing an earlier "latest only" rule): Mark form as
+  reviewed follows the response on show and is disabled only once that one is reviewed. The latest's review is the
+  form's (it completes the to-do and moves on); an earlier one's is stored on its own (`responseReviews` /
+  `reviewResponse` in the store, keyed by `responseKey`) and the popup stays on it. About one in three earlier
+  responses were never reviewed (`FormResponse.reviewed`, seeded). Picks are held in Form details. The earlier responses come from
   `formResponses` in `lib/responses.ts` (one cadence apart, a month for monthly forms, a week otherwise; scales move a
   point at most, choices stay, written answers take a neutral line, seeded per client and form).
 - `src/data/profiles.ts`: `getProfile(clientId)` gives every client a `ClientProfile` (focus, nutrition, training,
@@ -160,7 +163,7 @@ the same change.
   reviewed") reviews them all, Compare waits for one form open ("Open a form to compare its responses"), and the
   section counts rows (clients), as the tab does).
   Sections: Waiting for review (longest wait first), Overdue (every form past its due date with nothing sent, the
-  at-risk clients' and Leo's) and Reviewed today. The Action column has Form details' footer actions as icons, same set and
+  at-risk clients' and Leo's) and Reviewed (titled "Reviewed today" until the user's call). The Action column has Form details' footer actions as icons, same set and
   order (`FormIconActions` in `FormActions.tsx`, the user's call): ✓ Mark form as reviewed (one way) · Send
   message · Compare responses after it (the user's call; toasts the new tab; disabled, greyed, hover "Needs 2 or more
   responses to compare", with one response), or Draft a reminder (Olly with `formReminderDraft`, the Remind panel's draft, via
@@ -174,7 +177,7 @@ the same change.
   user's call, 15 Dec); Send message and Draft a
   reminder keep the popup open and dock the middle column to its left, closing with it (`formPanelClientId` /
   `setFormPanel` in the store, read by `panelClientId`, the user's call); ✓ completes the Respond
-  to-do, the form review (AC3.5), so the tab's count (forms waiting) drops while the row stays under Reviewed today),
+  to-do, the form review (AC3.5), so the tab's count (forms waiting) drops while the row stays under Reviewed),
   `ClientListParts` (row shell, client cell, section header shared by the tables), `ClientActions` (the
   four 32 px quick actions, shared by the detail page and list rows), `Glyph` (Figma vector with inset/bleed), `StatusChip`, `Toast` (Figma `4805:185601`, top-right, ✕ = `hideToast`; every
   finished action shows one), `Avatar`, `CountChip`,

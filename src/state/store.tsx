@@ -79,6 +79,8 @@ interface State {
   pastReviewed: Record<number, Record<string, boolean>>;
   /** Forms reviewed one by one inside a Respond to-do that covers several (`formKey`); the to-do completes with the last. */
   formReviews: Record<string, true>;
+  /** Earlier responses the coach marked reviewed in Form details, by `formKey` + "@" + the response's day (session only). */
+  responseReviews: Record<string, true>;
   /** Olly and the inbox, beside the open panel. */
   side: SidePanelState | null;
   /** Messages the coach sent in this session, by client. Sending never completes a to-do (AC2.2). */
@@ -184,6 +186,7 @@ type Action =
   | { type: 'markReviewed'; clientId: string }
   | { type: 'completeFromPanel'; id: string }
   | { type: 'reviewForm'; todoId: string; form: string; close: boolean }
+  | { type: 'reviewResponse'; key: string }
   | { type: 'feedback'; clientId: string; value: FeedbackState }
   | { type: 'changeStatus'; clientId: string; change: StatusChange | null }
   | { type: 'openOlly'; clientId: string; request: Omit<OllyRequest, 'seq'> }
@@ -218,6 +221,7 @@ const initialState: State = {
   reviewed: {},
   pastReviewed: {},
   formReviews: {},
+  responseReviews: {},
   side: null,
   sent: {},
   highlightLog: {},
@@ -484,6 +488,8 @@ function reducer(state: State, action: Action): State {
         side: all && action.close ? null : state.side,
       };
     }
+    case 'reviewResponse':
+      return state.responseReviews[action.key] ? state : { ...state, responseReviews: { ...state.responseReviews, [action.key]: true } };
     case 'completeFromPanel':
       // The panel's ✓ is the same write as the row checkbox, and closes the panel on every type (Spec 4 AC1.9).
       return {
@@ -538,6 +544,8 @@ interface Store {
    * Returns whether the to-do is now complete.
    */
   reviewForm: (todoId: string, form: string, close?: boolean) => boolean;
+  /** Marks one earlier response reviewed (Form details); the form's own review stays with its latest response. */
+  reviewResponse: (key: string) => void;
   dismiss: (id: string) => void;
   dismissAllPrevious: () => void;
   setView: (view: View) => void;
@@ -627,6 +635,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'reviewForm', todoId, form, close });
         return all;
       },
+      reviewResponse: (key) => dispatch({ type: 'reviewResponse', key }),
       dismiss: (id) => {
         dispatch({ type: 'dismiss', id });
         showToast('To-do has been dismissed');
