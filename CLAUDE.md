@@ -140,8 +140,10 @@ the same change.
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
   user's call), drawn one row per client within a section (`byClient`, the user's call): a client with several forms
-  lists them in the Form name column, one line each (a click opens that form's tab), at most `MAX_FORM_LINES` = 3,
-  and only past that "View all N forms" (opens Form details on its tabs); Last submitted reads the latest, the ✓ ("Mark N forms as
+  shows, on trial (`MULTI_FORM_LAYOUT = 'names'`, the user's call), their names on one line ("Weekly Check-in,
+  Nutrition form", each a click to its tab) and "2 forms" under them; the other layout, `'lines'`, lists each form
+  with its meta line (a click opens that form's tab), at most `MAX_FORM_LINES` = 3, and only past that "View all N
+  forms" (opens Form details on its tabs); Last submitted reads the latest, the ✓ ("Mark N forms as
   reviewed") reviews them all, Compare waits for one form open ("Open a form to compare its responses"), and the
   section counts rows (clients), as the tab does).
   Sections: Waiting for review (longest wait first), Overdue (every form past its due date with nothing sent, the

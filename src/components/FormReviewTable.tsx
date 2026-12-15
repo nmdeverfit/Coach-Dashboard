@@ -89,6 +89,13 @@ function byClient(rows: FormRow[]): FormRow[][] {
 /** Form lines a row shows; "View all" appears only past this many (the user's call). */
 const MAX_FORM_LINES = 3;
 
+/**
+ * How a row of several forms fills the Form name column (both the user's calls; `names` is the one on trial):
+ * `names` gives the form names on one line and their count under them, as a single form's name and meta line;
+ * `lines` lists each form with its own meta line, then "View all" past `MAX_FORM_LINES`.
+ */
+const MULTI_FORM_LAYOUT: 'names' | 'lines' = 'names';
+
 function Section({
   title,
   rows,
@@ -210,7 +217,28 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
     >
       <ClientCell client={client} className={cols.client} />
       {/* The Form tab's cells: name · Submitted / Overdue · "3 days ago". */}
-      {many ? (
+      {many && MULTI_FORM_LAYOUT === 'names' ? (
+        <span className={`${cols.form} flex min-w-0 flex-col gap-0.5 px-4`}>
+          <span className="truncate font-semibold text-ink">
+            {rows.map((r, i) => (
+              <span key={r.form}>
+                {i > 0 && ', '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpen(r);
+                  }}
+                  className="hover:text-brand"
+                >
+                  {r.form}
+                </button>
+              </span>
+            ))}
+          </span>
+          <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{plural(rows.length, 'form')}</span>
+        </span>
+      ) : many ? (
         <span className={`${cols.form} flex flex-col gap-2 px-4 py-3`}>
           {rows.slice(0, MAX_FORM_LINES).map((r) => (
             <button
