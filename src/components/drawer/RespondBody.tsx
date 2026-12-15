@@ -137,13 +137,17 @@ export function RespondBody({
               </button>
               {/* Only with two or more responses to compare; it opens in a new tab (AC3.3). */}
               {canCompare && (
+                // Beside Comments it is a 36 px square icon; hovering slides its label out (the user's call).
                 <button
                   type="button"
+                  aria-label="Compare response"
                   onClick={() => showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
-                  className="flex h-9 items-center gap-2 rounded-md border border-black/15 bg-white px-[13px] text-[13px] font-semibold leading-5 tracking-[-0.26px] text-ink hover:bg-surface-secondary"
+                  className="group/cmp flex h-9 items-center rounded-md border border-black/15 bg-white px-[7px] text-[13px] font-semibold leading-5 tracking-[-0.26px] text-ink transition-[padding] duration-200 hover:bg-surface-secondary hover:pr-[13px]"
                 >
-                  <img src={iconCompare} alt="" width={20} height={20} />
-                  Compare response
+                  <img src={iconCompare} alt="" width={20} height={20} className="shrink-0" />
+                  <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover/cmp:ml-2 group-hover/cmp:max-w-[140px] group-hover/cmp:opacity-100 group-focus-visible/cmp:ml-2 group-focus-visible/cmp:max-w-[140px] group-focus-visible/cmp:opacity-100">
+                    Compare response
+                  </span>
                 </button>
               )}
             </div>

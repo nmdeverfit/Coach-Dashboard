@@ -48,7 +48,7 @@ the same change.
   Several forms waiting (Figma `6696:254088`, the user's call): a `RespondDetail` lists the others in `more`
   (`respondForms` in `lib/todos.ts`); the row reason reads "2 check-in forms are waiting for review."; the panel's
   form card opens on a tab strip (one tab per form, active white with a `line-light` edge, the rest muted), and the
-  header, Comments (36 px icon, AC3.7, toasts), Compare response and answers follow the tab. Mark form as reviewed
+  header, Comments (36 px icon, AC3.7, toasts), Compare response (a 36 px square icon beside Comments whose label slides out on hover, the user's call) and answers follow the tab. Mark form as reviewed
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Form details shows the same tabs for a client's forms waiting together, and
