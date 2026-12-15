@@ -58,6 +58,8 @@ export function FormIconActions({
   reviewed,
   canReview,
   canCompare,
+  compareOff = COMPARE_OFF,
+  reviewLabel = 'Mark form as reviewed',
   onReview,
   onCompare,
   onSendMessage,
@@ -68,6 +70,10 @@ export function FormIconActions({
   reviewed: boolean;
   canReview: boolean;
   canCompare: boolean;
+  /** Why Compare is off; by default a form with one response. */
+  compareOff?: string;
+  /** The ✓'s name before review (a row of several forms reviews them all). */
+  reviewLabel?: string;
   onReview: () => void;
   onCompare: () => void;
   onSendMessage: () => void;
@@ -100,7 +106,7 @@ export function FormIconActions({
   return (
     <>
       {canReview && (
-        <IconAction label={reviewed ? 'Reviewed' : 'Mark form as reviewed'} pressed={reviewed} onClick={onReview} tipEnd={tipEnd}>
+        <IconAction label={reviewed ? 'Reviewed' : reviewLabel} pressed={reviewed} onClick={onReview} tipEnd={tipEnd}>
           <span className="relative size-4">
             <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
               <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
@@ -110,7 +116,7 @@ export function FormIconActions({
       )}
       {send}
       {/* Compare comes after Send message (the user's call). */}
-      <IconAction label={canCompare ? 'Compare responses' : COMPARE_OFF} disabled={!canCompare} onClick={onCompare} tipEnd={tipEnd}>
+      <IconAction label={canCompare ? 'Compare responses' : compareOff} disabled={!canCompare} onClick={onCompare} tipEnd={tipEnd}>
         <img src={iconCompare} alt="" width={20} height={20} />
       </IconAction>
     </>

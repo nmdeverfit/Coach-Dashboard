@@ -134,12 +134,16 @@ the same change.
   profile and a thread without counting them anywhere), `DashboardView` (client list, Figma `5676:145292`), `BookingTable` (its Booking tab, `5689:514998`; a row opens Booking details, `openBookingDetails` →
   `selectedClientBooking` in the store, `BookingDetailsPanel` in `ClientDetails.tsx`: name, a labelled Send message
   and the Booking tab's two cards, nothing else, the user's call),
-  `FormReviewTable` (its Form to review tab, the user's call, no frame: one row per form, `formReviewRows` in
+  `FormReviewTable` (its Form to review tab, the user's call, no frame: one row per form (`formReviewRows` in
   `lib/dashboard.ts`; the client, then the Form tab's columns (`FormStatus`, the user's call; no AI Status column):
   Client · Form name, with "6 responses | Latest response: Aug 28 - 9:14pm" under it (`AssignedForm.responseCount` /
   `submittedTime`; generated Weekly Check-ins take them from their own seed, `weeklyForm`) · Response status
   ("Submitted" / "Overdue") · Last submitted ("3 days ago") · Action (no Coach action column: the sections say it, the
-  user's call).
+  user's call), drawn one row per client within a section (`byClient`, the user's call): a client with several forms
+  lists them in the Form name column, one line each (a click opens that form's tab), at most `MAX_FORM_LINES` = 2,
+  then "View all N forms" (opens Form details on its tabs); Last submitted reads the latest, the ✓ ("Mark N forms as
+  reviewed") reviews them all, Compare waits for one form open ("Open a form to compare its responses"), and the
+  section counts rows (clients), as the tab does).
   Sections: Waiting for review (longest wait first), Overdue (every form past its due date with nothing sent, the
   at-risk clients' and Leo's) and Reviewed today. The Action column has Form details' title-row icons, same set and
   order (`FormIconActions` in `FormActions.tsx`, shared, the user's call): ✓ Mark form as reviewed (one way) · Send

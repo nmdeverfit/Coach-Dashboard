@@ -79,6 +79,16 @@ export function FormReviewTable({ query }: { query: string }) {
 
 const rowKey = (r: FormRow) => `${r.client.id}:${r.form}`;
 
+/** A section's forms, one row per client (first-come order), so a client with several forms reads as one row. */
+function byClient(rows: FormRow[]): FormRow[][] {
+  const groups = new Map<string, FormRow[]>();
+  for (const r of rows) groups.set(r.client.id, [...(groups.get(r.client.id) ?? []), r]);
+  return [...groups.values()];
+}
+
+/** Form lines shown in a row before "View all" (the user's call). */
+const MAX_FORM_LINES = 2;
+
 function Section({
   title,
   rows,
@@ -98,13 +108,23 @@ function Section({
   onOpen: (key: string) => void;
   openKey: string | null;
 }) {
+  const groups = byClient(rows);
   return (
     <section>
-      <SectionHeader title={title} count={rows.length} open={open} onToggle={onToggle} />
+      {/* The count is the rows', clients, as the tab's is. */}
+      <SectionHeader title={title} count={groups.length} open={open} onToggle={onToggle} />
       {open && (
         <div className="mt-2">
-          {rows.length ? (
-            rows.map((r) => <FormRowView key={rowKey(r)} row={r} cols={cols} selected={openKey === rowKey(r)} onOpen={() => onOpen(rowKey(r))} />)
+          {groups.length ? (
+            groups.map((g) => (
+              <FormRowView
+                key={rowKey(g[0])}
+                rows={g}
+                cols={cols}
+                selected={g.some((r) => openKey === rowKey(r))}
+                onOpen={(r) => onOpen(rowKey(r))}
+              />
+            ))
           ) : (
             <p className="px-4 py-4 text-[13px] leading-[1.5] text-ink-muted">{empty}</p>
           )}
@@ -123,21 +143,29 @@ function formMeta(row: FormRow) {
   return parts.filter(Boolean).join(' | ');
 }
 
-function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols; selected: boolean; onOpen: () => void }) {
+/**
+ * One client's row. With several forms the Form name column lists them, one line each (a click opens that form), up to
+ * `MAX_FORM_LINES`, then a "View all" line that opens Form details on its tabs (the user's call); the other columns
+ * read the client's forms together: Last submitted the latest, ✓ reviews them all, Compare waits for one form open.
+ */
+function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: Cols; selected: boolean; onOpen: (row: FormRow) => void }) {
   const { reviewForm, showToast, openOlly, openInbox } = useStore();
+  const row = rows[0];
   const { client } = row;
+  const many = rows.length > 1;
   const ref = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const overdue = row.kind === 'overdue';
-  const openForm = onOpen;
+  const openForm = () => onOpen(row);
+  const reviewed = rows.every((r) => r.reviewed);
 
   // ✓ (one way, as in Form details): the row slides left and fades, then the review lands under Reviewed today.
   const review = () => {
-    if (!row.todoId || row.reviewed) return;
-    const id = row.todoId;
+    const waiting = rows.filter((r) => r.todoId && !r.reviewed);
+    if (!waiting.length) return;
     const land = () => {
-      reviewForm(id, row.form);
-      showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
+      for (const r of waiting) reviewForm(r.todoId!, r.form);
+      showToast(waiting.length > 1 ? `${client.firstName}’s ${plural(waiting.length, 'form')} marked as reviewed` : `${client.firstName}’s ${waiting[0].form} marked as reviewed`);
     };
     const el = ref.current;
     if (!el || reducedMotion()) return land();
@@ -156,9 +184,10 @@ function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols
     ).onfinish = land;
   };
 
-  const meta = formMeta(row);
-  // Compare needs two responses to set side by side (Spec 4 AC3.3); it opens in a new tab.
-  const canCompare = !overdue && (row.responseCount ?? 0) >= 2;
+  // Compare needs two responses to set side by side (Spec 4 AC3.3); it opens in a new tab. It compares one form, so a
+  // row of several sends the coach to that form first.
+  const canCompare = !overdue && !many && (row.responseCount ?? 0) >= 2;
+  const latest = rows.map((r) => r.submittedOn).filter(Boolean).sort().pop();
 
   return (
     <div
@@ -167,7 +196,7 @@ function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols
       tabIndex={0}
       data-client-row
       aria-current={selected ? 'true' : undefined}
-      aria-label={`${row.form} from ${client.name}`}
+      aria-label={many ? `${plural(rows.length, 'form')} from ${client.name}` : `${row.form} from ${client.name}`}
       onClick={openForm}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -181,19 +210,50 @@ function FormRowView({ row, cols, selected, onOpen }: { row: FormRow; cols: Cols
     >
       <ClientCell client={client} className={cols.client} />
       {/* The Form tab's cells: name · Submitted / Overdue · "3 days ago". */}
-      <span className={`${cols.form} flex flex-col gap-0.5 px-4`}>
-        <span className="truncate font-semibold text-ink">{row.form}</span>
-        {meta && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{meta}</span>}
-      </span>
+      {many ? (
+        <span className={`${cols.form} flex flex-col gap-2 px-4 py-3`}>
+          {rows.slice(0, MAX_FORM_LINES).map((r) => (
+            <button
+              key={r.form}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen(r);
+              }}
+              className="group/line flex min-w-0 flex-col gap-0.5 text-left"
+            >
+              <span className="truncate font-semibold text-ink group-hover/line:text-brand">{r.form}</span>
+              <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openForm();
+            }}
+            className="self-start text-[12px] font-semibold leading-[1.5] text-brand hover:underline"
+          >
+            View all {plural(rows.length, 'form')}
+          </button>
+        </span>
+      ) : (
+        <span className={`${cols.form} flex flex-col gap-0.5 px-4`}>
+          <span className="truncate font-semibold text-ink">{row.form}</span>
+          {formMeta(row) && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(row)}</span>}
+        </span>
+      )}
       <span className={`${cols.response} px-4 font-semibold ${overdue ? 'text-status-risk-fg' : 'text-checked'}`}>{overdue ? 'Overdue' : 'Submitted'}</span>
-      <span className={`${cols.last} px-4 text-ink`}>{row.submittedOn ? daysAgo(row.submittedOn, DEMO_TODAY) : '—'}</span>
+      <span className={`${cols.last} px-4 text-ink`}>{latest ? daysAgo(latest, DEMO_TODAY) : '—'}</span>
       {/* The Form details popup's actions, the same icons in the same order (the user's call). */}
       <div className={`${cols.action} flex items-center justify-center gap-1 px-3 py-2`} onClick={(e) => e.stopPropagation()}>
         <FormIconActions
           overdue={overdue}
-          reviewed={row.reviewed}
-          canReview={Boolean(row.todoId)}
+          reviewed={reviewed}
+          canReview={rows.some((r) => r.todoId)}
           canCompare={canCompare}
+          compareOff={many ? 'Open a form to compare its responses' : undefined}
+          reviewLabel={many ? `Mark ${plural(rows.length, 'form')} as reviewed` : undefined}
           onReview={review}
           onCompare={() => showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
           onSendMessage={() => openInbox(client.id)}
