@@ -8,6 +8,8 @@ import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
 import { Tooltip } from './Tooltip';
 
 export const COMPARE_OFF = 'Needs 2 or more responses to compare';
+/** The ✓'s tooltip while an earlier response is on show: only the latest can be marked reviewed (the user's call). */
+export const REVIEW_OFF = 'Only the latest response can be marked as reviewed';
 
 /** A 32 px icon action, the client detail page's (`ClientActions`), its name in a tooltip. */
 function IconAction({
@@ -38,7 +40,7 @@ function IconAction({
             'cursor-default bg-checked'
           : // Disabled: a grey background and a faded icon.
             disabled
-            ? 'cursor-not-allowed !border-black/10 bg-surface-secondary [&>img]:opacity-40'
+            ? 'cursor-not-allowed !border-black/10 bg-surface-secondary [&_img]:opacity-40'
             : 'bg-white hover:bg-surface-secondary'
       }`}
     >
@@ -60,6 +62,7 @@ export function FormIconActions({
   canCompare,
   compareOff = COMPARE_OFF,
   reviewLabel = 'Mark form as reviewed',
+  reviewOff,
   onReview,
   onCompare,
   onSendMessage,
@@ -74,6 +77,8 @@ export function FormIconActions({
   compareOff?: string;
   /** The ✓'s name before review (a row of several forms reviews them all). */
   reviewLabel?: string;
+  /** Why the ✓ is off while the form waits (an earlier response on show); its tooltip. */
+  reviewOff?: string;
   onReview: () => void;
   onCompare: () => void;
   onSendMessage: () => void;
@@ -106,7 +111,13 @@ export function FormIconActions({
   return (
     <>
       {canReview && (
-        <IconAction label={reviewed ? 'Reviewed' : reviewLabel} pressed={reviewed} onClick={onReview} tipEnd={tipEnd}>
+        <IconAction
+          label={reviewed ? 'Reviewed' : reviewOff ?? reviewLabel}
+          pressed={reviewed}
+          disabled={!reviewed && Boolean(reviewOff)}
+          onClick={onReview}
+          tipEnd={tipEnd}
+        >
           <span className="relative size-4">
             <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
               <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />

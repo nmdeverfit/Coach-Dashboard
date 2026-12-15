@@ -56,7 +56,8 @@ the same change.
   reviewed" once some are) under it, and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
   details (the user's call, 15 Dec): instead Form details' preview header carries a response picker (`ResponsePicker`,
   Figma Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a list newest first with the
-  latest tagged) that swaps the answers on show, each form keeping its pick. The earlier responses come from
+  latest tagged) that swaps the answers on show, each form keeping its pick. While an earlier response is on show, Mark form as reviewed and the title-row ✓ are
+  disabled, tooltip "Only the latest response can be marked as reviewed" (`REVIEW_OFF`; picks held in Form details, the user's call). The earlier responses come from
   `formResponses` in `lib/responses.ts` (one cadence apart, a month for monthly forms, a week otherwise; scales move a
   point at most, choices stay, written answers take a neutral line, seeded per client and form).
 - `src/data/profiles.ts`: `getProfile(clientId)` gives every client a `ClientProfile` (focus, nutrition, training,

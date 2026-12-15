@@ -22,7 +22,7 @@ import { ClientDetailsPanel } from './drawer/ClientDetails';
 import { createPortal } from 'react-dom';
 import iconClose from '../assets/figma/icon-close.svg';
 import { Tooltip } from './Tooltip';
-import { COMPARE_OFF, FormIconActions } from './FormActions';
+import { COMPARE_OFF, FormIconActions, REVIEW_OFF } from './FormActions';
 
 /**
  * Form details (the user's call, no frame): the panel a row of the Form to review tab opens, drawn as the to-do and
@@ -67,6 +67,11 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   const respond = detail?.kind === 'respond' ? (detail as RespondDetail) : undefined;
   // The row's review state reads the store, so the popup follows a ✓ made while it is open.
   const reviewed = row.todoId ? isFormReviewed(state, row.todoId, row.form) : row.reviewed;
+  // The response picked per form (the preview's picker). An earlier response can't be marked reviewed: the ✓ and
+  // Mark form as reviewed wait for the latest one (the user's call).
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const latestOn = respond ? respondForms(respond).find((f) => f.form === row.form)?.submittedOn : undefined;
+  const earlier = Boolean(picks[row.form] && latestOn && picks[row.form] !== latestOn);
   const canCompare = !overdue && (row.responseCount ?? 0) >= 2;
   // The client's name is a blue link to the client detail page, as on the to-do panel (Spec 4 AC1.11); ‹ comes back.
   const [clientOpen, setClientOpen] = useState(false);
@@ -101,7 +106,7 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
   // With tabs it moves on to the next form still waiting; the last one (or a single form) closes the popup.
   const markReviewed = () => {
-    if (!row.todoId || reviewed) return;
+    if (!row.todoId || reviewed || earlier) return;
     reviewForm(row.todoId, row.form);
     showToast(`${client.firstName}’s ${row.form} marked as reviewed`);
     const next = siblings.find((r) => r.form !== row.form && r.todoId && !isFormReviewed(state, r.todoId, r.form));
@@ -123,14 +128,17 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
     <>
       {/* Mark form as reviewed leads the row (the user's call). */}
       {row.todoId && (
-        <FooterButton
-          variant="primary"
-          // The Respond to-do panel's icon; once reviewed it reads "Reviewed", disabled, like the client detail page's.
-          icon={<img src={iconCircleCheck} alt="" width={16} height={16} />}
-          label={reviewed ? 'Reviewed' : 'Mark form as reviewed'}
-          disabled={reviewed}
-          onClick={markReviewed}
-        />
+        <span className="group/tip relative flex">
+          <FooterButton
+            variant="primary"
+            // The Respond to-do panel's icon; once reviewed it reads "Reviewed", disabled, like the client detail page's.
+            icon={<img src={iconCircleCheck} alt="" width={16} height={16} />}
+            label={reviewed ? 'Reviewed' : 'Mark form as reviewed'}
+            disabled={reviewed || earlier}
+            onClick={markReviewed}
+          />
+          {!reviewed && earlier && <Tooltip label={REVIEW_OFF} />}
+        </span>
       )}
       <FooterButton variant="plain" icon={<img src={iconMessage} alt="" width={16.2} height={16.2} />} label="Send message" onClick={sendMessage} />
       <span className="group/tip relative flex">
@@ -153,6 +161,9 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
       reviewed={reviewed}
       canReview={Boolean(row.todoId)}
       canCompare={canCompare}
+      reviewOff={earlier ? REVIEW_OFF : undefined}
+      // At the panel's right edge the tooltips align to the buttons' right edge, so a long one stays on screen.
+      tipEnd
       onReview={markReviewed}
       onCompare={compare}
       onSendMessage={sendMessage}
@@ -197,6 +208,8 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
             reviewedOf={(f) => (row.todoId ? isFormReviewed(state, row.todoId, f) : row.reviewed)}
             clientFirst={client.firstName}
             clientId={client.id}
+            picks={picks}
+            onPick={(form, key) => setPicks({ ...picks, [form]: key })}
             preview
           />
         ) : (

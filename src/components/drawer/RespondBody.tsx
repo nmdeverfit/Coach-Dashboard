@@ -63,6 +63,8 @@ export function RespondBody({
   clientFirst,
   clientId = '',
   preview = false,
+  picks: picksIn,
+  onPick,
 }: {
   detail: RespondDetail;
   /** The form on show; the first one when absent. */
@@ -73,6 +75,9 @@ export function RespondBody({
   clientFirst: string;
   /** Seeds the earlier responses in Form details' response picker. */
   clientId?: string;
+  /** The response picked per form, held by Form details (whose ✓ waits on the latest response); local otherwise. */
+  picks?: Record<string, string>;
+  onPick?: (form: string, key: string) => void;
   /** Form details (Form to review): the answers only; Compare and Send message sit on the popup's title row and footer. */
   preview?: boolean;
 }) {
@@ -93,7 +98,9 @@ export function RespondBody({
   const canCompare = shown.responseCount >= 2;
   // Form details: a response picker swaps the answers on show (the user's call); each form keeps its own pick.
   const responses = preview ? formResponses(clientId, shown) : [];
-  const [picks, setPicks] = useState<Record<string, string>>({});
+  const [ownPicks, setOwnPicks] = useState<Record<string, string>>({});
+  const picks = picksIn ?? ownPicks;
+  const pick = onPick ?? ((form: string, key: string) => setOwnPicks({ ...ownPicks, [form]: key }));
   const response = responses.find((r) => r.key === picks[shown.form]) ?? responses[0];
   return (
     <div className="px-[30px] pb-5">
@@ -141,7 +148,7 @@ export function RespondBody({
             )}
           </div>
           {preview && response && (
-            <ResponsePicker responses={responses} value={response.key} onChange={(key) => setPicks({ ...picks, [shown.form]: key })} />
+            <ResponsePicker responses={responses} value={response.key} onChange={(key) => pick(shown.form, key)} />
           )}
           {!preview && (
             <div className="flex items-center gap-2">
