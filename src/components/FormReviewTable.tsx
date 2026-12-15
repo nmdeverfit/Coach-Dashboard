@@ -102,11 +102,15 @@ const MAX_FORM_LINES = 3;
 /**
  * How a row of several forms fills the Form name column (both the user's calls; `lines` is the one in use):
  * `names` gives the form names on one line and their count under them, as a single form's name and meta line;
- * `lines` lists each form (its meta line only with `MULTI_FORM_META`), then "+N more forms" past `MAX_FORM_LINES`.
+ * `lines` lists each form (its meta line with `MULTI_FORM_META` or up to `META_UP_TO` forms), then "+N more forms" past `MAX_FORM_LINES`.
  */
 const MULTI_FORM_LAYOUT: 'names' | 'lines' = 'lines';
-/** `lines` with each form's responses and latest response under its name; off, the names alone (the user's trial). */
+/**
+ * `lines` with each form's responses and latest response under its name; off, the names alone (the user's trial),
+ * except for a client with no more than `META_UP_TO` forms, whose lines keep them (the user's call).
+ */
 const MULTI_FORM_META = false;
+const META_UP_TO = 2;
 
 function Section({
   title,
@@ -206,6 +210,8 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
   // Compare needs two responses to set side by side (Spec 4 AC3.3); it opens in a new tab. It compares one form, so a
   // row of several sends the coach to that form first.
   const canCompare = !overdue && !many && (row.responseCount ?? 0) >= 2;
+  // A row of several forms shows each form's meta line when there are few of them (or always, with the flag on).
+  const showMeta = MULTI_FORM_META || rows.length <= META_UP_TO;
   const latest = rows.map((r) => r.submittedOn).filter(Boolean).sort().pop();
 
   return (
@@ -235,7 +241,7 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
           <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{plural(rows.length, 'form')}</span>
         </span>
       ) : many ? (
-        <span className={`${cols.form} flex flex-col ${MULTI_FORM_META ? 'gap-2' : 'gap-1'} px-4 py-3`}>
+        <span className={`${cols.form} flex flex-col ${showMeta ? 'gap-2' : 'gap-1'} px-4 py-3`}>
           {rows.slice(0, MAX_FORM_LINES).map((r) => (
             <button
               key={r.form}
@@ -247,9 +253,9 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
               className="group/line group/tip relative flex min-w-0 flex-col gap-0.5 self-start text-left"
             >
               <span className="truncate font-semibold text-ink group-hover/line:text-brand">{r.form}</span>
-              {MULTI_FORM_META && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>}
+              {showMeta && <span className="truncate text-[12px] leading-[1.5] text-ink-secondary">{formMeta(r)}</span>}
               {/* Names alone in the cell: the hover gives the form's name, responses and latest response (the user's call). */}
-              {!MULTI_FORM_META && (
+              {!showMeta && (
                 <Tooltip
                   start
                   label={
