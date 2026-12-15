@@ -410,6 +410,64 @@ export const MORE_FORMS: { id: string; clientId: string; raisedOn: string; detai
         energy: 'High, would like to talk about the next block.',
         stress: 1,
       }),
+      // Six forms waiting on one client (the user's call): the table's row, the panel's and the popup's tabs at scale.
+      more: [
+        {
+          form: 'Nutrition form',
+          submittedOn: '2026-08-27',
+          submittedTime: '18:20',
+          responseCount: 4,
+          answers: [
+            { kind: 'scale', question: 'How closely did you follow your meal plan this week?', min: 0, max: 5, value: 5 },
+            { kind: 'choice', question: 'Which meals were hardest to stick to?', selected: ['Snacks'] },
+            { kind: 'text', question: 'Anything you want to change in the plan?', answer: 'A second option for post-run breakfasts.' },
+          ],
+        },
+        {
+          form: 'Sleep & Recovery form',
+          submittedOn: '2026-08-29',
+          submittedTime: '21:05',
+          responseCount: 3,
+          answers: [
+            { kind: 'scale', question: 'How rested do you feel on waking?', min: 0, max: 5, value: 4 },
+            { kind: 'text', question: 'How many hours do you sleep on a usual night?', answer: 'Around seven and a half.' },
+            { kind: 'choice', question: 'What helps you recover best?', selected: ['Stretching after runs'] },
+          ],
+        },
+        {
+          form: 'Training Feedback form',
+          submittedOn: '2026-08-26',
+          submittedTime: '19:40',
+          responseCount: 8,
+          answers: [
+            { kind: 'scale', question: 'How hard did this week’s sessions feel?', min: 0, max: 5, value: 3 },
+            { kind: 'text', question: 'Which session did you enjoy most?', answer: 'The tempo run on Thursday.' },
+            { kind: 'text', question: 'Anything that felt off?', answer: 'Nothing this week.' },
+          ],
+        },
+        {
+          form: 'Monthly Progress Check-in',
+          submittedOn: '2026-08-25',
+          submittedTime: '10:15',
+          responseCount: 2,
+          answers: [
+            { kind: 'scale', question: 'How do you rate this month overall?', min: 0, max: 5, value: 4 },
+            { kind: 'text', question: 'What are you proudest of this month?', answer: 'Not missing a single planned run.' },
+            { kind: 'text', question: 'What do you want to focus on next month?', answer: 'Building up to a half marathon distance.' },
+          ],
+        },
+        {
+          form: 'Goal Setting form',
+          submittedOn: '2026-08-30',
+          submittedTime: '09:30',
+          responseCount: 1,
+          answers: [
+            { kind: 'text', question: 'What is your main goal for the next 3 months?', answer: 'Run a half marathon in under two hours.' },
+            { kind: 'choice', question: 'How many days a week can you train?', selected: ['Four'] },
+            { kind: 'scale', question: 'How confident are you about reaching it?', min: 0, max: 5, value: 4 },
+          ],
+        },
+      ],
     },
   },
   {

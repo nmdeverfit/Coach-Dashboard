@@ -10,7 +10,7 @@ import type { RespondDetail } from '../data/types';
 import type { FormRow } from '../lib/dashboard';
 import { formatMonthDay, parseDay } from '../lib/dates';
 import { daysBetween } from '../lib/dates';
-import { plural } from '../lib/todos';
+import { plural, respondForms } from '../lib/todos';
 import { isFormReviewed, useStore } from '../state/store';
 import { Avatar } from './Avatar';
 import { FooterButton } from './drawer/PanelParts';
@@ -75,16 +75,25 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
       {client.name}
     </button>
   );
+  // Several forms waiting together: the popup is about all of them; the tabs carry each form (the user's call).
+  const formCount = respond && !overdue ? respondForms(respond).length : 1;
+  const reviewedCount = formCount > 1 ? siblings.filter((r) => r.todoId && isFormReviewed(state, r.todoId, r.form)).length : 0;
   const title = overdue ? (
     <>
       Remind {name} to submit {row.form}
+    </>
+  ) : formCount > 1 ? (
+    <>
+      Review {name}’s check-in forms
     </>
   ) : (
     <>
       Review {name}’s {row.form}
     </>
   );
-  const meta = overdue
+  const meta = formCount > 1
+    ? [plural(formCount, 'form'), reviewedCount ? `${reviewedCount} reviewed` : null]
+    : overdue
     ? [row.dueOn ? `Due ${formatMonthDay(parseDay(row.dueOn))}` : null, row.dueOn ? `${plural(daysBetween(row.dueOn, DEMO_TODAY), 'day')} overdue` : null]
     : // The submission's time is on the preview's own header, so the line under the title skips it.
       [row.responseCount ? plural(row.responseCount, 'response') : null, reviewed ? 'Reviewed' : 'Not yet reviewed'];

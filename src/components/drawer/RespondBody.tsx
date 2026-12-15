@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import iconCheckboxTick from '../../assets/figma/icon-checkbox-tick.svg';
 import iconChevron from '../../assets/figma/icon-chevron-form.svg';
 import iconCompare from '../../assets/figma/icon-compare.svg';
@@ -5,7 +6,7 @@ import dot from '../../assets/figma/dot-drawer.svg';
 import iconComments from '../../assets/figma/icon-chat-feedback.svg';
 import type { FormAnswer, RespondDetail } from '../../data/types';
 import { formatMonthDay, parseDay } from '../../lib/dates';
-import { respondForms, time12 } from '../../lib/todos';
+import { plural, respondForms, time12 } from '../../lib/todos';
 import { useStore } from '../../state/store';
 import { Tooltip } from '../Tooltip';
 
@@ -74,13 +75,22 @@ export function RespondBody({
   const forms = respondForms(detail);
   const shown = forms.find((f) => f.form === active) ?? forms[0];
   const reviewed = reviewedOf(shown.form);
+  // Many tabs scroll sideways; the one on show is brought into view (the strip only, never the panel).
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const box = strip.current;
+    if (!el || !box) return;
+    if (el.offsetLeft < box.scrollLeft) box.scrollLeft = el.offsetLeft;
+    else if (el.offsetLeft + el.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = el.offsetLeft + el.offsetWidth - box.clientWidth;
+  }, [shown.form]);
   // Compare needs two responses to set side by side (AC3.3); it opens in a new tab.
   const canCompare = shown.responseCount >= 2;
   return (
     <div className="px-[30px] pb-5">
       <section className="overflow-hidden rounded-lg border border-ink/15 bg-elevated p-px">
         {forms.length > 1 && (
-          <div role="tablist" aria-label="Forms waiting for review" className="flex items-center border-b border-ink/10 bg-[#f9fafa]">
+          <div ref={strip} role="tablist" aria-label="Forms waiting for review" className="relative flex items-center overflow-x-auto border-b border-ink/10 bg-[#f9fafa]">
             {forms.map((f, i) => {
               const on = f.form === shown.form;
               return (
@@ -90,7 +100,7 @@ export function RespondBody({
                   role="tab"
                   aria-selected={on}
                   onClick={() => onSelect?.(f.form)}
-                  className={`px-4 py-3 text-[12px] font-semibold leading-none ${
+                  className={`shrink-0 whitespace-nowrap px-4 py-3 text-[12px] font-semibold leading-none ${
                     on ? `border-r border-line-light bg-white text-ink ${i ? 'border-l' : ''}` : 'text-ink-muted hover:text-ink'
                   }`}
                 >
@@ -114,6 +124,13 @@ export function RespondBody({
               <span>
                 Submitted at <span className="text-ink">{formatMonthDay(parseDay(shown.submittedOn))} - {time12(shown.submittedTime)}</span>
               </span>
+              {/* Form details with several forms: each tab names its responses, as a single form's title line does. */}
+              {preview && forms.length > 1 && (
+                <>
+                  <img src={dot} alt="" width={4} height={4} />
+                  <span>{plural(shown.responseCount, 'response')}</span>
+                </>
+              )}
               {/* In Form details the review state sits under the popup's title instead. */}
               {!preview && (
                 <>
