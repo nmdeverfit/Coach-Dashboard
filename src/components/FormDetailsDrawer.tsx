@@ -91,7 +91,9 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   );
   // Several forms waiting together: the popup is about all of them; the tabs carry each form (the user's call).
   const formCount = respond && !overdue ? respondForms(respond).length : 1;
-  const reviewedCount = formCount > 1 ? siblings.filter((r) => r.todoId && isFormReviewed(state, r.todoId, r.form)).length : 0;
+  // The description under the title counts the client's forms still waiting for review (the user's call, 16 Dec).
+  const waiting = siblings.filter((r) => !(r.todoId ? isFormReviewed(state, r.todoId, r.form) : r.reviewed)).length;
+  const allReviewed = formCount > 1 ? 'All forms reviewed' : 'Form reviewed';
   const title = overdue ? (
     <>
       Remind {name} to submit {row.form}
@@ -105,12 +107,9 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
       Review {name}’s {row.form}
     </>
   );
-  const meta = formCount > 1
-    ? [plural(formCount, 'form'), reviewedCount ? `${reviewedCount} reviewed` : null]
-    : overdue
+  const meta = overdue
     ? [row.dueOn ? `Due ${formatMonthDay(parseDay(row.dueOn))}` : null, row.dueOn ? `${plural(daysBetween(row.dueOn, DEMO_TODAY), 'day')} overdue` : null]
-    : // The response on show is in the preview's own picker; no count of responses here (the user's call).
-      [reviewed ? 'Reviewed' : 'Not yet reviewed'];
+    : [waiting ? `${plural(waiting, 'form')} waiting for review` : allReviewed];
 
   // One way, as on the client detail page: a reviewed form reads "Reviewed" and has no undo (the user's call).
   // With tabs it moves on to the next form still waiting; the last one (or a single form) closes the popup.
@@ -189,7 +188,7 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
               {meta.filter(Boolean).map((m, i) => (
                 <span key={m} className="flex items-center gap-2">
                   {i > 0 && <img src={dot} alt="" width={4} height={4} />}
-                  <span className={m === 'Reviewed' ? 'font-semibold text-[#059669]' : overdue && i === 1 ? 'font-semibold text-status-risk-fg' : ''}>{m}</span>
+                  <span className={m === allReviewed ? 'font-semibold text-[#059669]' : overdue && i === 1 ? 'font-semibold text-status-risk-fg' : ''}>{m}</span>
                 </span>
               ))}
             </p>

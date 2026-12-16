@@ -56,8 +56,8 @@ the same change.
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Many tabs scroll sideways, the one on show kept in view. Form details shows the
-  same tabs for a client's forms waiting together, titled "Review {Name}'s check-in forms" with "6 forms" (and "1
-  reviewed" once some are) under it, and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
+  same tabs for a client's forms waiting together, titled "Review {Name}'s check-in forms" with "6 forms waiting for
+  review" under it (the count drops as each is reviewed, "All forms reviewed" in green at 0; the user's call, 16 Dec), and the Form to review table's ✓ reviews one form. No count of responses anywhere in the tab or Form
   details (the user's call, 15 Dec): instead Form details' preview header follows Figma `7279:286770`: the form's name (16 px bold), then a response
   picker (`ResponsePicker`, 36 px, Forms Comparison `753:24987`: calendar icon · "08/25/2026 - 12:45 PM" · caret, a
   list newest first with the latest tagged) that swaps the answers on show, each form keeping its pick, a divider and
@@ -174,7 +174,7 @@ the same change.
   A row opens Form details (`FormDetailsDrawer`, the user's call, no frame): the 720 px drawer from the right like the
   to-do and client detail panels (`DrawerAside`, a FORM DETAILS header with ×; Esc or a click outside closes it, another
   row swaps it), the to-do panel's title block: the client's avatar with the name as a blue link to ‹ CLIENT DETAILS (as on
-  the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line (review state; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
+  the to-do panel, the user's call) in "Review {Name}'s {form}" or "Remind {Name} to submit {form}" and a meta line ("{N} forms waiting for review" for that client, "1 form …" with one, "Form reviewed" / "All forms reviewed" in green at 0; or due date and days overdue), the form preview (`RespondBody` `preview`, or the Weekly Check-in's
   questions with "No answer yet", `CHECKIN_QUESTIONS`), then the buttons: Mark form as reviewed first (once reviewed it reads "Reviewed" on a subtle button, `FooterButton variant="subtle"`: `brand-subtle` tint, brand text and the brand circle check, disabled, with no undo; the Respond panel's footer does the same; the user's call) · Send message · Compare
   responses (disabled with one; after Send message, the user's call), or Draft a reminder · Send message (the user's call); the title row has no action icons (they were dropped, the
   user's call, 15 Dec); Send message and Draft a
