@@ -15,8 +15,10 @@ import { Tooltip } from '../Tooltip';
 import { CommentsDialog } from './CommentsDialog';
 import { ResponsePicker } from './ResponsePicker';
 
-function Answer({ answer }: { answer: FormAnswer }) {
-  if (answer.kind === 'text') return <p className="text-[13px] leading-[1.5] text-ink">{answer.answer}</p>;
+/** `compare`: the Compare responses page's look (Figma 4341:470407): 15 px text, the picked scale value solid brand. */
+function Answer({ answer, compare = false }: { answer: FormAnswer; compare?: boolean }) {
+  const text = compare ? 'text-[15px]' : 'text-[13px]';
+  if (answer.kind === 'text') return <p className={`${text} leading-[1.5] text-ink`}>{answer.answer}</p>;
   if (answer.kind === 'choice')
     return (
       <div className="flex flex-col gap-1 py-1.5">
@@ -25,7 +27,7 @@ function Answer({ answer }: { answer: FormAnswer }) {
             <span className="relative size-5 shrink-0 overflow-hidden rounded-[4px] bg-brand">
               <img src={iconCheckboxTick} alt="" className="absolute left-1 top-[4.5px] size-3" />
             </span>
-            <span className="text-[13px] leading-[1.5] text-ink">{option}</span>
+            <span className={`${text} leading-[1.5] text-ink`}>{option}</span>
           </div>
         ))}
       </div>
@@ -34,7 +36,16 @@ function Answer({ answer }: { answer: FormAnswer }) {
   return (
     <div className="flex items-center gap-[3.79px]" role="img" aria-label={`Answered ${answer.value} on a ${answer.min} to ${answer.max} scale`}>
       {options.map((n) =>
-        n === answer.value ? (
+        compare ? (
+          <span
+            key={n}
+            className={`flex h-[45.5px] min-w-0 flex-1 items-center justify-center leading-[1.5] ${
+              n === answer.value ? 'rounded-lg bg-brand text-[17px] text-white' : 'rounded-[7.58px] border-[0.948px] border-[#dadfea] bg-white text-[14.2px] text-black'
+            }`}
+          >
+            {n}
+          </span>
+        ) : n === answer.value ? (
           <span
             key={n}
             className="flex h-9 min-w-0 flex-1 items-center justify-center rounded-[7.58px] border-[0.948px] border-brand/10 bg-brand/10 text-[14px] font-semibold leading-[1.5] text-[#0038ff]"
@@ -85,7 +96,7 @@ export function RespondBody({
   /** Form details (Form to review): the answers only; Compare and Send message sit on the popup's title row and footer. */
   preview?: boolean;
 }) {
-  const { showToast } = useStore();
+  const { compareResponses, showToast } = useStore();
   const forms = respondForms(detail);
   const shown = forms.find((f) => f.form === active) ?? forms[0];
   const reviewed = reviewedOf(shown.form);
@@ -158,7 +169,7 @@ export function RespondBody({
                   type="button"
                   aria-label="Compare response"
                   aria-disabled={!canCompare || undefined}
-                  onClick={() => canCompare && showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
+                  onClick={() => canCompare && compareResponses(clientId, shown.form, response?.key)}
                   className={`flex size-9 items-center justify-center rounded-md border ${
                     canCompare ? 'border-black/15 bg-white hover:bg-surface-secondary' : 'cursor-not-allowed border-black/10 bg-surface-secondary [&>img]:opacity-40'
                   }`}
@@ -207,7 +218,7 @@ export function RespondBody({
                   <button
                     type="button"
                     aria-label="Compare response"
-                    onClick={() => showToast(`Compare response opens ${shown.responseCount} ${shown.form} responses in a new tab`)}
+                    onClick={() => compareResponses(clientId, shown.form)}
                     className="flex size-9 items-center justify-center rounded-md border border-black/15 bg-white hover:bg-surface-secondary"
                   >
                     <img src={iconCompareCard} alt="" width={20} height={20} />
@@ -238,15 +249,15 @@ export function RespondBody({
 }
 
 /** A form's questions, numbered, each with its answer; `unanswered` lists them for a form not sent yet. */
-export function FormAnswers({ answers, unanswered = false }: { answers: FormAnswer[]; unanswered?: boolean }) {
+export function FormAnswers({ answers, unanswered = false, compare = false }: { answers: FormAnswer[]; unanswered?: boolean; compare?: boolean }) {
   return (
-        <ol className="bg-[#f9fafa]">
+        <ol className={compare ? 'bg-white' : 'bg-[#f9fafa]'}>
           {answers.map((a, i) => (
             <li key={a.question} className={`flex flex-col p-5 ${a.kind === 'scale' ? 'gap-4' : 'gap-2'} ${i ? 'border-t border-[#e6ebf2]' : ''}`}>
-              <p className="text-[14px] font-semibold leading-[1.5] tracking-[-0.28px] text-ink">
+              <p className={`${compare ? 'text-[15px] tracking-[-0.3px]' : 'text-[14px] tracking-[-0.28px]'} font-semibold leading-[1.5] text-ink`}>
                 {i + 1}. {a.question}
               </p>
-              {unanswered ? <p className="text-[13px] italic leading-[1.5] text-ink-muted">No answer yet</p> : <Answer answer={a} />}
+              {unanswered ? <p className="text-[13px] italic leading-[1.5] text-ink-muted">No answer yet</p> : <Answer answer={a} compare={compare} />}
             </li>
           ))}
         </ol>

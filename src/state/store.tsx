@@ -1,3 +1,4 @@
+import { respondFormOf } from '../lib/responses';
 import type { ResponseComment } from '../lib/comments';
 import { createContext, useCallback, useContext, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { DEMO_TODAY, clients, findPerson, generatedStatus, setEffectiveStatus } from '../data/mock';
@@ -84,6 +85,8 @@ interface State {
   responseReviews: Record<string, true>;
   /** Comments the coach adds to a form response's thread (`commentKey`), session only. */
   responseComments: Record<string, ResponseComment[]>;
+  /** The Compare responses page (Figma 4341:470407), over everything right of the main sidebar; null when closed. */
+  compare: { clientId: string; form: string; first?: string } | null;
   /** Olly and the inbox, beside the open panel. */
   side: SidePanelState | null;
   /** Messages the coach sent in this session, by client. Sending never completes a to-do (AC2.2). */
@@ -191,6 +194,7 @@ type Action =
   | { type: 'reviewForm'; todoId: string; form: string; close: boolean }
   | { type: 'reviewResponse'; key: string }
   | { type: 'addComment'; key: string; comment: ResponseComment }
+  | { type: 'setCompare'; compare: State['compare'] }
   | { type: 'feedback'; clientId: string; value: FeedbackState }
   | { type: 'changeStatus'; clientId: string; change: StatusChange | null }
   | { type: 'openOlly'; clientId: string; request: Omit<OllyRequest, 'seq'> }
@@ -227,6 +231,7 @@ const initialState: State = {
   formReviews: {},
   responseReviews: {},
   responseComments: {},
+  compare: null,
   side: null,
   sent: {},
   highlightLog: {},
@@ -495,6 +500,8 @@ function reducer(state: State, action: Action): State {
     }
     case 'reviewResponse':
       return state.responseReviews[action.key] ? state : { ...state, responseReviews: { ...state.responseReviews, [action.key]: true } };
+    case 'setCompare':
+      return { ...state, compare: action.compare };
     case 'addComment':
       return { ...state, responseComments: { ...state.responseComments, [action.key]: [...(state.responseComments[action.key] ?? []), action.comment] } };
     case 'completeFromPanel':
@@ -555,6 +562,11 @@ interface Store {
   reviewResponse: (key: string) => void;
   /** Adds the coach's comment to a response's thread (the Comments popup); commenting never completes (AC3.7). */
   addComment: (key: string, text: string) => void;
+  /** Opens Compare responses for a client's form, its first column on `first` (a response's day) or the latest. */
+  openCompare: (clientId: string, form: string, first?: string) => void;
+  /** Compare responses for a form the demo has answers for; otherwise the old toast (a new tab in the product). */
+  compareResponses: (clientId: string, form: string, first?: string) => void;
+  closeCompare: () => void;
   dismiss: (id: string) => void;
   dismissAllPrevious: () => void;
   setView: (view: View) => void;
@@ -645,6 +657,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return all;
       },
       reviewResponse: (key) => dispatch({ type: 'reviewResponse', key }),
+      openCompare: (clientId, form, first) => dispatch({ type: 'setCompare', compare: { clientId, form, first } }),
+      closeCompare: () => dispatch({ type: 'setCompare', compare: null }),
+      compareResponses: (clientId, form, first) => {
+        if (respondFormOf(state.todos, clientId, form)) dispatch({ type: 'setCompare', compare: { clientId, form, first } });
+        else showToast(`Compare responses opens the ${form} responses in a new tab`);
+      },
       addComment: (key, text) => dispatch({ type: 'addComment', key, comment: { id: `c${Date.now()}`, author: 'coach', text, when: 'Just now' } }),
       dismiss: (id) => {
         dispatch({ type: 'dismiss', id });

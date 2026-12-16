@@ -52,7 +52,13 @@ the same change.
   call; Comments is AC3.7 and opens `CommentsDialog`, Figma `4980:479018`: "Comments (N)", the shown response's
   thread (avatar, bold name + text, date), a composer with camera / GIF (toast, not in the demo), "Add a comment.."
   and the round send; seeded comments on earlier reviewed responses (`seededComments` in `lib/comments.ts`), the
-  coach's own in `responseComments` / `addComment` in the store, session only; commenting never completes) and answers follow the tab. Mark form as reviewed
+  coach's own in `responseComments` / `addComment` in the store, session only; commenting never completes). Compare responses (the
+  icon, Form details' footer button and the table's Action icon) switches to `ComparePage` (Figma `4341:470407`, the
+  user's call): a page over everything right of the main sidebar (`compare` / `compareResponses` in the store; a form
+  without answers in the demo still toasts), a COMPARE RESPONSES bar with the form's name and a round ×, the client's
+  avatar and name, then Response 1 | Response 2 side by side, each with its own response picker (the first on the
+  response on show, or the latest; the second the one before), answers in the page's look (15 px, the picked scale value
+  solid brand), scrolling together; × or Esc goes back to where it was opened and answers follow the tab. Mark form as reviewed
   reviews the form on show (`reviewForm` / `formReviews` / `isFormReviewed` in the store, keyed by `formKey`) and moves
   to the next one waiting; the last completes the to-do and closes the panel. The row checkbox and the panel's ✓ still
   complete the whole to-do (every form). Many tabs scroll sideways, the one on show kept in view. Form details shows the

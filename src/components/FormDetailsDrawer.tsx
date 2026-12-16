@@ -59,7 +59,7 @@ export function FormDetailsDrawer({ row: selected, rows, onClose }: { row: FormR
 }
 
 function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow; siblings: FormRow[]; closing: boolean; onClose: () => void }) {
-  const { state, reviewForm, reviewResponse, showToast, openInbox, openOlly } = useStore();
+  const { state, reviewForm, reviewResponse, compareResponses, showToast, openInbox, openOlly } = useStore();
   // The tab on show: the row the coach opened first; the title, meta line and footer follow it.
   const [active, setActive] = useState(opened.form);
   const row = siblings.find((r) => r.form === active) ?? opened;
@@ -130,7 +130,8 @@ function FormDetails({ row: opened, siblings, closing, onClose }: { row: FormRow
   // The middle column opens beside the popup, which stays open (the user's call), as on the to-do panel.
   const sendMessage = () => openInbox(client.id);
   const draftReminder = () => openOlly(client.id, { mode: 'draft', formName: row.form });
-  const compare = () => canCompare && showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`);
+  // Compare responses switches to the comparison page, its first column on the response on show (the user's call).
+  const compare = () => canCompare && compareResponses(client.id, row.form, response?.key);
 
   const footer = overdue ? (
     <>

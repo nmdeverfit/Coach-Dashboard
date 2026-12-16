@@ -171,7 +171,7 @@ function formMeta(row: FormRow) {
  * read the client's forms together: Last submitted the latest, ✓ reviews them all, Compare waits for one form open.
  */
 function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: Cols; selected: boolean; onOpen: (row: FormRow) => void }) {
-  const { reviewForm, showToast, openOlly, openInbox } = useStore();
+  const { reviewForm, showToast, openOlly, openInbox, compareResponses } = useStore();
   const row = rows[0];
   const { client } = row;
   const many = rows.length > 1;
@@ -297,7 +297,7 @@ function FormRowView({ rows, cols, selected, onOpen }: { rows: FormRow[]; cols: 
           compareOff={many ? 'Open a form to compare its responses' : undefined}
           reviewLabel={many ? `Mark ${plural(rows.length, 'form')} as reviewed` : undefined}
           onReview={review}
-          onCompare={() => showToast(`Compare response opens ${row.responseCount} ${row.form} responses in a new tab`)}
+          onCompare={() => compareResponses(client.id, row.form)}
           onSendMessage={() => openInbox(client.id)}
           onDraftReminder={() => openOlly(client.id, { mode: 'draft', formName: row.form })}
           tipEnd

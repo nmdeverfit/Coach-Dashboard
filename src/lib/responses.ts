@@ -1,4 +1,6 @@
-import type { FormAnswer, RespondForm } from '../data/types';
+import { todoDetails } from '../data/details';
+import type { FormAnswer, RespondDetail, RespondForm, Todo } from '../data/types';
+import { respondForms } from './todos';
 import { random } from '../data/profiles';
 import { addDays } from './checkin';
 import { parseDay } from './dates';
@@ -62,4 +64,16 @@ export function responseLabel(r: Pick<FormResponse, 'on' | 'time'>) {
   const [h, m] = r.time.split(':').map(Number);
   const date = `${String(d.getUTCMonth() + 1).padStart(2, '0')}/${String(d.getUTCDate()).padStart(2, '0')}/${d.getUTCFullYear()}`;
   return `${date} - ${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** The client's form as its Respond to-do holds it (the answers the demo has), or undefined (Compare responses). */
+export function respondFormOf(todos: Todo[], clientId: string, form: string): RespondForm | undefined {
+  for (const t of todos) {
+    if (t.clientId !== clientId || t.type !== 'respond') continue;
+    const d = todoDetails[t.id];
+    if (d?.kind !== 'respond') continue;
+    const f = respondForms(d as RespondDetail).find((x) => x.form === form);
+    if (f) return f;
+  }
+  return undefined;
 }

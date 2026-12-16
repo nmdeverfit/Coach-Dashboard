@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { CustomizeCards } from './components/CustomizeCards';
 import { ClientDrawer } from './components/drawer/ClientDetails';
+import { ComparePage } from './components/drawer/ComparePage';
 import { SessionDrawer } from './components/drawer/SessionDetails';
 import { TodoDrawer } from './components/drawer/TodoDrawer';
 import { Header } from './components/Header';
@@ -73,6 +74,7 @@ export default function App() {
       <ClientDrawer />
       <SessionDrawer />
       <SidePanel />
+      <ComparePage />
       {state.customize && <CustomizeCards initialTab={state.customize} />}
       <Toast />
     </div>
