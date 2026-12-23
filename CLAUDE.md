@@ -40,7 +40,7 @@ the same change.
   flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; five flows: New user, Existing user, Edit client types, New client joins, New clients join): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
-  Step 1 services (`7330:295001`, expanded `7421:325236`; What we track opens on all three cards; the frame's track
+  Step 1 services (`7330:295001`, expanded `7421:325236`; a picked card turns white with its blue edge, the user's call; What we track opens on all three cards; the frame's track
   lists looked swapped, the demo lists each service's own; self-serve Yes / No starts unanswered and Next waits for a
   service and an answer, the user's call) → Step 2 check-ins (`7403:293218`; the types list appears
   on the right once a check-in is picked) → Sorting your clients (`7413:320748`, `public/media/sorting-loop.mp4`, 6.6 s; the

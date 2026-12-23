@@ -76,7 +76,7 @@ export function ServicesStep() {
                       }
                     }}
                     className={`relative flex min-w-0 flex-1 cursor-pointer flex-col gap-1.5 self-stretch rounded-xl p-4 outline-none ring-inset transition-[box-shadow,background-color] focus-visible:ring-2 focus-visible:ring-brand/40 ${
-                      on ? 'bg-brand/[0.08] shadow-[inset_0_0_0_1px_#184eff]' : 'bg-surface-secondary hover:shadow-[inset_0_0_0_1px_#dfe0e5]'
+                      on ? 'bg-white shadow-[inset_0_0_0_1px_#184eff]' : 'bg-surface-secondary hover:shadow-[inset_0_0_0_1px_#dfe0e5]'
                     }`}
                   >
                     <div className="pb-1.5">
