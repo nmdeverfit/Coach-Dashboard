@@ -24,7 +24,7 @@ export function PopupShell({
   useEffect(() => {
     if (!onClose) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[role=menu]')) onClose();
+      if (e.key === 'Escape' && !document.querySelector('[role=menu], [role=alertdialog]')) onClose();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -92,7 +92,11 @@ export function IntroPopup() {
 }
 
 /** Existing user: closing a setup step goes back to the intro popup; the answers so far are kept. */
-export const closeSetup = () => setOnb({ screen: 'intro' });
+export const closeSetup = () =>
+  setOnb((s) =>
+    // Redoing the setup from Edit client types: closing it keeps the types the coach had, back on the dashboard.
+    s.redo ? { ...s.redo, screen: 'done', redo: null, reviewIndex: 0 } : { screen: 'intro' },
+  );
 
 /** The title's "…" while sorting runs: three dots that light up in turn, so it reads as working. */
 export function LoadingDots() {

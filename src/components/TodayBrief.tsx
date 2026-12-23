@@ -6,6 +6,9 @@ import { GROUPED_TODOS, groupByClient } from '../data/groupedTodos';
 import { COACH_FIRST_NAME, DEMO_TODAY, GENERATED_AT } from '../data/mock';
 import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
+import { TAGGING_ONBOARDING } from '../lib/flags';
+import { RefreshedBanner, TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
+import { setOnb, useOnb } from '../onboarding/state';
 import { getClient, useStore } from '../state/store';
 import { reducedMotion } from './ClientListParts';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -189,6 +192,9 @@ type PendingDismiss = { kind: 'one'; todo: Todo } | { kind: 'all'; count: number
 export function TodayBrief() {
   const store = useStore();
   const { state, openSuggestedCount, toggleComplete, dismiss, dismissAllPrevious, selectTodo } = store;
+  // The onboarding artifact: the brief once the setup is done (the Clients Tagging draft's, the user's call).
+  const onb = TAGGING_ONBOARDING ? useOnb() : null;
+  const refreshedAt = onb?.refreshedAt ?? null;
   const suggestedList = useRef<HTMLUListElement>(null);
   const previousList = useRef<HTMLUListElement>(null);
   const { rows: suggested, motion: suggestedMotion } = useDoneLast(itemsOf(store.suggested), suggestedList);
@@ -201,8 +207,29 @@ export function TodayBrief() {
   useSlideRows(suggestedList, visibleSuggested.map((it) => it.key).join(), suggestedMotion);
   useSlideRows(previousList, previous.map((it) => it.key).join(), previousMotion);
 
-  const rowsOf = (items: Item[], past: boolean) =>
+  const treeRowsOf = (items: Item[], past: boolean) =>
     items.map(({ key, todos }) => {
+      const row = (todo: Todo, nested?: boolean) => (
+        <TreeTodoRow
+          key={todo.id}
+          todo={todo}
+          age={past && !nested ? ageLabel(todo.raisedOn, DEMO_TODAY) : undefined}
+          selected={state.selectedTodoId === todo.id}
+          onOpen={() => selectTodo(todo.id)}
+          onToggle={() => toggleComplete(todo.id)}
+          onDismiss={() => setPending({ kind: 'one', todo })}
+          nested={nested}
+        />
+      );
+      if (todos.length === 1) return row(todos[0]);
+      // The group's checkbox completes every open to-do, or reopens them all once all are done.
+      const allDone = todos.every(isDone);
+      const toggleAll = () => todos.filter((t) => allDone || !isDone(t)).forEach((t) => toggleComplete(t.id));
+      return <TreeGroupCard key={key} groupKey={key} todos={todos} renderRow={(t) => row(t, true)} onToggleAll={toggleAll} />;
+    });
+
+  const rowsOf = (items: Item[], past: boolean) =>
+    TAGGING_ONBOARDING ? treeRowsOf(items, past) : items.map(({ key, todos }) => {
       const row = (todo: Todo, inCard?: boolean, fullAction?: boolean) => (
         <TodoRow
           key={todo.id}
@@ -232,6 +259,7 @@ export function TodayBrief() {
 
   return (
     <section className="flex flex-col bg-white">
+      {refreshedAt && !onb?.bannerClosed && <RefreshedBanner onClose={() => setOnb({ bannerClosed: true })} />}
       <Hero />
       <div className="h-px" />
       <div className="flex flex-col gap-5">
@@ -246,12 +274,18 @@ export function TodayBrief() {
             )}
           </h2>
           <div className="flex items-center gap-2 text-[13px] leading-[1.4] text-ink-secondary">
-            <span>
-              Updated at{' '}
-              <span className="text-ink">
-                {GENERATED_AT} - {todayLabel}
+            {refreshedAt ? (
+              <span key={refreshedAt} className="tg-sweep">
+                Updated just now
               </span>
-            </span>
+            ) : (
+              <span>
+                Updated at{' '}
+                <span className="text-ink">
+                  {GENERATED_AT} - {todayLabel}
+                </span>
+              </span>
+            )}
             <img src={dot} alt="" width={4} height={4} />
             <span>Refreshes daily</span>
           </div>

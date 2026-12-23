@@ -1,4 +1,5 @@
 import type { FoodEntry, FormAnswer, MealKey, NutritionLog, RespondDetail, SessionType, TodoDetail, TrainingDay } from './types';
+import { TAGGING_ONBOARDING } from '../lib/flags';
 import { dayWorkouts } from './workouts';
 
 /** Nothing assigned that day (no calendar entry at all). */
@@ -537,3 +538,32 @@ export const MORE_FORMS: { id: string; clientId: string; raisedOn: string; detai
 ];
 for (const f of MORE_FORMS) todoDetails[f.id] = f.detail;
 
+/**
+ * The onboarding artifact's brief (the Clients Tagging draft's, the user's call): Aisha Doyle's Weekly Check-in waits on
+ * review beside her Check-in, so she has two to-dos (`g8`, `g9` in `groupedTodos.ts`).
+ */
+if (TAGGING_ONBOARDING)
+  todoDetails.g9 = {
+    kind: 'respond',
+    form: 'Weekly Check-in',
+    submittedOn: '2026-08-30',
+    submittedTime: '19:05',
+    responseCount: 4,
+    answers: [
+      { kind: 'scale', question: 'How well have you stuck to your nutrition plan this week?', min: 0, max: 5, value: 1 },
+      {
+        kind: 'text',
+        question: 'If answer was not a 5, explain what was not on track and consider why! Help me understand what happened so I can help!',
+        answer: 'Work has been really busy and I skipped logging most days. Ate whatever was quick, mostly takeaway in the evenings.',
+      },
+      { kind: 'choice', question: 'How is your water intake?', selected: ['Not great, need to drink more'] },
+      { kind: 'scale', question: 'How is your sleep?', min: 0, max: 5, value: 2 },
+      {
+        kind: 'text',
+        question: 'What is your training like? How is your energy during your workouts or physical activity?',
+        answer: 'Got some sessions in but skipped a few. I felt tired and cut a couple short.',
+      },
+      { kind: 'text', question: 'How are your energy levels and motivation?', answer: 'Low. Hoping next week is calmer.' },
+      { kind: 'scale', question: 'How is your stress level?', min: 0, max: 5, value: 4 },
+    ],
+  };

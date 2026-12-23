@@ -34,6 +34,12 @@ export type TodoType =
 
 export type TodoState = 'open' | 'completed' | 'dismissed';
 
+export interface TodoTitle {
+  lead: string;
+  tail: string;
+  short: string;
+}
+
 export interface Todo {
   id: string;
   clientId: string;
@@ -44,6 +50,11 @@ export interface Todo {
   actionAfter?: string;
   /** One greyed sentence of why. */
   reason: string;
+  /**
+   * The onboarding artifact's one-line row (the Clients Tagging draft's): "{lead} {client}{tail}", or `short` inside a
+   * client's group, where the group's header names the client.
+   */
+  title?: TodoTitle;
   /** ISO date (YYYY-MM-DD) of the daily generation that raised it. */
   raisedOn: string;
   state: TodoState;

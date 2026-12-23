@@ -201,6 +201,8 @@ export function buildPrepareView(d: PrepareDetail, today: string): PrepareView {
 
 export interface BuildView {
   rowReason: string;
+  /** Days since anything was last assigned, not counting today. */
+  idleDays: number;
   assessment: Assessment;
   training: TrainingSummary;
 }
@@ -229,6 +231,7 @@ export function buildBuildView(d: BuildDetail, firstName: string, today: string)
 
   return {
     rowReason,
+    idleDays,
     training,
     assessment: {
       headline: {

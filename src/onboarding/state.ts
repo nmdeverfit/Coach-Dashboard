@@ -65,6 +65,16 @@ export interface OnbState {
   reviewed: string[];
   /** Furthest setup step reached (1-3), so the stepper can go back and forth. */
   reached: number;
+  /** When the setup finished (the brief then reads "Updated just now" and shows the refreshed banner until closed). */
+  refreshedAt: number | null;
+  bannerClosed: boolean;
+  /** Dashboard Settings › Edit client types is open (the Client types popup, Figma `7431:396873`). */
+  editTypes: boolean;
+  /**
+   * Set while the coach redoes the setup from Edit services & check-ins: the answers and sort it replaces, put back if
+   * they close the setup before it finishes.
+   */
+  redo: Pick<OnbState, 'services' | 'otherService' | 'selfServe' | 'cadences' | 'assignment' | 'order'> | null;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -82,6 +92,10 @@ const fresh = (flow: OnbFlow): OnbState => ({
   reviewIndex: 0,
   reviewed: [],
   reached: 1,
+  refreshedAt: null,
+  bannerClosed: false,
+  editTypes: false,
+  redo: null,
 });
 
 let state: OnbState = fresh('new');
@@ -196,4 +210,20 @@ export function runSort() {
   const types = clientTypes(state);
   const assignment = sortClients(types);
   setOnb({ assignment, order: reviewOrder(types, assignment), reviewIndex: 0, reviewed: [] });
+}
+
+/**
+ * Edit services & check-ins, once the coach confirms it overrides the current types: the setup again as popups over the
+ * dashboard, from step 1 with the current answers filled in.
+ */
+export function redoSetup() {
+  setOnb((s) => ({
+    flow: 'existing',
+    screen: 'services',
+    editTypes: false,
+    reached: 1,
+    reviewIndex: 0,
+    reviewed: [],
+    redo: { services: s.services, otherService: s.otherService, selfServe: s.selfServe, cadences: s.cadences, assignment: s.assignment, order: s.order },
+  }));
 }

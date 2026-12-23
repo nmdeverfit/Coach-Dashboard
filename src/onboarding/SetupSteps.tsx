@@ -6,7 +6,7 @@ import chevronDown20 from '../assets/figma/onb/chevron-down-20.svg';
 import chevronUp16 from '../assets/figma/onb/chevron-up-16.svg';
 import chevronUp20 from '../assets/figma/onb/chevron-up-20.svg';
 import { PrimaryButton, SecondaryButton, SelfServeIcon, ServiceIcons, SetupFooter, SetupFrame, Stepper } from './parts';
-import { LoadingDots, SortingPopup } from './ExistingUser';
+import { closeSetup, LoadingDots, SortingPopup } from './ExistingUser';
 import { CADENCES, clientTypes, inPopup, runSort, SERVICES, setOnb, useOnb, type CadenceKey, type ServiceKey } from './state';
 
 /** The stepper's jump back to a step already reached. */
@@ -150,7 +150,7 @@ export function ServicesStep() {
         </div>
       </div>
       <SetupFooter>
-        <SecondaryButton onClick={() => setOnb({ screen: inPopup(s) ? 'intro' : 'welcome' })}>Cancel</SecondaryButton>
+        <SecondaryButton onClick={() => (inPopup(s) ? closeSetup() : setOnb({ screen: 'welcome' }))}>Cancel</SecondaryButton>
         <PrimaryButton
           width={160}
           // Both questions need an answer: at least one service, and Yes or No on self-serve (nothing is picked up front).

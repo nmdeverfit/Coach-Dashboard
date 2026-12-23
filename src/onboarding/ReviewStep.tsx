@@ -10,10 +10,10 @@ import { CadenceChip, PrimaryButton, SecondaryButton, SetupFooter, SetupFrame } 
 import { goStep } from './SetupSteps';
 import { CADENCES, clientTypes, ROSTER, setOnb, useOnb, type ClientType } from './state';
 
-const chipLabel = (t: ClientType) => CADENCES.find((c) => c.key === t.cadence)!.chip;
+export const chipLabel = (t: ClientType) => CADENCES.find((c) => c.key === t.cadence)!.chip;
 
 /** The "Wrong type? Choose another" menu (CG/Add to group menu): every type, the client's own ticked. */
-function TypeMenu({ types, current, onPick, onClose }: { types: ClientType[]; current: string; onPick: (id: string) => void; onClose: () => void }) {
+export function TypeMenu({ types, current, onPick, onClose }: { types: ClientType[]; current: string; onPick: (id: string) => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const down = (e: MouseEvent) => {

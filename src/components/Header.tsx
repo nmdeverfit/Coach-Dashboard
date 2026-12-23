@@ -1,3 +1,6 @@
+import { TAGGING_ONBOARDING } from '../lib/flags';
+import iconClientTypes from '../assets/figma/onb/icon-client-types.svg';
+import { setOnb } from '../onboarding/state';
 import iconBell from '../assets/figma/icon-bell.svg';
 import iconCalendar from '../assets/figma/icon-calendar.svg';
 import iconChevronLeft from '../assets/figma/icon-chevron-left.svg';
@@ -144,7 +147,10 @@ function SettingsMenu() {
     { icon: iconSettingsWidget, label: 'Customize cards', run: () => openCustomize(brief ? 'brief' : 'dashboard') },
     // Hidden for now with the per-client Add context, the code kept (the user's call).
     ...(SHOW_BULK_CONTEXT ? [{ icon: iconListPlus, label: 'Add context to clients', run: () => setBulkContext(true) }] : []),
-    { icon: iconSettingsUndo, label: 'Switch back to old dashboard', run: () => showToast('Switch back to the old dashboard happens here') },
+    // The onboarding artifact: Edit client types instead of Switch back, as drawn (Figma `7431:357771`, the user's call).
+    TAGGING_ONBOARDING
+      ? { icon: iconClientTypes, label: 'Edit client types', run: () => setOnb({ editTypes: true }) }
+      : { icon: iconSettingsUndo, label: 'Switch back to old dashboard', run: () => showToast('Switch back to the old dashboard happens here') },
   ];
   return (
     <div ref={ref} className="relative">

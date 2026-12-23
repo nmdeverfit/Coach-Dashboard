@@ -60,6 +60,19 @@ the same change.
   In this artifact Today's Brief always splits three quarters : one quarter (the user's call, over the frames' 2/3),
   the rail's group cards in one column (`RightRail narrow`). Service icons: Training is CG/Group icon `7081:258971`
   (19.6 px in a 24 px box; 0.75 of that in step 2), and Training & Nutrition shows Training first (the user's call).
+  Today's Brief here is the Clients Tagging draft's (recovered from its published bundle, the user's call, without
+  its Client Groups header button or its "Group your clients" to-do): the build also sets `VITE_GROUPED_TODOS=1`, so
+  a client's to-dos are grouped; each to-do carries a one-line `title` (`onboarding/titles.ts`, from the same panel
+  data as its reason) drawn by `TreeTodoRow` (avatar on the left, "Review Sidney Goyette-Kihn’s 2 check-in forms, …",
+  no reason line) and a client's group by `TreeGroupCard` ("Aisha Doyle has 2 to-dos to look at today" with a
+  complete-all checkbox, then the to-dos as a tree with their short titles; Check-in ranks first here, as drawn).
+  Aisha Doyle gets a Weekly Check-in waiting (`g9` in `details.ts`) beside her Check-in (`g8`). Once the setup is
+  done the brief reads "Updated just now" (`tg-sweep`) under `RefreshedBanner` until it is closed.
+  Dashboard Settings › Edit client types (`7431:357771`; it replaces Switch back here, as drawn) opens the Client
+  types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
+  Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes
+  the setup as popups from step 1 with the answers filled in (`redoSetup`); closing it before the end puts the old
+  types back (`redo`).
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

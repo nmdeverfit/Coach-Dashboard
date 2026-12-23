@@ -297,6 +297,9 @@ function fromTodoDetails(client: Client, base: ClientProfile): ClientProfile {
       return { ...base, forms: respond(todoDetails.t2 as RespondDetail) };
     case 'jenny-wilson':
       return { ...base, forms: respond(todoDetails.p3 as RespondDetail) };
+    case 'aisha-doyle':
+      // The onboarding artifact gives Aisha a form waiting on review (`g9`); every other build generates hers.
+      return todoDetails.g9 ? { ...base, forms: respond(todoDetails.g9 as RespondDetail) } : base;
     case 'aima-ansari':
       // Last reply 16 days ago; the coach has written twice since without an answer.
       return {

@@ -307,3 +307,24 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Onboarding artifact: "Updated just now" once the setup is done, a gradient sweeping across it once (the Clients
+   Tagging draft's). */
+.tg-sweep {
+  font-weight: 600;
+  color: #202353;
+  background: linear-gradient(100deg, #202353, #202353 36%, #f2617d 40%, #c159aa, #8f51d6, #6c59e0, #4861e9, #2469f3, #0071fd 58%, #202353 62%, #202353);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: tg-sweep 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+@keyframes tg-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-sweep { animation: none; background-position: 0 0; }
+}

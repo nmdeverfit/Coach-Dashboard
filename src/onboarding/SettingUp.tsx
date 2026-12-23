@@ -73,7 +73,7 @@ export function SettingUp() {
       setP(k);
       if (k < 1) raf = requestAnimationFrame(tick);
       else {
-        setOnb({ screen: 'done' });
+        setOnb({ screen: 'done', refreshedAt: Date.now(), bannerClosed: false, redo: null });
         toast.current('Your new dashboard is ready');
       }
     };

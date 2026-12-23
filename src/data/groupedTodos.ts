@@ -1,6 +1,7 @@
 import { statusLine } from '../lib/dashboard';
-import { GROUPED_TODOS } from '../lib/flags';
-import { rowReasonFor } from '../lib/todos';
+import { GROUPED_TODOS, TAGGING_ONBOARDING } from '../lib/flags';
+import { titleOf } from '../onboarding/titles';
+import { respondForms, rowReasonFor } from '../lib/todos';
 import { todoDetails } from './details';
 import { DEMO_TODAY, findPerson, todos as baseTodos } from './mock';
 import { getProfile } from './profiles';
@@ -14,8 +15,11 @@ import type { Todo, TodoDetail, TodoType } from './types';
  */
 export { GROUPED_TODOS };
 
-/** Spec 4 BL3's type priority, which orders a client's to-dos and the groups themselves. */
-export const TYPE_PRIORITY: TodoType[] = ['respond', 'checkin', 'build', 'remind', 'unblock', 'prepare', 'acknowledge', 'congratulate', 'kudos', 'adjust'];
+/**
+ * Spec 4 BL3's type priority, which orders a client's to-dos and the groups themselves. The onboarding artifact puts
+ * Check-in first, as the Clients Tagging draft and its frame `7431:357771` do (Aisha: Check-in, then her form).
+ */
+export const TYPE_PRIORITY: TodoType[] = [...((TAGGING_ONBOARDING ? ['checkin', 'respond'] : ['respond', 'checkin']) as TodoType[]), 'build', 'remind', 'unblock', 'prepare', 'acknowledge', 'congratulate', 'kudos', 'adjust'];
 export const byPriority = (a: Todo, b: Todo) => TYPE_PRIORITY.indexOf(a.type) - TYPE_PRIORITY.indexOf(b.type);
 
 /** Unblock and Prepare panels read the client's own bookings and credits, so every surface agrees (AC4). */
@@ -28,7 +32,24 @@ const prepare = (clientId: string): TodoDetail => ({ kind: 'prepare', sessions: 
  * attention (Check-in), has one PT credit left (Unblock) and, in this trial only, a PT session tomorrow (Prepare;
  * `sessions.ts`). Each sits after the to-do it ranks below, so the list keeps BL3's order.
  */
-const EXTRA: { after: string; todos: (Omit<Todo, 'reason' | 'raisedOn' | 'state'> & { detail?: TodoDetail })[] }[] = [
+type Extra = { after: string; todos: (Omit<Todo, 'reason' | 'raisedOn' | 'state'> & { detail?: TodoDetail })[] };
+
+/**
+ * The onboarding artifact (the Clients Tagging draft's brief, the user's call) adds Aisha Doyle: at risk (Check-in) with
+ * her Weekly Check-in waiting on review (Respond, `g9` in `details.ts`).
+ */
+const ONBOARDING_EXTRA: Extra[] = [
+  {
+    after: 't2',
+    todos: [
+      { id: 'g8', clientId: 'aisha-doyle', type: 'checkin', action: 'Check in with' },
+      { id: 'g9', clientId: 'aisha-doyle', type: 'respond', action: 'Reply to' },
+    ],
+  },
+];
+
+const EXTRA: Extra[] = [
+  ...(TAGGING_ONBOARDING ? ONBOARDING_EXTRA : []),
   { after: 't3', todos: [{ id: 'g1', clientId: 'wade-warren', type: 'checkin', action: 'Check in with' }] },
   {
     after: 't5',
@@ -55,7 +76,13 @@ function withGroups(base: Todo[]): Todo[] {
     });
     out.splice(out.findIndex((t) => t.id === after) + 1, 0, ...made);
   }
-  return out;
+  if (!TAGGING_ONBOARDING) return out;
+  // The draft's one-line rows: each to-do carries its title, and a Respond reads "Review the form(s) from".
+  return out.map((t) => {
+    const d = todoDetails[t.id];
+    const forms = d?.kind === 'respond' ? respondForms(d).length : 1;
+    return { ...t, action: t.type === 'respond' ? `Review the ${forms > 1 ? 'forms' : 'form'} from` : t.action, title: titleOf(t) };
+  });
 }
 
 export const seedTodos: Todo[] = GROUPED_TODOS ? withGroups(baseTodos) : baseTodos;

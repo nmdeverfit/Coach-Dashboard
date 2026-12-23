@@ -1,3 +1,4 @@
+import { EditTypesPopup } from './onboarding/EditTypes';
 import type { ReactNode } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { CustomizeCards } from './components/CustomizeCards';
@@ -53,6 +54,7 @@ function OnboardingApp() {
         <>
           <DashboardApp />
           {popup === 'intro' ? <IntroPopup /> : popup ? <OnboardingScreen /> : null}
+          {onb.screen === 'done' && onb.editTypes && <EditTypesPopup />}
         </>
       ) : (
         <>

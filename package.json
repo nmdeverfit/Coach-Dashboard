@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "build:artifact": "npm run build:single && node scripts/make-artifact.mjs",
     "build:artifact:forms": "tsc -b && VITE_START_FORMS=1 vite build --mode single && node scripts/make-artifact.mjs coach-dashboard-forms",
-    "build:artifact:onboarding": "tsc -b && VITE_START_FORMS=1 VITE_TAGGING_ONBOARDING=1 vite build --mode single && node scripts/make-artifact.mjs coach-dashboard-onboarding",
+    "build:artifact:onboarding": "tsc -b && VITE_START_FORMS=1 VITE_TAGGING_ONBOARDING=1 VITE_GROUPED_TODOS=1 vite build --mode single && node scripts/make-artifact.mjs coach-dashboard-onboarding",
     "build:artifact:grouped": "tsc -b && VITE_GROUPED_TODOS=1 vite build --mode single && node scripts/make-artifact.mjs coach-dashboard-grouped"
   },
   "dependencies": {
