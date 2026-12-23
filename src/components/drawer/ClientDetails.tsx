@@ -13,6 +13,8 @@ import { getClient, useStore } from '../../state/store';
 import { Avatar } from '../Avatar';
 import { ClientActions, MORE_ACTIONS_TOAST } from '../ClientActions';
 import { reducedMotion } from '../ClientListParts';
+import { TAGGING_ONBOARDING } from '../../lib/flags';
+import { ClientTypeControl } from '../../onboarding/ClientType';
 import { StatusChip } from '../StatusChip';
 import { Tooltip } from '../Tooltip';
 import { AiAssessment } from './AiAssessment';
@@ -51,9 +53,13 @@ function ClientTitle({ client, actions, booking }: { client: Client; actions?: R
           </button>
         </div>
         {!booking && (
-          <p className="flex items-center gap-1 text-[13px] leading-normal text-ink-tertiary">
-            Status: <StatusChip status={client.status} />
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="flex items-center gap-1 text-[13px] leading-normal text-ink-tertiary">
+              Status: <StatusChip status={client.status} />
+            </p>
+            {/* The onboarding artifact: the client's type, changeable here (Figma 7452:410216). */}
+            {TAGGING_ONBOARDING && <ClientTypeControl client={client} />}
+          </div>
         )}
       </div>
       {booking ? (

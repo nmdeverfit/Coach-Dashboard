@@ -76,6 +76,13 @@ the same change.
   with "Your Check-in Dashboard is ready! Today’s to-dos now follow your client types." (blue edge and tint while
   unread; a click reads it and closes the panel), OLDER with the frame's kinds of notification for the demo's clients
   (already read), and the Ctrl-click tip (× hides it). Only the setup flows set it, not the set-up-long-ago ones.
+  The client detail page shows the client's type once types are set up (`ClientTypeControl` in
+  `onboarding/ClientType.tsx`, the user's call; Figma `7452:410216`, hover `7452:410381`, popover `7452:410548`): after
+  the status, behind a divider, "Type: {service} {check-in chip}" ("Pick a type" for a new client); on hover a grey pill
+  with a chevron and the tooltip "Change client type"; a click opens Change client's type (399 px: Service chips
+  Training only · Training & Nutrition · Nutrition only · Self-serve, Check-ins chips, disabled for Self-serve; Cancel
+  · Save). Save gives the client that type (`saveClientType`; a new one joins the coach's types) and toasts "Saved.
+  {First}’s status will be updated in tomorrow’s refresh"; Esc or a click outside closes the popover only.
   Dashboard Settings › Edit client types (`7431:357771`; it replaces Switch back here, as drawn) opens the Client
   types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes

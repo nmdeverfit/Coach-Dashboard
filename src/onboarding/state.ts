@@ -289,28 +289,39 @@ export function startNewClientsFlow(count: 1 | 3) {
   emit();
 }
 
+/** The coach's answers and step 3's order with `added` types joined in (a coached type before Self-serve plan). */
+function withTypes(s: OnbState, added: ClientType[]): Pick<OnbState, 'services' | 'cadences' | 'selfServe' | 'order'> {
+  const services = [...s.services];
+  const cadences = { ...s.cadences };
+  let selfServe = s.selfServe;
+  for (const t of added) {
+    if (t.service === 'selfserve') selfServe = true;
+    else {
+      if (!services.includes(t.service)) services.push(t.service);
+      if (!cadences[t.service].includes(t.cadence)) cadences[t.service] = [...cadences[t.service], t.cadence];
+    }
+  }
+  const order = s.order.filter((id) => id !== 'selfserve');
+  for (const t of added) if (t.id !== 'selfserve' && !order.includes(t.id)) order.push(t.id);
+  if (selfServe) order.push('selfserve');
+  return { services, cadences, selfServe, order };
+}
+
 /**
  * Save in the New clients popup: each new client takes the type picked; a type added there joins the coach's types
  * (its service and check-in become part of the answers).
  */
 export function saveNewClients(picks: Record<string, string>, added: ClientType[]) {
-  setOnb((s) => {
-    const services = [...s.services];
-    const cadences = { ...s.cadences };
-    let selfServe = s.selfServe;
-    for (const t of added) {
-      if (t.service === 'selfserve') selfServe = true;
-      else {
-        if (!services.includes(t.service)) services.push(t.service);
-        if (!cadences[t.service].includes(t.cadence)) cadences[t.service] = [...cadences[t.service], t.cadence];
-      }
-    }
-    // A coached type goes before Self-serve plan, which stays last.
-    const order = s.order.filter((id) => id !== 'selfserve');
-    for (const t of added) if (t.id !== 'selfserve' && !order.includes(t.id)) order.push(t.id);
-    if (selfServe) order.push('selfserve');
-    return { services, cadences, selfServe, order, assignment: { ...s.assignment, ...picks }, newClients: [], newClientsOpen: false };
-  });
+  setOnb((s) => ({ ...withTypes(s, added), assignment: { ...s.assignment, ...picks }, newClients: [], newClientsOpen: false }));
+}
+
+/** Change client's type, on the client detail page: the client takes it, and it joins the coach's types if new. */
+export function saveClientType(clientId: string, t: ClientType) {
+  setOnb((s) => ({
+    ...withTypes(s, [t]),
+    assignment: { ...s.assignment, [clientId]: t.id },
+    newClients: s.newClients.filter((id) => id !== clientId),
+  }));
 }
 
 /** A type the coach adds from the menu: a service and a check-in, or the Self-serve plan. */
