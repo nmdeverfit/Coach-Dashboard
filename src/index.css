@@ -328,3 +328,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tg-sweep { animation: none; background-position: 0 0; }
 }
+
+/* Onboarding artifact: a starred to-do's star lightens on hover (the Client Types v2 artifact's `.lg-star.is-on`). */
+.tg-star-on:hover .tg-star path {
+  fill: #ffd27a;
+}

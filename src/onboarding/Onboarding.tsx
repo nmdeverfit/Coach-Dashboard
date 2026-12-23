@@ -6,6 +6,7 @@ import { BetaAgreement, Welcome } from './IntroScreens';
 import { ReviewStep } from './ReviewStep';
 import { SettingUp } from './SettingUp';
 import { CheckinsStep, ServicesStep, SortingScreen } from './SetupSteps';
+import { resetMarks } from './marks';
 import { startEditFlow, startFlow, startNewClientsFlow, useOnb, type OnbFlow } from './state';
 
 /** The current screen's body: a full page for the new user, a popup for the existing user. */
@@ -78,6 +79,7 @@ export function FlowsPanel() {
     // Both flows land on Today's Brief once the setup is done (the user's call).
     setView('brief');
     setDashboardTab('all');
+    resetMarks();
     if (flow === 'edit') startEditFlow();
     else if (flow === 'new1' || flow === 'new3') startNewClientsFlow(flow === 'new1' ? 1 : 3);
     else startFlow(flow);

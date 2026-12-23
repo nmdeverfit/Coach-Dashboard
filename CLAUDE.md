@@ -86,6 +86,15 @@ the same change.
   "{n} left to pick" / "All set", Save waits for every pick, then the card goes and a toast says "Saved. To-dos for N
   new client(s) show up in a minute."; an added type joins the coach's types (`saveNewClients`). The source has no
   Cancel; the demo adds one beside Save.
+  Star and Snooze on to-dos (the user's call; the Client Types v2 artifact's "Star + snooze on to-dos", recovered from
+  its bundle; `onboarding/marks.tsx`, session only, cleared when a flow starts): on a row's hover, after its age and
+  before Dismiss, Snooze (clock, "Snooze until tomorrow", hidden on the open row) and Star (outline star; once on, a
+  filled `#FFB224` star that stays and lightens on hover; "Star" / "Unstar"). Rows in a client's group have their own.
+  A starred to-do moves out of Suggested / Previous into a Starred section above Suggested (count chip, single rows,
+  no age), still counted in the headline; unstarring puts it back. A snoozed to-do leaves every list and the headline
+  and waits in "N snoozed until tomorrow" under Suggested (closed by default; avatar, title, Unsnooze); snoozing shows
+  a bottom-centre toast "Snoozed until tomorrow" with Undo for 4 s (portalled into `<body>`). The source has no other
+  snooze options, no toast for starring, and nothing in the to-do panel.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

@@ -9,6 +9,7 @@ import { getClient } from '../state/store';
 import { Avatar } from '../components/Avatar';
 import { SHORT_ACTION } from '../components/TodoRow';
 import { Tooltip } from '../components/Tooltip';
+import { TodoMarks } from './marks';
 
 /**
  * Today's Brief rows of the Clients Tagging draft flow (recovered from its published bundle, the user's call): the
@@ -138,6 +139,7 @@ export function TreeTodoRow({ todo, age, selected, onOpen, onToggle, onDismiss, 
           {age}
         </span>
       )}
+      <TodoMarks todo={todo} selected={selected} />
       {!selected && (
         <button
           type="button"

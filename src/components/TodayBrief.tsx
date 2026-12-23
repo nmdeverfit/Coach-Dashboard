@@ -8,6 +8,7 @@ import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
 import { TAGGING_ONBOARDING } from '../lib/flags';
 import { RefreshedBanner, TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
+import { SnoozedList, useMarks } from '../onboarding/marks';
 import { NewClientsCard } from '../onboarding/NewClients';
 import { setOnb, useOnb } from '../onboarding/state';
 import { getClient, useStore } from '../state/store';
@@ -198,13 +199,24 @@ export function TodayBrief() {
   const refreshedAt = onb?.refreshedAt ?? null;
   const suggestedList = useRef<HTMLUListElement>(null);
   const previousList = useRef<HTMLUListElement>(null);
-  const { rows: suggested, motion: suggestedMotion } = useDoneLast(itemsOf(store.suggested), suggestedList);
-  const { rows: previous, motion: previousMotion } = useDoneLast(itemsOf(store.previous), previousList);
+  // The onboarding artifact's Star and Snooze: snoozed to-dos leave every list (and the headline); starred ones move
+  // from Suggested and Previous to Starred, above Suggested, and still count in the headline.
+  const marks = TAGGING_ONBOARDING ? useMarks() : null;
+  const awake = (list: Todo[]) => (marks ? list.filter((t) => !marks.snoozed.has(t.id)) : list);
+  const isStar = (t: Todo) => !!marks?.stars.has(t.id);
+  const suggestedAll = awake(store.suggested);
+  const previousAll = awake(store.previous);
+  const starredTodos = [...suggestedAll, ...previousAll].filter(isStar);
+  const suggestedTodos = suggestedAll.filter((t) => !isStar(t));
+  const previousTodos = previousAll.filter((t) => !isStar(t));
+  const openCount = marks ? openSuggestedCount - store.suggested.filter((t) => marks.snoozed.has(t.id) && !isDone(t)).length : openSuggestedCount;
+  const { rows: suggested, motion: suggestedMotion } = useDoneLast(itemsOf(suggestedTodos), suggestedList);
+  const { rows: previous, motion: previousMotion } = useDoneLast(itemsOf(previousTodos), previousList);
   const [expanded, setExpanded] = useState(false);
   const [pending, setPending] = useState<PendingDismiss | null>(null);
 
   const visibleSuggested = expanded ? suggested : firstRows(suggested);
-  const hiddenCount = store.suggested.length - todoCount(visibleSuggested);
+  const hiddenCount = suggestedTodos.length - todoCount(visibleSuggested);
   useSlideRows(suggestedList, visibleSuggested.map((it) => it.key).join(), suggestedMotion);
   useSlideRows(previousList, previous.map((it) => it.key).join(), previousMotion);
 
@@ -266,9 +278,9 @@ export function TodayBrief() {
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2.5 px-[60px] py-2.5">
           <h2 className="text-[20px] font-bold leading-[1.5] tracking-[-0.4px] text-black">
-            {openSuggestedCount > 0 ? (
+            {openCount > 0 ? (
               <>
-                You have <span className="text-brand">{openSuggestedCount} to-do{openSuggestedCount === 1 ? '' : 's'}</span> to work through today!
+                You have <span className="text-brand">{openCount} to-do{openCount === 1 ? '' : 's'}</span> to work through today!
               </>
             ) : (
               'You’re all caught up for today!'
@@ -294,7 +306,24 @@ export function TodayBrief() {
 
         <div className="flex flex-col gap-3 px-[60px] pb-5">
           {TAGGING_ONBOARDING && <NewClientsCard />}
-          <SectionTitle title="Suggested to-dos" count={store.suggested.length} />
+          {starredTodos.length > 0 && (
+            <>
+              <SectionTitle title="Starred" count={starredTodos.length} />
+              <ul className="rounded-lg bg-surface-secondary px-2 pt-1">
+                {starredTodos.map((todo) => (
+                  <TreeTodoRow
+                    key={todo.id}
+                    todo={todo}
+                    selected={state.selectedTodoId === todo.id}
+                    onOpen={() => selectTodo(todo.id)}
+                    onToggle={() => toggleComplete(todo.id)}
+                    onDismiss={() => setPending({ kind: 'one', todo })}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+          <SectionTitle title="Suggested to-dos" count={suggestedTodos.length} />
           {suggested.length > 0 ? (
             <div className="rounded-lg bg-surface-secondary px-2 pt-1">
               <ul ref={suggestedList} className="relative">
@@ -315,15 +344,16 @@ export function TodayBrief() {
               Nothing new today. Your next brief arrives tomorrow morning.
             </p>
           )}
+          {TAGGING_ONBOARDING && <SnoozedList />}
         </div>
 
         {previous.length > 0 && (
           <div className="flex flex-col gap-3 px-[60px] pb-[30px]">
             <div className="flex items-end justify-between pr-2">
-              <SectionTitle title="Previous to-dos" count={store.previous.length} />
+              <SectionTitle title="Previous to-dos" count={previousTodos.length} />
               <button
                 type="button"
-                onClick={() => setPending({ kind: 'all', count: store.previous.length })}
+                onClick={() => setPending({ kind: 'all', count: previousTodos.length })}
                 className="text-[13px] leading-[1.4] text-ink-secondary underline hover:text-ink"
               >
                 Dismiss all
