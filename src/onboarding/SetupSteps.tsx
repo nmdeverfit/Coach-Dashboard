@@ -6,7 +6,7 @@ import chevronDown20 from '../assets/figma/onb/chevron-down-20.svg';
 import chevronUp16 from '../assets/figma/onb/chevron-up-16.svg';
 import chevronUp20 from '../assets/figma/onb/chevron-up-20.svg';
 import { PrimaryButton, SecondaryButton, SelfServeIcon, ServiceIcons, SetupFooter, SetupFrame, Stepper } from './parts';
-import { SortingPopup } from './ExistingUser';
+import { LoadingDots, SortingPopup } from './ExistingUser';
 import { CADENCES, clientTypes, inPopup, runSort, SERVICES, setOnb, useOnb, type CadenceKey, type ServiceKey } from './state';
 
 /** The stepper's jump back to a step already reached. */
@@ -143,8 +143,8 @@ export function ServicesStep() {
               <p className="text-[12px] leading-[1.45] text-ink-tertiary">They buy a plan and follow it on their own. You rarely or never check in.</p>
             </div>
             <div role="radiogroup" aria-label="Clients on a self-serve plan" className="flex items-center gap-6">
-              <Radio on={s.selfServe} label="Yes" onPick={() => setOnb({ selfServe: true })} />
-              <Radio on={!s.selfServe} label="No" onPick={() => setOnb({ selfServe: false })} />
+              <Radio on={s.selfServe === true} label="Yes" onPick={() => setOnb({ selfServe: true })} />
+              <Radio on={s.selfServe === false} label="No" onPick={() => setOnb({ selfServe: false })} />
             </div>
           </div>
         </div>
@@ -153,7 +153,8 @@ export function ServicesStep() {
         <SecondaryButton onClick={() => setOnb({ screen: inPopup(s) ? 'locked' : 'welcome' })}>Cancel</SecondaryButton>
         <PrimaryButton
           width={160}
-          disabled={s.services.length === 0}
+          // Both questions need an answer: at least one service, and Yes or No on self-serve (nothing is picked up front).
+          disabled={s.services.length === 0 || s.selfServe === null}
           onClick={() => setOnb((p) => ({ screen: 'checkins', reached: Math.max(p.reached, 2) }))}
         >
           Next
@@ -217,7 +218,7 @@ export function CheckinsStep() {
                 </div>
               </section>
             ))}
-            {s.selfServe && (
+            {s.selfServe === true && (
               <section aria-label="Self-serve plan" className="flex flex-col gap-1.5 rounded-xl border-[1.5px] border-line bg-white px-3 pb-4 pt-3">
                 <div className="flex items-center gap-1.5">
                   <SelfServeIcon />
@@ -294,7 +295,10 @@ export function SortingScreen() {
           className="block h-[240px] w-[748px] rounded-xl bg-[#0b55da] object-cover"
         />
         <div className="flex flex-col items-center gap-2 text-center">
-          <h2 className="text-[26px] font-bold leading-[1.3] text-ink">Sorting your clients…</h2>
+          <h2 className="text-[26px] font-bold leading-[1.3] text-ink">
+            Sorting your clients
+            <LoadingDots />
+          </h2>
           <p className="text-[14px] leading-[1.65] text-ink-tertiary">Everfit Intelligence reads what you set up for each client and what they log.</p>
         </div>
       </div>

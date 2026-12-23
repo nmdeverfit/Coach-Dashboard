@@ -53,7 +53,8 @@ export interface OnbState {
   services: ServiceKey[];
   /** The free-text "Don't see the service you provide?" answer. */
   otherService: string;
-  selfServe: boolean;
+  /** Do they have clients on a self-serve plan? Unanswered (null) until the coach picks Yes or No. */
+  selfServe: boolean | null;
   cadences: Record<ServiceKey, CadenceKey[]>;
   /** Client id → type id, set when sorting runs; moves on step 3 change it. */
   assignment: Record<string, string>;
@@ -74,7 +75,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   agreed: false,
   services: [],
   otherService: '',
-  selfServe: true,
+  selfServe: null,
   cadences: { training: [], nutrition: [], both: [] },
   assignment: {},
   order: [],
@@ -142,7 +143,7 @@ export function clientTypes(s: Pick<OnbState, 'services' | 'cadences' | 'selfSer
       });
     }
   }
-  if (s.selfServe) {
+  if (s.selfServe === true) {
     out.push({ id: 'selfserve', service: 'selfserve', cadence: 'none', name: SERVICE_NAME.selfserve, line: 'Self-serve plan clients: no regular check-ins' });
   }
   return out;

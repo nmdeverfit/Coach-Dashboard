@@ -165,13 +165,29 @@ export function IntroPopup() {
 /** Existing user: closing a setup popup goes back to the locked dashboard; the answers so far are kept. */
 export const closeSetup = () => setOnb({ screen: 'locked' });
 
+/** The title's "…" while sorting runs: three dots that light up in turn, so it reads as working. */
+export function LoadingDots() {
+  return (
+    <span aria-hidden className="inline-flex">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="animate-sort-dot" style={{ animationDelay: `${i * 0.2}s` }}>
+          .
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Sorting your clients as a popup (Figma `7413:319337`): the loop video on top, the text under it. */
 export function SortingPopup() {
   return (
     <PopupShell width={748} label="Sorting your clients" className="overflow-hidden rounded-2xl">
       <video src="media/sorting-loop.mp4" autoPlay muted loop playsInline aria-hidden className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover" />
       <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 px-16 pb-[50px] pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
-        <h2 className="text-[24px] font-bold text-ink">Sorting your clients…</h2>
+        <h2 className="text-[24px] font-bold text-ink">
+          Sorting your clients
+          <LoadingDots />
+        </h2>
         <p className="text-[14px] text-ink-tertiary">Everfit Intelligence reads what you set up for each client and what they log.</p>
       </div>
     </PopupShell>

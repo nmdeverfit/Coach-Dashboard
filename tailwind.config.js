@@ -80,6 +80,8 @@ export default {
         'bubble-in': { from: { transform: 'translateY(6px)', opacity: '0' }, to: { transform: 'translateY(0)', opacity: '1' } },
         // Popups (Add a meeting, transcript): the backdrop fades, the card rises a little and scales up.
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        // "Sorting your clients…" (onboarding artifact): each dot fades in and out in turn.
+        'sort-dot': { '0%, 80%, 100%': { opacity: '0.2' }, '40%': { opacity: '1' } },
         'pop-in': { from: { transform: 'translateY(8px) scale(0.98)', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
         // The AI Assessment pinning under the panel header once scrolled past.
         'pin-in': { from: { transform: 'translateY(-6px)', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
@@ -96,6 +98,7 @@ export default {
         'dot-wave': 'dot-wave 1.2s ease-in-out infinite',
         'bubble-in': 'bubble-in 220ms ease-out both',
         'fade-in': 'fade-in 180ms ease-out both',
+        'sort-dot': 'sort-dot 1.2s ease-in-out infinite both',
         'pop-in': 'pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both',
         'pin-in': 'pin-in 180ms ease-out both',
         'footer-in': 'footer-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both',
