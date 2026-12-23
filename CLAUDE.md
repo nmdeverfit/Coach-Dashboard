@@ -41,8 +41,10 @@ the same change.
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
   Step 1 services (`7330:295001`, expanded `7421:325236`; What we track opens on all three cards; the frame's track
-  lists looked swapped, the demo lists each service's own) → Step 2 check-ins (`7403:293218`; the types list appears
-  on the right once a check-in is picked) → Sorting your clients (`7413:320748`, `public/media/sorting-loop.mp4`, 6.6 s)
+  lists looked swapped, the demo lists each service's own; self-serve Yes / No starts unanswered and Next waits for a
+  service and an answer, the user's call) → Step 2 check-ins (`7403:293218`; the types list appears
+  on the right once a check-in is picked) → Sorting your clients (`7413:320748`, `public/media/sorting-loop.mp4`, 6.6 s; the
+  title's three dots light up in turn, `LoadingDots`, the user's call)
   → Step 3 review (`7403:293652`, hover + menu `7412:295491`, Self-serve `7412:296411`; Looks good, next! confirms a type
   and ticks it green; "Wrong type? Choose another" moves a client, with a toast) → Setting up your new dashboard (the
   Clients Tagging artifact's Recalculating screen, recovered from its published bundle: Olly in `ollyOrb.ts`, CSS
