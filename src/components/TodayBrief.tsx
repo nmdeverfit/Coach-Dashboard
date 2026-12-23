@@ -8,6 +8,7 @@ import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
 import { TAGGING_ONBOARDING } from '../lib/flags';
 import { RefreshedBanner, TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
+import { NewClientsCard } from '../onboarding/NewClients';
 import { setOnb, useOnb } from '../onboarding/state';
 import { getClient, useStore } from '../state/store';
 import { reducedMotion } from './ClientListParts';
@@ -292,6 +293,7 @@ export function TodayBrief() {
         </div>
 
         <div className="flex flex-col gap-3 px-[60px] pb-5">
+          {TAGGING_ONBOARDING && <NewClientsCard />}
           <SectionTitle title="Suggested to-dos" count={store.suggested.length} />
           {suggested.length > 0 ? (
             <div className="rounded-lg bg-surface-secondary px-2 pt-1">

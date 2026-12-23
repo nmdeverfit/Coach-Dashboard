@@ -79,6 +79,11 @@ export interface OnbState {
   editFlow: boolean;
   /** Set when the Edit client types flow starts: the header opens its Dashboard Settings menu. */
   openSettingsAt: number | null;
+  /** The New client joins flows: clients who joined today and have no type yet, and whether their popup is open. */
+  newClients: string[];
+  newClientsOpen: boolean;
+  /** Which New client joins flow is on show (Flows panel). */
+  newFlow: 'new1' | 'new3' | null;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -102,6 +107,9 @@ const fresh = (flow: OnbFlow): OnbState => ({
   redo: null,
   editFlow: false,
   openSettingsAt: null,
+  newClients: [],
+  newClientsOpen: false,
+  newFlow: null,
 });
 
 let state: OnbState = fresh('new');
@@ -239,17 +247,71 @@ export function redoSetup() {
  * menu open, Edit client types in it (the user's call). The answers are the frame's five types (`7431:396873`): Training & Nutrition every month and
  * async, Training only every 2 weeks, Nutrition only every week, and a Self-serve plan; the clients sorted as usual.
  */
-export function startEditFlow() {
+/**
+ * A coach who set up long ago: the frame's five types (`7431:396873`): Training & Nutrition every month and async,
+ * Training only every 2 weeks, Nutrition only every week, and a Self-serve plan; the clients sorted as usual, in the
+ * frame's order, so the sizes fall like its 19 / 8 / 7 / 5 / 4 (Training & Nutrition every month first).
+ */
+function setUpLongAgo(): OnbState {
   const base = {
     ...fresh('existing'),
     services: ['training', 'nutrition', 'both'] as ServiceKey[],
     selfServe: true,
     cadences: { training: ['2weeks'], nutrition: ['week'], both: ['month', 'async'] } as Record<ServiceKey, CadenceKey[]>,
   };
-  // Sorted in the frame's order, so the sizes fall like its 19 / 8 / 7 / 5 / 4 (Training & Nutrition every month first).
   const frameOrder = ['both:month', 'both:async', 'training:2weeks', 'nutrition:week', 'selfserve'];
   const types = clientTypes(base).sort((a, b) => frameOrder.indexOf(a.id) - frameOrder.indexOf(b.id));
   const assignment = sortClients(types);
-  state = { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done', editFlow: true, openSettingsAt: Date.now() };
+  return { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done' };
+}
+
+export function startEditFlow() {
+  state = { ...setUpLongAgo(), editFlow: true, openSettingsAt: Date.now() };
   emit();
+}
+
+/** The clients the New client joins flows bring in (the Client Types v2 artifact's), first one alone. */
+export const NEW_CLIENT_IDS = ['layla-mitchell', 'noah-kim', 'mila-cruz'];
+
+/**
+ * New client joins (the user's call, from the Client Types v2 artifact): set up long ago, on Today's Brief, with one
+ * client (`count` 1) or three who joined today and have no type yet.
+ */
+export function startNewClientsFlow(count: 1 | 3) {
+  const base = setUpLongAgo();
+  const newClients = NEW_CLIENT_IDS.slice(0, count);
+  const assignment = { ...base.assignment };
+  newClients.forEach((id) => delete assignment[id]);
+  state = { ...base, assignment, newClients, newFlow: count === 1 ? 'new1' : 'new3' };
+  emit();
+}
+
+/**
+ * Save in the New clients popup: each new client takes the type picked; a type added there joins the coach's types
+ * (its service and check-in become part of the answers).
+ */
+export function saveNewClients(picks: Record<string, string>, added: ClientType[]) {
+  setOnb((s) => {
+    const services = [...s.services];
+    const cadences = { ...s.cadences };
+    let selfServe = s.selfServe;
+    for (const t of added) {
+      if (t.service === 'selfserve') selfServe = true;
+      else {
+        if (!services.includes(t.service)) services.push(t.service);
+        if (!cadences[t.service].includes(t.cadence)) cadences[t.service] = [...cadences[t.service], t.cadence];
+      }
+    }
+    // A coached type goes before Self-serve plan, which stays last.
+    const order = s.order.filter((id) => id !== 'selfserve');
+    for (const t of added) if (t.id !== 'selfserve' && !order.includes(t.id)) order.push(t.id);
+    if (selfServe) order.push('selfserve');
+    return { services, cadences, selfServe, order, assignment: { ...s.assignment, ...picks }, newClients: [], newClientsOpen: false };
+  });
+}
+
+/** A type the coach adds from the menu: a service and a check-in, or the Self-serve plan. */
+export function makeType(service: ServiceKey | 'selfserve', cadence: CadenceKey): ClientType {
+  if (service === 'selfserve') return { id: 'selfserve', service, cadence: 'none', name: SERVICE_NAME.selfserve, line: '' };
+  return { id: `${service}:${cadence}`, service, cadence, name: SERVICE_NAME[service], line: '' };
 }

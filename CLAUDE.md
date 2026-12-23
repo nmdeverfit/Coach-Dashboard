@@ -37,7 +37,7 @@ the same change.
 ### Structure
 
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
-  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; three flows, Edit client types last): New user onboarding = Beta
+  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; five flows: New user, Existing user, Edit client types, New client joins, New clients join): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
   Step 1 services (`7330:295001`, expanded `7421:325236`; What we track opens on all three cards; the frame's track
@@ -76,6 +76,16 @@ the same change.
   types back (`redo`). The Flows panel's third flow, Edit client types (`startEditFlow`, the user's call), opens on
   Today's Brief of a coach set up long ago with the Dashboard Settings menu open (`openSettingsAt`): the frame's five types (Training & Nutrition every
   month and async, Training only every 2 weeks, Nutrition only every week, Self-serve plan), sorted in the frame's order.
+  Two more flows, New client joins (one client) and New clients join (three), from the Client Types v2 artifact
+  (`HfMmX3Rdj8tjztuNKGVQnv`, its "New client joins", recovered from its bundle; the user's call to split the 1 and the
+  many case): the same set-up-long-ago coach (`setUpLongAgo`, `startNewClientsFlow`), with Layla Mitchell (and Noah
+  Kim, Mila Cruz; `NEW_CLIENT_IDS`) joined today and left out of the sort. `NewClientsCard` sits over Suggested to-dos
+  ("New" pill, avatars, "{Name} just joined. Pick how you coach {first}." or "3 new clients joined. Pick how you coach
+  each one.", Pick type); `NewClientsPopup` (640 px, "New client" / "3 new clients"): a row per client with "Joined
+  today" and a Pick a type button opening step 3's `TypeMenu` plus "Don’t see it? Add a type" (service + check-in);
+  "{n} left to pick" / "All set", Save waits for every pick, then the card goes and a toast says "Saved. To-dos for N
+  new client(s) show up in a minute."; an added type joins the coach's types (`saveNewClients`). The source has no
+  Cancel; the demo adds one beside Save.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

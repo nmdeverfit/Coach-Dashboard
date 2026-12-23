@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import aiSparkle from '../assets/figma/onb/ai-sparkle-16.svg';
 import checkBrand from '../assets/figma/onb/check-brand.svg';
 import checkWhite11 from '../assets/figma/onb/check-white-11.svg';
@@ -13,7 +13,20 @@ import { CADENCES, clientTypes, ROSTER, setOnb, useOnb, type ClientType } from '
 export const chipLabel = (t: ClientType) => CADENCES.find((c) => c.key === t.cadence)!.chip;
 
 /** The "Wrong type? Choose another" menu (CG/Add to group menu): every type, the client's own ticked. */
-export function TypeMenu({ types, current, onPick, onClose }: { types: ClientType[]; current: string; onPick: (id: string) => void; onClose: () => void }) {
+export function TypeMenu({
+  types,
+  current,
+  onPick,
+  onClose,
+  footer,
+}: {
+  types: ClientType[];
+  current: string;
+  onPick: (id: string) => void;
+  onClose: () => void;
+  /** Under the types (New clients: Don't see it? Add a type). */
+  footer?: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const down = (e: MouseEvent) => {
@@ -61,6 +74,7 @@ export function TypeMenu({ types, current, onPick, onClose }: { types: ClientTyp
           </button>
         );
       })}
+      {footer}
     </div>
   );
 }
