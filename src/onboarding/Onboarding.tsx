@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, Sparkles, UserCheck, UserPlus, UsersRound } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, Sparkles, Star, UserCheck, UserPlus, UsersRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { useStore } from '../state/store';
@@ -6,8 +6,8 @@ import { BetaAgreement, Welcome } from './IntroScreens';
 import { ReviewStep } from './ReviewStep';
 import { SettingUp } from './SettingUp';
 import { CheckinsStep, ServicesStep, SortingScreen } from './SetupSteps';
-import { resetMarks } from './marks';
-import { startClientTypeFlow, startEditFlow, startFlow, startNewClientsFlow, useOnb, type OnbFlow } from './state';
+import { resetMarks, seedMarks } from './marks';
+import { startClientTypeFlow, startEditFlow, startMarksFlow, startFlow, startNewClientsFlow, useOnb, type OnbFlow } from './state';
 
 /** The current screen's body: a full page for the new user, a popup for the existing user. */
 export function OnboardingScreen() {
@@ -37,7 +37,7 @@ export function Onboarding() {
   );
 }
 
-type FlowKey = OnbFlow | 'edit' | 'ctype' | 'new1' | 'new3';
+type FlowKey = OnbFlow | 'edit' | 'ctype' | 'new1' | 'new3' | 'marks';
 
 const FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, setup', icon: <Sparkles size={16} /> },
@@ -46,6 +46,7 @@ const FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'ctype', title: 'Edit client type - client details', sub: 'Already set up: Clint Jacobi’s client details', icon: <UsersRound size={16} /> },
   { key: 'new1', title: 'New client joins', sub: 'One client joined today, no type yet', icon: <UserPlus size={16} /> },
   { key: 'new3', title: 'New clients join', sub: 'Three clients joined today, no type yet', icon: <UserPlus size={16} /> },
+  { key: 'marks', title: 'Snooze, Star to-do', sub: 'Already set up: one to-do starred, one snoozed', icon: <Star size={16} /> },
 ];
 
 /**
@@ -87,6 +88,10 @@ export function FlowsPanel() {
       startClientTypeFlow();
       // Clint, as drawn (Figma 7452:410216); the panel opens once the dashboard has mounted.
       window.setTimeout(() => selectClient('clint-jacobi'), 50);
+    } else if (flow === 'marks') {
+      startMarksFlow();
+      // Sam Rivera's form review starred, Leo Midgett's reminder snoozed (hover any row for both).
+      seedMarks(['t9'], state.todos.filter((t) => t.id === 't8'));
     } else startFlow(flow);
   };
   if (hidden) {
@@ -170,9 +175,11 @@ export function FlowsPanel() {
               ? onb.editFlow
               : f.key === 'ctype'
                 ? onb.clientTypeFlow
+                : f.key === 'marks'
+                  ? onb.marksFlow
               : f.key === 'new1' || f.key === 'new3'
                 ? onb.newFlow === f.key
-                : onb.flow === f.key && !onb.editFlow && !onb.newFlow && !onb.clientTypeFlow && onb.screen !== 'done';
+                : onb.flow === f.key && !onb.editFlow && !onb.newFlow && !onb.clientTypeFlow && !onb.marksFlow && onb.screen !== 'done';
           return (
             <li key={f.key} className="flex items-center gap-2.5 py-2.5">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">{f.icon}</span>

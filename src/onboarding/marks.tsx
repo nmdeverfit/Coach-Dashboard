@@ -44,6 +44,12 @@ export function resetMarks() {
   emit({ stars: new Set(), snoozed: new Map(), toast: null });
 }
 
+/** The Snooze, Star to-do flow starts with one to-do starred and one snoozed, so both lists are on show. */
+export function seedMarks(starred: string[], snoozed: Todo[]) {
+  window.clearTimeout(toastTimer);
+  emit({ stars: new Set(starred), snoozed: new Map(snoozed.map((t) => [t.id, t])), toast: null });
+}
+
 export function toggleStar(id: string) {
   const stars = new Set(marks.stars);
   if (stars.has(id)) stars.delete(id);

@@ -37,7 +37,7 @@ the same change.
 ### Structure
 
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
-  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; six flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join): New user onboarding = Beta
+  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; seven flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join, Snooze, Star to-do): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
   Step 1 services (`7330:295001`, expanded `7421:325236`; a picked card turns white with its blue edge, the user's call; What we track opens on all three cards; the frame's track
@@ -110,7 +110,9 @@ the same change.
   no age), still counted in the headline; unstarring puts it back. A snoozed to-do leaves every list and the headline
   and waits in "N snoozed until tomorrow" under Suggested (closed by default; avatar, title, Unsnooze); snoozing shows
   a bottom-centre toast "Snoozed until tomorrow" with Undo for 4 s (portalled into `<body>`). The source has no other
-  snooze options, no toast for starring, and nothing in the to-do panel.
+  snooze options, no toast for starring, and nothing in the to-do panel. The Flows panel's Snooze, Star to-do (`startMarksFlow` +
+  `seedMarks`, the user's call) opens the set-up-long-ago coach with Sam Rivera's form review starred and Leo Midgett's
+  reminder snoozed, so both lists are on show.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

@@ -84,6 +84,8 @@ export interface OnbState {
   /** The New client joins flows: clients who joined today and have no type yet, and whether their popup is open. */
   newClients: string[];
   newClientsOpen: boolean;
+  /** The Snooze, Star to-do flow is on show (Flows panel). */
+  marksFlow: boolean;
   /** The Edit client type - client details flow is on show (Flows panel). */
   clientTypeFlow: boolean;
   /** Which New client joins flow is on show (Flows panel). */
@@ -116,6 +118,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   newClientsOpen: false,
   newFlow: null,
   clientTypeFlow: false,
+  marksFlow: false,
 });
 
 let state: OnbState = fresh('new');
@@ -269,6 +272,12 @@ function setUpLongAgo(): OnbState {
   const types = clientTypes(base).sort((a, b) => frameOrder.indexOf(a.id) - frameOrder.indexOf(b.id));
   const assignment = sortClients(types);
   return { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done' };
+}
+
+/** Snooze, Star to-do (the user's call): set up long ago, on Today's Brief with a to-do starred and one snoozed. */
+export function startMarksFlow() {
+  state = { ...setUpLongAgo(), marksFlow: true };
+  emit();
 }
 
 /** Edit client type - client details (the user's call): set up long ago, on Clint Jacobi's client detail page. */
