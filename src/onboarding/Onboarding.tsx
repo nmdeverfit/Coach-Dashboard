@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, Sparkles, UserCheck } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Eye, EyeOff, RotateCcw, Sparkles, UserCheck, UsersRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { useStore } from '../state/store';
@@ -6,7 +6,7 @@ import { BetaAgreement, Welcome } from './IntroScreens';
 import { ReviewStep } from './ReviewStep';
 import { SettingUp } from './SettingUp';
 import { CheckinsStep, ServicesStep, SortingScreen } from './SetupSteps';
-import { startFlow, useOnb, type OnbFlow } from './state';
+import { startEditFlow, startFlow, useOnb, type OnbFlow } from './state';
 
 /** The current screen's body: a full page for the new user, a popup for the existing user. */
 export function OnboardingScreen() {
@@ -36,9 +36,12 @@ export function Onboarding() {
   );
 }
 
-const FLOWS: { key: OnbFlow; title: string; sub: string; icon: ReactNode }[] = [
+type FlowKey = OnbFlow | 'edit';
+
+const FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, setup', icon: <Sparkles size={16} /> },
   { key: 'existing', title: 'Existing user', sub: 'Already on the dashboard: the setup in popups', icon: <UserCheck size={16} /> },
+  { key: 'edit', title: 'Edit client types', sub: 'Already set up: Settings › Edit client types', icon: <UsersRound size={16} /> },
 ];
 
 /**
@@ -65,7 +68,7 @@ export function FlowsPanel() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  const go = (flow: OnbFlow) => {
+  const go = (flow: FlowKey) => {
     setOpen(false);
     selectTodo(null);
     selectClient(null);
@@ -73,7 +76,8 @@ export function FlowsPanel() {
     // Both flows land on Today's Brief once the setup is done (the user's call).
     setView('brief');
     setDashboardTab('all');
-    startFlow(flow);
+    if (flow === 'edit') startEditFlow();
+    else startFlow(flow);
   };
   if (hidden) {
     return (
@@ -151,7 +155,7 @@ export function FlowsPanel() {
       </header>
       <ol className="flex flex-col divide-y divide-line px-4">
         {FLOWS.map((f) => {
-          const active = onb.flow === f.key && onb.screen !== 'done';
+          const active = f.key === 'edit' ? onb.editFlow : onb.flow === f.key && !onb.editFlow && onb.screen !== 'done';
           return (
             <li key={f.key} className="flex items-center gap-2.5 py-2.5">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">{f.icon}</span>

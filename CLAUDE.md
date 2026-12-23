@@ -37,7 +37,7 @@ the same change.
 ### Structure
 
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
-  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it): New user onboarding = Beta
+  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; three flows, Edit client types last): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
   Step 1 services (`7330:295001`, expanded `7421:325236`; What we track opens on all three cards; the frame's track
@@ -73,7 +73,9 @@ the same change.
   types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes
   the setup as popups from step 1 with the answers filled in (`redoSetup`); closing it before the end puts the old
-  types back (`redo`).
+  types back (`redo`). The Flows panel's third flow, Edit client types (`startEditFlow`, the user's call), opens on
+  Today's Brief of a coach set up long ago with that popup open: the frame's five types (Training & Nutrition every
+  month and async, Training only every 2 weeks, Nutrition only every week, Self-serve plan), sorted in the frame's order.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

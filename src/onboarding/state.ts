@@ -75,6 +75,8 @@ export interface OnbState {
    * they close the setup before it finishes.
    */
   redo: Pick<OnbState, 'services' | 'otherService' | 'selfServe' | 'cadences' | 'assignment' | 'order'> | null;
+  /** The Edit client types flow (Flows panel): a coach whose setup is already done. */
+  editFlow: boolean;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -96,6 +98,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   bannerClosed: false,
   editTypes: false,
   redo: null,
+  editFlow: false,
 });
 
 let state: OnbState = fresh('new');
@@ -226,4 +229,24 @@ export function redoSetup() {
     reviewed: [],
     redo: { services: s.services, otherService: s.otherService, selfServe: s.selfServe, cadences: s.cadences, assignment: s.assignment, order: s.order },
   }));
+}
+
+/**
+ * The Edit client types flow (the user's call): a coach who set up long ago, on Today's Brief with Dashboard Settings ›
+ * Edit client types open. The answers are the frame's five types (`7431:396873`): Training & Nutrition every month and
+ * async, Training only every 2 weeks, Nutrition only every week, and a Self-serve plan; the clients sorted as usual.
+ */
+export function startEditFlow() {
+  const base = {
+    ...fresh('existing'),
+    services: ['training', 'nutrition', 'both'] as ServiceKey[],
+    selfServe: true,
+    cadences: { training: ['2weeks'], nutrition: ['week'], both: ['month', 'async'] } as Record<ServiceKey, CadenceKey[]>,
+  };
+  // Sorted in the frame's order, so the sizes fall like its 19 / 8 / 7 / 5 / 4 (Training & Nutrition every month first).
+  const frameOrder = ['both:month', 'both:async', 'training:2weeks', 'nutrition:week', 'selfserve'];
+  const types = clientTypes(base).sort((a, b) => frameOrder.indexOf(a.id) - frameOrder.indexOf(b.id));
+  const assignment = sortClients(types);
+  state = { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done', editTypes: true, editFlow: true };
+  emit();
 }
