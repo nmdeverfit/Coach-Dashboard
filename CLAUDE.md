@@ -48,7 +48,7 @@ the same change.
   → Step 3 review (`7403:293652`, hover + menu `7412:295491`, Self-serve `7412:296411`; Looks good, next! confirms a type
   and ticks it green; "Wrong type? Choose another" moves a client, with a toast) → Setting up your new dashboard (the
   Clients Tagging artifact's Recalculating screen, recovered from its published bundle: Olly in `ollyOrb.ts`, CSS
-  `tg-rart` / `tg-recalc-*` / `.olly` in `index.css`; 12 s; redrawn to Figma `7413:316411`: the stepper on top with all
+  `tg-rart` / `tg-recalc-*` / `.olly` in `index.css`; 5 s (12 s until the user asked for it faster); redrawn to Figma `7413:316411`: the stepper on top with all
   three steps done, the bar and steps in a bordered card) → Today's Brief with a toast (the user's call; it used to open the dashboard on Form to review). Existing user
   (already on the dashboard, the user's call): the intro popup over Today's Brief is the first screen (`IntroPopup`,
   `7412:300782`, the motion `public/media/setup-intro.mp4`, Start) and has no close, so the dashboard stays out of
@@ -68,7 +68,8 @@ the same change.
   no reason line) and a client's group by `TreeGroupCard` ("Aisha Doyle has 2 to-dos to look at today" with a
   complete-all checkbox, then the to-dos as a tree with their short titles; Check-in ranks first here, as drawn).
   Aisha Doyle gets a Weekly Check-in waiting (`g9` in `details.ts`) beside her Check-in (`g8`). Once the setup is
-  done the brief reads "Updated just now" (`tg-sweep`) under `RefreshedBanner` until it is closed.
+  done the brief reads "Updated just now" (`tg-sweep`); the "Your dashboard has been refreshed." banner
+  (`RefreshedBanner`) was dropped by an edit made in the page, carried into the code.
   Dashboard Settings › Edit client types (`7431:357771`; it replaces Switch back here, as drawn) opens the Client
   types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes

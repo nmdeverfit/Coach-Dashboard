@@ -65,9 +65,8 @@ export interface OnbState {
   reviewed: string[];
   /** Furthest setup step reached (1-3), so the stepper can go back and forth. */
   reached: number;
-  /** When the setup finished (the brief then reads "Updated just now" and shows the refreshed banner until closed). */
+  /** When the setup finished (the brief then reads "Updated just now"). */
   refreshedAt: number | null;
-  bannerClosed: boolean;
   /** Dashboard Settings › Edit client types is open (the Client types popup, Figma `7431:396873`). */
   editTypes: boolean;
   /**
@@ -102,7 +101,6 @@ const fresh = (flow: OnbFlow): OnbState => ({
   reviewed: [],
   reached: 1,
   refreshedAt: null,
-  bannerClosed: false,
   editTypes: false,
   redo: null,
   editFlow: false,

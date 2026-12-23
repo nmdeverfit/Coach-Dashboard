@@ -54,7 +54,7 @@ const STAGES = [
 /** What the product would take, for the "About N min left" line. */
 const SETUP_MINUTES = 25;
 /** How long the demo's run takes before the dashboard opens. */
-const DEMO_MS = 12000;
+const DEMO_MS = 5000;
 
 /**
  * Setting up your new dashboard (the user's copy over the Clients Tagging artifact's Recalculating screen): the steps
@@ -77,7 +77,7 @@ export function SettingUp() {
       else {
         // Done: Today's Brief, whichever view the coach was on (the user's call).
         view.current('brief');
-        setOnb({ screen: 'done', refreshedAt: Date.now(), bannerClosed: false, redo: null });
+        setOnb({ screen: 'done', refreshedAt: Date.now(), redo: null });
         toast.current('Your new dashboard is ready');
       }
     };

@@ -2,8 +2,6 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import iconCheck from '../assets/figma/icon-check.svg';
 import iconCheckWhite from '../assets/figma/icon-check-white.svg';
 import iconTrash from '../assets/figma/icon-trash.svg';
-import bannerClose from '../assets/figma/onb/banner-close.svg';
-import bannerRefresh from '../assets/figma/onb/banner-refresh.svg';
 import type { Todo } from '../data/types';
 import { getClient } from '../state/store';
 import { Avatar } from '../components/Avatar';
@@ -195,22 +193,5 @@ export function TreeGroupCard({
         {todos.map((t) => renderRow(t))}
       </ul>
     </li>
-  );
-}
-
-/** Shown on the brief once the setup is done, until closed: the draft's "Your dashboard has been refreshed." */
-export function RefreshedBanner({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="px-3 pt-3">
-      <div role="status" className="flex animate-fade-in items-center gap-2 rounded border border-brand/10 bg-surface-secondary py-2 pl-3 pr-2">
-        <img src={bannerRefresh} alt="" width={16} height={16} className="block size-4 shrink-0" />
-        <p className="min-w-0 flex-1 text-[13px] leading-[1.4] text-ink">
-          <span className="font-semibold">Your dashboard has been refreshed.</span> Today’s to-dos now follow your client groups.
-        </p>
-        <button type="button" aria-label="Close" onClick={onClose} className="flex size-5 shrink-0 items-center justify-center rounded hover:opacity-70">
-          <img src={bannerClose} alt="" width={20} height={20} className="block size-5" />
-        </button>
-      </div>
-    </div>
   );
 }

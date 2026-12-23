@@ -7,10 +7,10 @@ import { COACH_FIRST_NAME, DEMO_TODAY, GENERATED_AT } from '../data/mock';
 import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
 import { TAGGING_ONBOARDING } from '../lib/flags';
-import { RefreshedBanner, TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
+import { TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
 import { SnoozedList, useMarks } from '../onboarding/marks';
 import { NewClientsCard } from '../onboarding/NewClients';
-import { setOnb, useOnb } from '../onboarding/state';
+import { useOnb } from '../onboarding/state';
 import { getClient, useStore } from '../state/store';
 import { reducedMotion } from './ClientListParts';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -272,7 +272,6 @@ export function TodayBrief() {
 
   return (
     <section className="flex flex-col bg-white">
-      {refreshedAt && !onb?.bannerClosed && <RefreshedBanner onClose={() => setOnb({ bannerClosed: true })} />}
       <Hero />
       <div className="h-px" />
       <div className="flex flex-col gap-5">
