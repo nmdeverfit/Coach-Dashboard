@@ -26,11 +26,11 @@ const topActions = [
   { label: 'Notifications', icon: iconBell, width: 16, height: 20 },
 ];
 
-/** The app header on the Beta agreement and Welcome frames: "Vision Dashboard" and the five icons, no toolbar. */
+/** The app header on the Beta agreement and Welcome frames: "Check-in Dashboard" and the five icons, no toolbar. */
 export function AppHeader() {
   return (
     <header className="relative z-[2] flex shrink-0 items-center justify-between border-b border-line bg-white px-5 pb-3 pt-5">
-      <h1 className="h-[26px] text-[20px] font-bold leading-[26px] tracking-[-0.4px] text-ink">Vision Dashboard</h1>
+      <h1 className="h-[26px] text-[20px] font-bold leading-[26px] tracking-[-0.4px] text-ink">Check-in Dashboard</h1>
       <div className="flex items-center gap-5">
         {topActions.map(({ label, icon, width, height }) => (
           <button key={label} type="button" title={label} aria-label={label} className="rounded hover:opacity-70">
