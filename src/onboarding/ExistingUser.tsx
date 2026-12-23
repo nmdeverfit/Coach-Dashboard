@@ -56,7 +56,7 @@ export function SetupBanner() {
           Set up
         </button>
       </div>
-      <ul aria-hidden className="absolute left-[533px] top-1/2 flex w-[242px] -translate-y-1/2 flex-col items-end gap-2.5">
+      <ul aria-hidden className="absolute right-[22px] top-1/2 flex w-[242px] -translate-y-1/2 flex-col items-end gap-2.5">
         {SAMPLE_TODOS.map((t) => (
           <li
             key={t.text}

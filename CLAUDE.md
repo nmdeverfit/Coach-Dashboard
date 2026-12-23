@@ -49,13 +49,15 @@ the same change.
   `tg-rart` / `tg-recalc-*` / `.olly` in `index.css`; 12 s; redrawn to Figma `7413:316411`: the stepper on top with all
   three steps done, the bar and steps in a bordered card) → the dashboard on Form to review with a toast. Existing user
   (already on the dashboard, the user's call): Today's Brief locked (`locked`, `useSetupLocked`; Figma `7413:321772`):
-  the brief takes two thirds, the Set up banner (`SetupBanner`, `7413:322635`) sits under the headline, and the to-do
+  the Set up banner (`SetupBanner`, `7413:322635`) sits under the headline, and the to-do
   sections, the rail and the client list are frosted (`BlurCover`, white 60 % + 5 px blur); Set up opens the intro
   popup (`IntroPopup`, `7412:300782`, the motion `public/media/setup-intro.mp4`, Start), then the same steps in a
   1024 × 800 popup (`PopupShell` via `SetupFrame`, `7412:304642`; 56 px stepper, round close at the corner, Esc or ×
   goes back to the locked brief keeping the answers), Sorting as a 748 px popup (`7413:319337`), then Setting up full
   page and Today's Brief with a toast. Types = every (service, check-in) picked + Self-serve plan when Yes
   (`clientTypes`); clients are sorted by a seed of their id (`sortClients`), step 3's order is fixed then, largest first.
+  In this artifact Today's Brief always splits three quarters : one quarter (the user's call, over the frames' 2/3),
+  the rail's group cards in one column (`RightRail narrow`).
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,
