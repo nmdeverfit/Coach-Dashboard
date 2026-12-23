@@ -37,7 +37,7 @@ the same change.
 ### Structure
 
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
-  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; five flows: New user, Existing user, Edit client types, New client joins, New clients join): New user onboarding = Beta
+  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; six flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
   ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
   Step 1 services (`7330:295001`, expanded `7421:325236`; a picked card turns white with its blue edge, the user's call; What we track opens on all three cards; the frame's track
@@ -82,7 +82,9 @@ the same change.
   with a chevron and the tooltip "Change client type"; a click opens Change client's type (399 px: Service chips
   Training only · Training & Nutrition · Nutrition only · Self-serve, Check-ins chips, disabled for Self-serve; Cancel
   · Save). Save gives the client that type (`saveClientType`; a new one joins the coach's types) and toasts "Saved.
-  {First}’s status will be updated in tomorrow’s refresh"; Esc or a click outside closes the popover only.
+  {First}’s status will be updated in tomorrow’s refresh"; Esc or a click outside closes the popover only. The
+  Flows panel's Edit client type - client details (`startClientTypeFlow`, the user's call) opens the set-up-long-ago
+  coach on Clint Jacobi's client detail page, as drawn.
   Dashboard Settings › Edit client types (`7431:357771`; it replaces Switch back here, as drawn) opens the Client
   types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes

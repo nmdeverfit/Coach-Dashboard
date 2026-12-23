@@ -84,6 +84,8 @@ export interface OnbState {
   /** The New client joins flows: clients who joined today and have no type yet, and whether their popup is open. */
   newClients: string[];
   newClientsOpen: boolean;
+  /** The Edit client type - client details flow is on show (Flows panel). */
+  clientTypeFlow: boolean;
   /** Which New client joins flow is on show (Flows panel). */
   newFlow: 'new1' | 'new3' | null;
 }
@@ -113,6 +115,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   newClients: [],
   newClientsOpen: false,
   newFlow: null,
+  clientTypeFlow: false,
 });
 
 let state: OnbState = fresh('new');
@@ -266,6 +269,12 @@ function setUpLongAgo(): OnbState {
   const types = clientTypes(base).sort((a, b) => frameOrder.indexOf(a.id) - frameOrder.indexOf(b.id));
   const assignment = sortClients(types);
   return { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done' };
+}
+
+/** Edit client type - client details (the user's call): set up long ago, on Clint Jacobi's client detail page. */
+export function startClientTypeFlow() {
+  state = { ...setUpLongAgo(), clientTypeFlow: true };
+  emit();
 }
 
 export function startEditFlow() {
