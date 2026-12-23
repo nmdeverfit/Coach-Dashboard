@@ -1,6 +1,6 @@
 import { TAGGING_ONBOARDING } from '../lib/flags';
 import iconClientTypes from '../assets/figma/onb/icon-client-types.svg';
-import { setOnb } from '../onboarding/state';
+import { setOnb, useOnb } from '../onboarding/state';
 import iconBell from '../assets/figma/icon-bell.svg';
 import iconCalendar from '../assets/figma/icon-calendar.svg';
 import iconChevronLeft from '../assets/figma/icon-chevron-left.svg';
@@ -128,6 +128,11 @@ function SettingsMenu() {
   const [open, setOpen] = useState(false);
   const [bulkContext, setBulkContext] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // The onboarding artifact's Edit client types flow starts with this menu open (the user's call).
+  const openAt = TAGGING_ONBOARDING ? useOnb().openSettingsAt : null;
+  useEffect(() => {
+    if (openAt) setOpen(true);
+  }, [openAt]);
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);

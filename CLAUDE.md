@@ -74,7 +74,7 @@ the same change.
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes
   the setup as popups from step 1 with the answers filled in (`redoSetup`); closing it before the end puts the old
   types back (`redo`). The Flows panel's third flow, Edit client types (`startEditFlow`, the user's call), opens on
-  Today's Brief of a coach set up long ago with that popup open: the frame's five types (Training & Nutrition every
+  Today's Brief of a coach set up long ago with the Dashboard Settings menu open (`openSettingsAt`): the frame's five types (Training & Nutrition every
   month and async, Training only every 2 weeks, Nutrition only every week, Self-serve plan), sorted in the frame's order.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).

@@ -77,6 +77,8 @@ export interface OnbState {
   redo: Pick<OnbState, 'services' | 'otherService' | 'selfServe' | 'cadences' | 'assignment' | 'order'> | null;
   /** The Edit client types flow (Flows panel): a coach whose setup is already done. */
   editFlow: boolean;
+  /** Set when the Edit client types flow starts: the header opens its Dashboard Settings menu. */
+  openSettingsAt: number | null;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -99,6 +101,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   editTypes: false,
   redo: null,
   editFlow: false,
+  openSettingsAt: null,
 });
 
 let state: OnbState = fresh('new');
@@ -232,8 +235,8 @@ export function redoSetup() {
 }
 
 /**
- * The Edit client types flow (the user's call): a coach who set up long ago, on Today's Brief with Dashboard Settings ›
- * Edit client types open. The answers are the frame's five types (`7431:396873`): Training & Nutrition every month and
+ * The Edit client types flow (the user's call): a coach who set up long ago, on Today's Brief with the Dashboard Settings
+ * menu open, Edit client types in it (the user's call). The answers are the frame's five types (`7431:396873`): Training & Nutrition every month and
  * async, Training only every 2 weeks, Nutrition only every week, and a Self-serve plan; the clients sorted as usual.
  */
 export function startEditFlow() {
@@ -247,6 +250,6 @@ export function startEditFlow() {
   const frameOrder = ['both:month', 'both:async', 'training:2weeks', 'nutrition:week', 'selfserve'];
   const types = clientTypes(base).sort((a, b) => frameOrder.indexOf(a.id) - frameOrder.indexOf(b.id));
   const assignment = sortClients(types);
-  state = { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done', editTypes: true, editFlow: true };
+  state = { ...base, assignment, order: reviewOrder(types, assignment), reached: 3, screen: 'done', editFlow: true, openSettingsAt: Date.now() };
   emit();
 }
