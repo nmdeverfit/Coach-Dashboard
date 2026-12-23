@@ -1,4 +1,5 @@
 import { EditTypesPopup } from './onboarding/EditTypes';
+import { StickyColumn } from './onboarding/StickyColumn';
 import type { ReactNode } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { CustomizeCards } from './components/CustomizeCards';
@@ -84,20 +85,26 @@ function DashboardApp() {
               {state.weekOffset === 0 ? (
                 // With the highlights' sidebar open the rail narrows to the AI panel's 360 px and the brief takes the rest
                 // (the user's call).
-                // The onboarding artifact (the user's call): the brief takes three quarters and the rail a quarter, its group
-                // cards in one column.
+                // The onboarding artifact (the user's call): the brief takes two thirds and the rail a third, its group
+                // cards in one column; once the brief's end is in view it stays put and only the rail scrolls on.
                 <div
                   className={`grid min-h-full ${
                     sideIsSidebar(state)
                       ? 'grid-cols-[minmax(0,1fr)_360px]'
                       : TAGGING_ONBOARDING
-                        ? 'grid-cols-[minmax(0,3fr)_minmax(0,1fr)]'
+                        ? 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
                         : 'grid-cols-2'
                   }`}
                 >
-                  <div className="relative z-[1] bg-white shadow-column">
-                    <TodayBrief />
-                  </div>
+                  {TAGGING_ONBOARDING && !sideIsSidebar(state) ? (
+                    <StickyColumn className="z-[1] bg-white shadow-column">
+                      <TodayBrief />
+                    </StickyColumn>
+                  ) : (
+                    <div className="relative z-[1] bg-white shadow-column">
+                      <TodayBrief />
+                    </div>
+                  )}
                   <RightRail narrow={TAGGING_ONBOARDING} />
                 </div>
               ) : (

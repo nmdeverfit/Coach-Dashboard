@@ -57,7 +57,8 @@ the same change.
   Cancel goes back to the intro popup keeping the answers), Sorting as a 748 px popup (`7413:319337`), then Setting up full
   page and Today's Brief with a toast. Types = every (service, check-in) picked + Self-serve plan when Yes
   (`clientTypes`); clients are sorted by a seed of their id (`sortClients`), step 3's order is fixed then, largest first.
-  In this artifact Today's Brief always splits three quarters : one quarter (the user's call, over the frames' 2/3),
+  In this artifact Today's Brief always splits two thirds : one third (the user's call; it was three quarters for a while),
+  and once the brief's end scrolls into view it stays there (`StickyColumn`, sticky to the bottom) while the rail scrolls on;
   the rail's group cards in one column (`RightRail narrow`). Service icons: Training is CG/Group icon `7081:258971`
   (19.6 px in a 24 px box; 0.75 of that in step 2), and Training & Nutrition shows Training first (the user's call).
   Today's Brief here is the Clients Tagging draft's (recovered from its published bundle, the user's call, without
