@@ -11,6 +11,9 @@ import { Sidebar } from './components/Sidebar';
 import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
+import { TAGGING_ONBOARDING } from './lib/flags';
+import { FlowsPanel, Onboarding } from './onboarding/Onboarding';
+import { useOnb } from './onboarding/state';
 import { sideIsSidebar, useStore } from './state/store';
 
 const SLIDE_MS = 420;
@@ -35,6 +38,28 @@ function ViewLayer({ active, offset, children }: { active: boolean; offset: stri
 
 /** Web-only layout designed at 1440 × 900; narrower windows scroll sideways inside the shell. */
 export default function App() {
+  return TAGGING_ONBOARDING ? <OnboardingApp /> : <DashboardApp />;
+}
+
+/** The Client tagging onboarding artifact: the setup flow first, then the dashboard, with the flow picker on top. */
+function OnboardingApp() {
+  const { screen } = useOnb();
+  return (
+    <>
+      {screen === 'done' ? (
+        <DashboardApp />
+      ) : (
+        <>
+          <Onboarding />
+          <Toast />
+        </>
+      )}
+      <FlowsPanel />
+    </>
+  );
+}
+
+function DashboardApp() {
   const { state } = useStore();
   return (
     <div className="h-full overflow-x-auto">

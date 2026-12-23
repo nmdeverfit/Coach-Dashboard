@@ -126,3 +126,184 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Setting up your new dashboard (onboarding artifact): the Clients Tagging artifact's Recalculating art, bar and steps, and Olly. */
+.tg-spin {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(24 78 255 / 0.25);
+  border-top-color: #184eff;
+  animation: tg-spin 0.8s linear infinite;
+}
+.tg-rart {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+.tg-rart-doc {
+  position: absolute;
+  left: 25.527px;
+  top: 8.331px;
+  display: flex;
+  width: 100px;
+  height: 129.348px;
+  flex-direction: column;
+  gap: 5.954px;
+  padding: 5.954px;
+  border: 1.087px solid #d3dbf9;
+  border-radius: 4.465px;
+  background: #fff;
+  filter: drop-shadow(0 4.348px 10.87px rgba(57, 118, 203, 0.2));
+}
+.tg-rart-b {
+  display: block;
+  border-radius: 2.977px;
+  background: #c3d7ef
+    linear-gradient(
+      90deg,
+      transparent 0,
+      rgb(255 255 255 / 0.95) 50%,
+      transparent 100%
+    )
+    no-repeat;
+  background-size: 70px 100%;
+  opacity: 0.4;
+  animation: tg-skel 1.6s ease-in-out infinite;
+}
+@keyframes tg-skel {
+  0% {
+    background-position: -70px 0;
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  to {
+    background-position: 120px 0;
+    opacity: 0.32;
+  }
+}
+.tg-rart-line {
+  position: absolute;
+  left: 7.33px;
+  top: 19.95px;
+  display: block;
+  max-width: none;
+  animation: tg-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes tg-scan {
+  0% {
+    transform: translateY(-18px);
+  }
+  to {
+    transform: translateY(98px);
+  }
+}
+.tg-rart-olly {
+  position: absolute;
+  left: 46.3px;
+  top: 57.39px;
+}
+.olly {
+  position: relative;
+  width: 110px;
+  height: 110px;
+}
+.olly-canvas {
+  position: absolute;
+  left: -17.2%;
+  top: -21.05%;
+  width: 141.24%;
+  aspect-ratio: 200.564/189.007;
+}
+.olly-canvas svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tg-recalc-bar {
+  position: relative;
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e9e9ee;
+}
+.tg-recalc-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #184eff, #5c80ff);
+  transition: width 0.12s linear;
+}
+.tg-recalc-bar > span:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.45),
+    transparent
+  );
+  animation: tg-shine 1.4s ease-in-out infinite;
+}
+@keyframes tg-shine {
+  0% {
+    transform: translate(-100%);
+  }
+  to {
+    transform: translate(100%);
+  }
+}
+.tg-recalc-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #9ca3af;
+}
+.tg-recalc-step.is-done {
+  color: #6b7280;
+}
+.tg-recalc-step.is-cur {
+  font-weight: 600;
+  color: #202353;
+}
+.tg-recalc-dot {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid rgb(223 224 229);
+}
+.tg-recalc-step.is-done .tg-recalc-dot {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+.tg-recalc-step.is-cur .tg-recalc-dot {
+  border: 0;
+}
+@keyframes tg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -9,3 +9,10 @@ export const GROUPED_TODOS = import.meta.env.VITE_GROUPED_TODOS === '1';
  * Form to review tab active (the user's call); every other build opens on Today's Brief.
  */
 export const START_ON_FORMS = import.meta.env.VITE_START_FORMS === '1';
+
+/**
+ * The Client tagging onboarding artifact (`npm run build:artifact:onboarding`, `VITE_TAGGING_ONBOARDING=1`, built on top
+ * of the Form to review build): the page opens on the setup flow (Beta agreement, Welcome, Steps 1-3, Setting up) and
+ * lands on the dashboard once it is done (the user's call). Every other build drops its code.
+ */
+export const TAGGING_ONBOARDING = import.meta.env.VITE_TAGGING_ONBOARDING === '1';

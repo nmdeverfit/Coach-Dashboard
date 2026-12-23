@@ -19,7 +19,11 @@ the same change.
   `dist-single/coach-dashboard-grouped.html` and published as its own artifact, "Check-in Dashboard v2 · Grouped
   to-dos"; the default builds drop its code), `npm run build:artifact:forms` (`VITE_START_FORMS=1`, `START_ON_FORMS` in
   `lib/flags.ts`: opens on the Dashboard view with the Form to review tab active, the user's call; written to
-  `dist-single/coach-dashboard-forms.html`, titled "Form to review", and published as the "Form to review" artifact). Each build empties `dist-single/`, so publish right after building.
+  `dist-single/coach-dashboard-forms.html`, titled "Form to review", and published as the "Form to review" artifact),
+  `npm run build:artifact:onboarding` (`VITE_TAGGING_ONBOARDING=1` on top of the forms build, `TAGGING_ONBOARDING`:
+  the Client tagging onboarding, written to `dist-single/onboarding/` as a whole page plus `media/` and published
+  from those files as the "Client tagging onboarding" artifact, https://claude.ai/artifact/Ly5X25B8UgKEuuaxUMeHLz).
+  Each build empties `dist-single/`, so publish right after building.
   Keep the page small: the artifact service rejected the page once it passed about 3.5 MB (it read it as a
   "review page, too large"). Photos go in as JPEG (the banner `hero-2.jpg` is 177 KB), and `mock.ts` globs every
   PNG in `src/assets/figma/`, so a large PNG there is embedded even when nothing imports it.
@@ -32,6 +36,20 @@ the same change.
 
 ### Structure
 
+- `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
+  flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it): New user onboarding = Beta
+  agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
+  ticked) → Welcome (`7322:289201`, the banner is the frame's illustration exported as `onb/welcome-banner.jpg`) →
+  Step 1 services (`7330:295001`, expanded `7421:325236`; What we track opens on all three cards; the frame's track
+  lists looked swapped, the demo lists each service's own) → Step 2 check-ins (`7403:293218`; the types list appears
+  on the right once a check-in is picked) → Sorting your clients (`7413:320748`, `public/media/sorting-loop.mp4`, 6.6 s)
+  → Step 3 review (`7403:293652`, hover + menu `7412:295491`, Self-serve `7412:296411`; Looks good, next! confirms a type
+  and ticks it green; "Wrong type? Choose another" moves a client, with a toast) → Setting up your new dashboard (the
+  Clients Tagging artifact's Recalculating screen, recovered from its published bundle: Olly in `ollyOrb.ts`, CSS
+  `tg-rart` / `tg-recalc-*` / `.olly` in `index.css`; 12 s) → the dashboard on Form to review with a toast. Existing
+  user (already in the beta) starts on Welcome. Types = every (service, check-in) picked + Self-serve plan when Yes
+  (`clientTypes`); clients are sorted by a seed of their id (`sortClients`), step 3's order is fixed then, largest first.
+  The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,
   nutrition focus), `t2` / `p3` Respond (form answers; Sidney's `t2` also carries a Nutrition form in `more`, so her
