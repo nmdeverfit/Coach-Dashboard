@@ -77,7 +77,7 @@ export function SettingUp() {
       else {
         // Done: Today's Brief, whichever view the coach was on (the user's call).
         view.current('brief');
-        setOnb({ screen: 'done', refreshedAt: Date.now(), redo: null });
+        setOnb({ screen: 'done', refreshedAt: Date.now(), redo: null, notifUnread: true });
         toast.current('Your new dashboard is ready');
       }
     };

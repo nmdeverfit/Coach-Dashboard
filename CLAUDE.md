@@ -70,6 +70,12 @@ the same change.
   Aisha Doyle gets a Weekly Check-in waiting (`g9` in `details.ts`) beside her Check-in (`g8`). Once the setup is
   done the brief reads "Updated just now" (`tg-sweep`); the "Your dashboard has been refreshed." banner
   (`RefreshedBanner`) was dropped by an edit made in the page, carried into the code.
+  The setup also leaves an in-app notification (the user's call, Figma `7450:409890`, `onboarding/Notifications.tsx`):
+  the header's bell gets a red dot (`notifUnread`) and opens `NotificationsPanel` (560 px, full height at the right,
+  ×, Esc or a click outside close it): Notifications with a pop-out (toasts), Only show unread, Mark all as read, TODAY
+  with "Your Check-in Dashboard is ready! Today’s to-dos now follow your client types." (blue edge and tint while
+  unread; a click reads it and closes the panel), OLDER with the frame's kinds of notification for the demo's clients
+  (already read), and the Ctrl-click tip (× hides it). Only the setup flows set it, not the set-up-long-ago ones.
   Dashboard Settings › Edit client types (`7431:357771`; it replaces Switch back here, as drawn) opens the Client
   types popup (`EditTypesPopup`, `7431:396873`): step 3's types and clients, moves wait for Save changes (Cancel, ×,
   Esc drop them); Edit services & check-ins asks first (it overrides the current types, the user's call), then redoes

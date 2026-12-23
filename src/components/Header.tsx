@@ -1,5 +1,6 @@
 import { TAGGING_ONBOARDING } from '../lib/flags';
 import iconClientTypes from '../assets/figma/onb/icon-client-types.svg';
+import { NotificationBell } from '../onboarding/Notifications';
 import { setOnb, useOnb } from '../onboarding/state';
 import iconBell from '../assets/figma/icon-bell.svg';
 import iconCalendar from '../assets/figma/icon-calendar.svg';
@@ -239,11 +240,16 @@ export function Header() {
       <div className="flex h-[26px] items-center justify-between">
         <h1 className="text-[20px] font-bold leading-none tracking-[-0.4px] text-ink">Check-in Dashboard</h1>
         <div className="flex items-center gap-5">
-          {topActions.map(({ label, icon, width, height }) => (
-            <button key={label} type="button" title={label} aria-label={label} className="rounded hover:opacity-70">
-              <img src={icon} alt="" width={width} height={height} />
-            </button>
-          ))}
+          {topActions.map(({ label, icon, width, height }) =>
+            // The onboarding artifact: the bell opens the Notifications panel, with a dot while one is unread.
+            TAGGING_ONBOARDING && label === 'Notifications' ? (
+              <NotificationBell key={label} icon={icon} width={width} height={height} />
+            ) : (
+              <button key={label} type="button" title={label} aria-label={label} className="rounded hover:opacity-70">
+                <img src={icon} alt="" width={width} height={height} />
+              </button>
+            ),
+          )}
         </div>
       </div>
       <div className="flex items-center justify-between">

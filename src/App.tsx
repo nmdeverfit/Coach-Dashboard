@@ -1,5 +1,6 @@
 import { EditTypesPopup } from './onboarding/EditTypes';
 import { NewClientsPopup } from './onboarding/NewClients';
+import { NotificationsPanel } from './onboarding/Notifications';
 import { StickyColumn } from './onboarding/StickyColumn';
 import type { ReactNode } from 'react';
 import { DashboardView } from './components/DashboardView';
@@ -58,6 +59,7 @@ function OnboardingApp() {
           {popup === 'intro' ? <IntroPopup /> : popup ? <OnboardingScreen /> : null}
           {onb.screen === 'done' && onb.editTypes && <EditTypesPopup />}
           {onb.screen === 'done' && onb.newClientsOpen && <NewClientsPopup />}
+          {onb.notifOpen && <NotificationsPanel />}
         </>
       ) : (
         <>

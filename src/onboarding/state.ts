@@ -67,6 +67,9 @@ export interface OnbState {
   reached: number;
   /** When the setup finished (the brief then reads "Updated just now"). */
   refreshedAt: number | null;
+  /** The in-app notification the setup leaves: unread until clicked or marked read; the panel open or not. */
+  notifUnread: boolean;
+  notifOpen: boolean;
   /** Dashboard Settings › Edit client types is open (the Client types popup, Figma `7431:396873`). */
   editTypes: boolean;
   /**
@@ -101,6 +104,8 @@ const fresh = (flow: OnbFlow): OnbState => ({
   reviewed: [],
   reached: 1,
   refreshedAt: null,
+  notifUnread: false,
+  notifOpen: false,
   editTypes: false,
   redo: null,
   editFlow: false,
