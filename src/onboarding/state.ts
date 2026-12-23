@@ -3,12 +3,13 @@ import { clients } from '../data/mock';
 import type { Client } from '../data/types';
 
 /**
- * The Client tagging onboarding (Figma `7321:288057` … `7412:296411`, the user's call). Two flows share the screens:
- * New user onboarding starts on the Beta agreement; Existing user (already in the beta) starts on the Welcome screen.
+ * The Client tagging onboarding (Figma `7321:288057` … `7412:296411`, the user's call). Two flows share the setup:
+ * New user onboarding starts on the Beta agreement and runs full page; Existing user (already on the dashboard) starts
+ * on Today's Brief locked behind a Set up banner (`locked`), then the intro popup (`intro`) and the same steps in a popup.
  * State lives here, outside the dashboard store, and is kept for the session only.
  */
 export type OnbFlow = 'new' | 'existing';
-export type OnbScreen = 'beta' | 'welcome' | 'services' | 'checkins' | 'sorting' | 'review' | 'setting-up' | 'done';
+export type OnbScreen = 'beta' | 'welcome' | 'locked' | 'intro' | 'services' | 'checkins' | 'sorting' | 'review' | 'setting-up' | 'done';
 
 export type ServiceKey = 'training' | 'nutrition' | 'both';
 export type CadenceKey = 'week' | '2weeks' | 'month' | 'async' | 'none';
@@ -65,7 +66,7 @@ export interface OnbState {
   reached: number;
 }
 
-const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'welcome' };
+const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'locked' };
 
 const fresh = (flow: OnbFlow): OnbState => ({
   flow,
@@ -105,6 +106,16 @@ export function useOnb(): OnbState {
     },
     () => state,
   );
+}
+
+/** Existing user before the setup is done: the dashboard shows, blurred under the Set up banner, and cannot be used. */
+export const isLocked = (s: Pick<OnbState, 'flow' | 'screen'>) => s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done';
+
+/** Existing user: the setup steps open as a popup over the locked dashboard. */
+export const inPopup = (s: Pick<OnbState, 'flow'>) => s.flow === 'existing';
+
+export function useSetupLocked(): boolean {
+  return isLocked(useOnb());
 }
 
 const SERVICE_NAME: Record<ServiceKey | 'selfserve', string> = {

@@ -1,9 +1,11 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import scanline from '../assets/figma/onb/recalc-scanline.svg';
+import ring from '../assets/figma/onb/setup-ring.svg';
+import spinner from '../assets/figma/onb/setup-spinner.svg';
 import { useStore } from '../state/store';
 import { startOlly } from './ollyOrb';
-import { AppHeader } from './parts';
+import { Stepper } from './parts';
 import { setOnb } from './state';
 
 /** Olly, the AI orb (`.olly`, 110 px), as on the Clients Tagging artifact's Recalculating screen. */
@@ -44,7 +46,7 @@ function RecalcArt() {
 
 const STAGES = [
   { at: 0, label: 'Reading your clients’ logs' },
-  { at: 0.15, label: 'Applying your client types' },
+  { at: 0.15, label: 'Applying your client groups' },
   { at: 0.35, label: 'Updating client statuses' },
   { at: 0.6, label: 'Writing AI assessments' },
   { at: 0.85, label: 'Building today’s to-dos' },
@@ -83,35 +85,52 @@ export function SettingUp() {
   const left = Math.max(1, Math.ceil((1 - p) * SETUP_MINUTES));
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
-      <AppHeader />
-      <div role="status" aria-live="polite" className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto bg-white px-8 pb-16">
-        <div className="flex w-[520px] max-w-full flex-col items-center text-center">
-          <RecalcArt />
-          <h2 className="mt-6 text-[24px] font-bold leading-[1.3] text-ink">Setting up your new dashboard</h2>
-          <p className="mt-3 max-w-[440px] text-[14px] leading-[1.6] text-ink-tertiary [text-wrap:balance]">
-            It’ll be ready soon. You can leave this page, we’ll notify you when it’s done.
-          </p>
-          <div className="mt-12 w-full">
-            <div className="flex items-baseline justify-between gap-4 text-[13px]">
+      {/* Figma `7413:316411`: the stepper stays on top with all three steps done. */}
+      <Stepper current={4} reached={3} />
+      <div role="status" aria-live="polite" className="flex min-h-0 flex-1 flex-col items-center gap-6 overflow-y-auto bg-white px-8 pb-16 pt-[110px]">
+        <RecalcArt />
+        <div className="flex w-[480px] flex-col items-center gap-2 text-center">
+          <h2 className="text-[26px] font-bold leading-[1.3] text-ink">Setting up your new dashboard</h2>
+          <p className="text-[14px] leading-[1.65] text-ink-tertiary">It’ll be ready soon. You can leave this page, we’ll notify you when it’s done.</p>
+        </div>
+        <div className="flex w-[520px] flex-col gap-7 rounded-xl border border-line bg-white px-4 py-5">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-4 text-[13px] leading-[1.5]">
               <span className="font-semibold text-ink">
                 Step {cur + 1} of {STAGES.length} · {STAGES[cur].label}…
               </span>
-              <span className="flex shrink-0 items-baseline gap-2">
-                <span className="text-ink-secondary">About {left} min left</span>
-                <span className="font-semibold tabular-nums text-ink">{pct}%</span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span className="text-ink-tertiary">About {left} min left</span>
+                <span className="font-bold tabular-nums text-ink">{pct}%</span>
               </span>
             </div>
-            <div className="tg-recalc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Setting up your new dashboard">
-              <span style={{ width: `${Math.max(2, p * 100)}%`, transition: 'none' }} />
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              aria-label="Setting up your new dashboard"
+              className="h-1.5 overflow-hidden rounded-[3px] bg-[#eef0f5]"
+            >
+              <span className="block h-full rounded-[3px] bg-brand" style={{ width: `${Math.max(2, p * 100)}%` }} />
             </div>
           </div>
-          <ol className="mt-8 flex w-full flex-col gap-3 text-left">
-            {STAGES.map((s, k) => (
-              <li key={s.label} className={`tg-recalc-step ${k < cur ? 'is-done' : k === cur ? 'is-cur' : ''}`}>
-                <span className="tg-recalc-dot">{k < cur ? <Check size={11} strokeWidth={3} /> : k === cur ? <span className="tg-spin" /> : null}</span>
-                {s.label}
-              </li>
-            ))}
+          <ol className="flex flex-col gap-3">
+            {STAGES.map((s, k) => {
+              const state = k < cur ? 'done' : k === cur ? 'cur' : 'todo';
+              return (
+                <li key={s.label} className="flex items-center gap-3 text-[13px] leading-[1.5]">
+                  {state === 'done' ? (
+                    <span className="flex size-[18px] items-center justify-center rounded-full bg-[#16a34a] text-white">
+                      <Check size={11} strokeWidth={3} />
+                    </span>
+                  ) : (
+                    <img src={state === 'cur' ? spinner : ring} alt="" width={18} height={18} className={state === 'cur' ? 'animate-spin [animation-duration:0.9s]' : ''} />
+                  )}
+                  <span className={state === 'cur' ? 'font-semibold text-ink' : state === 'done' ? 'text-ink-tertiary' : 'text-ink-muted'}>{s.label}</span>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>

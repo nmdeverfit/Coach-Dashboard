@@ -12,8 +12,9 @@ import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
 import { TAGGING_ONBOARDING } from './lib/flags';
-import { FlowsPanel, Onboarding } from './onboarding/Onboarding';
-import { useOnb } from './onboarding/state';
+import { BlurCover, IntroPopup, SetupBanner, useExistingPopup } from './onboarding/ExistingUser';
+import { FlowsPanel, Onboarding, OnboardingScreen } from './onboarding/Onboarding';
+import { isLocked, useOnb, useSetupLocked } from './onboarding/state';
 import { sideIsSidebar, useStore } from './state/store';
 
 const SLIDE_MS = 420;
@@ -43,11 +44,16 @@ export default function App() {
 
 /** The Client tagging onboarding artifact: the setup flow first, then the dashboard, with the flow picker on top. */
 function OnboardingApp() {
-  const { screen } = useOnb();
+  const onb = useOnb();
+  const popup = useExistingPopup();
   return (
     <>
-      {screen === 'done' ? (
-        <DashboardApp />
+      {onb.screen === 'done' || isLocked(onb) ? (
+        // Existing user: the dashboard, locked, with the intro or a setup step as a popup over it.
+        <>
+          <DashboardApp />
+          {popup === 'intro' ? <IntroPopup /> : popup ? <OnboardingScreen /> : null}
+        </>
       ) : (
         <>
           <Onboarding />
@@ -61,6 +67,8 @@ function OnboardingApp() {
 
 function DashboardApp() {
   const { state } = useStore();
+  // A build-time constant, so the hook is called on every render or on none.
+  const locked = TAGGING_ONBOARDING && useSetupLocked();
   return (
     <div className="h-full overflow-x-auto">
       {/* While the middle column is a sidebar (opened from a Client highlight) the page gives it 360 px on the right
@@ -76,11 +84,20 @@ function DashboardApp() {
               {state.weekOffset === 0 ? (
                 // With the highlights' sidebar open the rail narrows to the AI panel's 360 px and the brief takes the rest
                 // (the user's call).
-                <div className={`grid min-h-full ${sideIsSidebar(state) ? 'grid-cols-[minmax(0,1fr)_360px]' : 'grid-cols-2'}`}>
+                // Locked for setup (onboarding artifact, existing user), the brief takes two thirds as in Figma `7413:321772`, so
+                // the Set up banner fits.
+                <div
+                  className={`grid min-h-full ${
+                    sideIsSidebar(state) ? 'grid-cols-[minmax(0,1fr)_360px]' : locked ? 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'grid-cols-2'
+                  }`}
+                >
                   <div className="relative z-[1] bg-white shadow-column">
                     <TodayBrief />
                   </div>
-                  <RightRail />
+                  <div className="relative">
+                    <RightRail />
+                    {locked && <BlurCover />}
+                  </div>
                 </div>
               ) : (
                 // A past week has no to-do list (BL AC10.6): the group cards and highlights take the full width.
@@ -90,7 +107,18 @@ function DashboardApp() {
               )}
             </ViewLayer>
             <ViewLayer active={state.view === 'dashboard'} offset="100%">
-              <DashboardView />
+              {locked ? (
+                // The client list is out of reach too: frosted and held still, with the Set up banner on top.
+                <div className="relative h-full overflow-hidden">
+                  <DashboardView />
+                  <BlurCover />
+                  <div className="absolute inset-x-0 top-6 z-[21] mx-auto w-[797px]">
+                    <SetupBanner />
+                  </div>
+                </div>
+              ) : (
+                <DashboardView />
+              )}
             </ViewLayer>
           </div>
         </main>

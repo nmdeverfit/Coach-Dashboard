@@ -20,7 +20,10 @@ function TypeMenu({ types, current, onPick, onClose }: { types: ClientType[]; cu
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      // Esc closes the menu only, not the popup around it (that listens on window, after document).
+      e.stopPropagation();
+      onClose();
     };
     document.addEventListener('mousedown', down);
     document.addEventListener('keydown', key);

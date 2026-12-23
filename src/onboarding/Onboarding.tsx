@@ -8,8 +8,8 @@ import { SettingUp } from './SettingUp';
 import { CheckinsStep, ServicesStep, SortingScreen } from './SetupSteps';
 import { startFlow, useOnb, type OnbFlow } from './state';
 
-/** The onboarding screens, full page beside the main sidebar, until the dashboard opens. */
-export function Onboarding() {
+/** The current screen's body: a full page for the new user, a popup for the existing user. */
+export function OnboardingScreen() {
   const { screen } = useOnb();
   const body: Record<string, ReactNode> = {
     beta: <BetaAgreement />,
@@ -20,11 +20,17 @@ export function Onboarding() {
     review: <ReviewStep />,
     'setting-up': <SettingUp />,
   };
+  return <>{body[screen] ?? null}</>;
+}
+
+/** The onboarding screens, full page beside the main sidebar, until the dashboard opens. */
+export function Onboarding() {
+  const { screen } = useOnb();
   return (
     <div className="h-full overflow-x-auto">
       <div key={screen} className="flex h-full min-w-[1280px] animate-fade-in">
         <Sidebar />
-        {body[screen]}
+        <OnboardingScreen />
       </div>
     </div>
   );
@@ -32,7 +38,7 @@ export function Onboarding() {
 
 const FLOWS: { key: OnbFlow; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, setup', icon: <Sparkles size={16} /> },
-  { key: 'existing', title: 'Existing user', sub: 'Already in the beta: Welcome, setup', icon: <UserCheck size={16} /> },
+  { key: 'existing', title: 'Existing user', sub: 'Already on the dashboard: Set up banner, setup in a popup', icon: <UserCheck size={16} /> },
 ];
 
 /**
@@ -64,9 +70,10 @@ export function FlowsPanel() {
     selectTodo(null);
     selectClient(null);
     if (state.weekOffset !== 0) resetWeek();
-    // After the setup the dashboard opens where the Form to review artifact does.
-    setView('dashboard');
-    setDashboardTab('form_review');
+    // After the setup the new user's dashboard opens where the Form to review artifact does; the existing user is on
+    // Today's Brief, as drawn.
+    setView(flow === 'new' ? 'dashboard' : 'brief');
+    setDashboardTab(flow === 'new' ? 'form_review' : 'all');
     startFlow(flow);
   };
   if (hidden) {

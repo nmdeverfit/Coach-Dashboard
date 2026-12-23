@@ -15,7 +15,8 @@ import trainingBase from '../assets/figma/onb/training-base.svg';
 import trainingSmBase from '../assets/figma/onb/training-sm-base.svg';
 import trainingSmTop from '../assets/figma/onb/training-sm-top.svg';
 import trainingTop from '../assets/figma/onb/training-top.svg';
-import type { CadenceKey, ServiceKey } from './state';
+import { closeSetup, PopupShell } from './ExistingUser';
+import { inPopup, useOnb, type CadenceKey, type ServiceKey } from './state';
 
 const topActions = [
   { label: 'What’s new', icon: iconWhatsNew, width: 20, height: 20 },
@@ -44,9 +45,9 @@ export function AppHeader() {
 export const SETUP_STEPS = ['Services you provide', 'Check-ins', 'Review your list'] as const;
 
 /** The setup header (CG/Stepper step, Figma `7081:259169`): Done = brand dot with a tick, Current = brand ring. */
-export function Stepper({ current, reached, onGo }: { current: number; reached: number; onGo?: (step: number) => void }) {
+export function Stepper({ current, reached, onGo, popup }: { current: number; reached: number; onGo?: (step: number) => void; popup?: boolean }) {
   return (
-    <header className="relative z-[2] flex h-16 shrink-0 items-center justify-center gap-4 border-b border-line bg-white">
+    <header className={`relative z-[2] flex shrink-0 items-center justify-center gap-4 border-b border-line bg-white ${popup ? 'h-14 rounded-t-2xl' : 'h-16'}`}>
       {SETUP_STEPS.map((label, i) => {
         const n = i + 1;
         const state = n < current ? 'done' : n === current ? 'current' : 'upcoming';
@@ -184,8 +185,23 @@ export function PrimaryButton({ children, onClick, disabled, width }: { children
   );
 }
 
-/** The setup screens' frame: stepper on top, then the white card on Background/Secondary with 160 px sides. */
+/**
+ * The setup screens' frame: stepper on top, then the white card on Background/Secondary with 160 px sides. For the
+ * existing user the same steps sit in a 1024 × 800 popup over the locked dashboard (Figma `7412:304642`), with a 56 px
+ * stepper and the round close at the corner.
+ */
 export function SetupFrame({ step, reached, onGo, children }: { step: number; reached: number; onGo?: (n: number) => void; children: ReactNode }) {
+  const s = useOnb();
+  if (inPopup(s)) {
+    return (
+      <PopupShell width={1024} height={800} label="Set up your dashboard" onClose={closeSetup} className="rounded-2xl rounded-tr-none">
+        <Stepper current={step} reached={reached} onGo={onGo} popup />
+        <div data-popup className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-2xl">
+          {children}
+        </div>
+      </PopupShell>
+    );
+  }
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
       <Stepper current={step} reached={reached} onGo={onGo} />
@@ -198,8 +214,9 @@ export function SetupFrame({ step, reached, onGo, children }: { step: number; re
 
 /** The card's footer: a note on the left, buttons on the right. */
 export function SetupFooter({ note, children }: { note?: ReactNode; children: ReactNode }) {
+  const popup = inPopup(useOnb());
   return (
-    <div className="flex shrink-0 items-center justify-end gap-4 border-t border-line bg-white px-10 pb-5 pt-4">
+    <div className={`flex shrink-0 items-center justify-end gap-4 border-t border-line bg-white ${popup ? 'px-[30px] pb-6 pt-4' : 'px-10 pb-5 pt-4'}`}>
       <div className="min-w-0 flex-1 text-[13px] leading-[1.5] text-ink">{note}</div>
       <div className="flex items-center gap-2">{children}</div>
     </div>

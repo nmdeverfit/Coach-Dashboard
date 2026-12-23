@@ -6,7 +6,8 @@ import chevronDown20 from '../assets/figma/onb/chevron-down-20.svg';
 import chevronUp16 from '../assets/figma/onb/chevron-up-16.svg';
 import chevronUp20 from '../assets/figma/onb/chevron-up-20.svg';
 import { PrimaryButton, SecondaryButton, SelfServeIcon, ServiceIcons, SetupFooter, SetupFrame, Stepper } from './parts';
-import { CADENCES, clientTypes, runSort, SERVICES, setOnb, useOnb, type CadenceKey, type ServiceKey } from './state';
+import { SortingPopup } from './ExistingUser';
+import { CADENCES, clientTypes, inPopup, runSort, SERVICES, setOnb, useOnb, type CadenceKey, type ServiceKey } from './state';
 
 /** The stepper's jump back to a step already reached. */
 export function goStep(n: number) {
@@ -149,7 +150,7 @@ export function ServicesStep() {
         </div>
       </div>
       <SetupFooter>
-        <SecondaryButton onClick={() => setOnb({ screen: 'welcome' })}>Cancel</SecondaryButton>
+        <SecondaryButton onClick={() => setOnb({ screen: inPopup(s) ? 'locked' : 'welcome' })}>Cancel</SecondaryButton>
         <PrimaryButton
           width={160}
           disabled={s.services.length === 0}
@@ -278,6 +279,7 @@ export function SortingScreen() {
     const t = window.setTimeout(() => setOnb((p) => ({ screen: 'review', reached: Math.max(p.reached, 3) })), SORTING_MS);
     return () => window.clearTimeout(t);
   }, []);
+  if (inPopup(s)) return <SortingPopup />;
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
       <Stepper current={3} reached={Math.max(s.reached, 3)} />
