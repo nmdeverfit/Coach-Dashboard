@@ -11,7 +11,7 @@ import type { Assessment } from '../lib/checkin';
 import type { ClientTabKey } from '../components/drawer/ClientTabs';
 import type { DashboardTab } from '../lib/dashboard';
 import { MIN_WEEK_OFFSET, seededReview } from '../lib/week';
-import { START_ON_FORMS } from '../lib/flags';
+import { START_ON_FORMS, TAGGING_ONBOARDING } from '../lib/flags';
 import { todoDetails } from '../data/details';
 import { formKey, respondForms } from '../lib/todos';
 
@@ -215,9 +215,10 @@ type Action =
 
 const initialState: State = {
   todos: seedTodos,
-  view: START_ON_FORMS ? 'dashboard' : 'brief',
+  // The onboarding artifact lands on Today's Brief after its setup (the user's call).
+  view: START_ON_FORMS && !TAGGING_ONBOARDING ? 'dashboard' : 'brief',
   weekOffset: 0,
-  dashboardTab: START_ON_FORMS ? 'form_review' : 'all',
+  dashboardTab: START_ON_FORMS && !TAGGING_ONBOARDING ? 'form_review' : 'all',
   toast: null,
   toastSeq: 0,
   selectedTodoId: null,

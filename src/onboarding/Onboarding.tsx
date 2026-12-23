@@ -70,10 +70,9 @@ export function FlowsPanel() {
     selectTodo(null);
     selectClient(null);
     if (state.weekOffset !== 0) resetWeek();
-    // After the setup the new user's dashboard opens where the Form to review artifact does; the existing user is on
-    // Today's Brief, as drawn.
-    setView(flow === 'new' ? 'dashboard' : 'brief');
-    setDashboardTab(flow === 'new' ? 'form_review' : 'all');
+    // Both flows land on Today's Brief once the setup is done (the user's call).
+    setView('brief');
+    setDashboardTab('all');
     startFlow(flow);
   };
   if (hidden) {

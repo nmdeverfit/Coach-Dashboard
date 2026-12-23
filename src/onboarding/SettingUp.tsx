@@ -61,9 +61,11 @@ const DEMO_MS = 12000;
  * tick off as the bar fills, then the dashboard opens with a toast.
  */
 export function SettingUp() {
-  const { showToast } = useStore();
+  const { showToast, setView } = useStore();
   const toast = useRef(showToast);
   toast.current = showToast;
+  const view = useRef(setView);
+  view.current = setView;
   const [p, setP] = useState(0);
   useEffect(() => {
     const t0 = performance.now();
@@ -73,6 +75,8 @@ export function SettingUp() {
       setP(k);
       if (k < 1) raf = requestAnimationFrame(tick);
       else {
+        // Done: Today's Brief, whichever view the coach was on (the user's call).
+        view.current('brief');
         setOnb({ screen: 'done', refreshedAt: Date.now(), bannerClosed: false, redo: null });
         toast.current('Your new dashboard is ready');
       }

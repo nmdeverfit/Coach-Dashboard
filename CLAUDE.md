@@ -49,7 +49,7 @@ the same change.
   and ticks it green; "Wrong type? Choose another" moves a client, with a toast) → Setting up your new dashboard (the
   Clients Tagging artifact's Recalculating screen, recovered from its published bundle: Olly in `ollyOrb.ts`, CSS
   `tg-rart` / `tg-recalc-*` / `.olly` in `index.css`; 12 s; redrawn to Figma `7413:316411`: the stepper on top with all
-  three steps done, the bar and steps in a bordered card) → the dashboard on Form to review with a toast. Existing user
+  three steps done, the bar and steps in a bordered card) → Today's Brief with a toast (the user's call; it used to open the dashboard on Form to review). Existing user
   (already on the dashboard, the user's call): the intro popup over Today's Brief is the first screen (`IntroPopup`,
   `7412:300782`, the motion `public/media/setup-intro.mp4`, Start) and has no close, so the dashboard stays out of
   reach until the setup is done (the Set up banner `7413:321772` was dropped, the user's call); then the same steps in a
