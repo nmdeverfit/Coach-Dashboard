@@ -150,7 +150,7 @@ export function ServicesStep() {
         </div>
       </div>
       <SetupFooter>
-        <SecondaryButton onClick={() => setOnb({ screen: inPopup(s) ? 'locked' : 'welcome' })}>Cancel</SecondaryButton>
+        <SecondaryButton onClick={() => setOnb({ screen: inPopup(s) ? 'intro' : 'welcome' })}>Cancel</SecondaryButton>
         <PrimaryButton
           width={160}
           // Both questions need an answer: at least one service, and Yes or No on self-serve (nothing is picked up front).

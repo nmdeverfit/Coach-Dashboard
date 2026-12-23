@@ -12,9 +12,6 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { CountChip } from './CountChip';
 import { TodoGroupCard } from './TodoGroupCard';
 import { TodoRow } from './TodoRow';
-import { TAGGING_ONBOARDING } from '../lib/flags';
-import { BlurCover, SetupBanner } from '../onboarding/ExistingUser';
-import { useSetupLocked } from '../onboarding/state';
 
 /** Rows shown before "Show N more" (brief: INITIAL_ROWS = 7). */
 const INITIAL_ROWS = 7;
@@ -191,8 +188,6 @@ type PendingDismiss = { kind: 'one'; todo: Todo } | { kind: 'all'; count: number
 
 export function TodayBrief() {
   const store = useStore();
-  // A build-time constant, so the hook is called on every render or on none.
-  const locked = TAGGING_ONBOARDING && useSetupLocked();
   const { state, openSuggestedCount, toggleComplete, dismiss, dismissAllPrevious, selectTodo } = store;
   const suggestedList = useRef<HTMLUListElement>(null);
   const previousList = useRef<HTMLUListElement>(null);
@@ -262,15 +257,6 @@ export function TodayBrief() {
           </div>
         </div>
 
-        {/* Onboarding artifact, existing user: the Set up banner under the headline; everything below it is frosted and
-            out of reach until the setup is done (Figma `7413:321772`). */}
-        {locked && (
-          <div className="px-[60px]">
-            <SetupBanner />
-          </div>
-        )}
-        <div className={locked ? 'relative flex flex-col gap-5' : 'contents'}>
-        {locked && <BlurCover />}
         <div className="flex flex-col gap-3 px-[60px] pb-5">
           <SectionTitle title="Suggested to-dos" count={store.suggested.length} />
           {suggested.length > 0 ? (
@@ -312,7 +298,6 @@ export function TodayBrief() {
             </ul>
           </div>
         )}
-        </div>
       </div>
 
       {pending && (

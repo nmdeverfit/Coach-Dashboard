@@ -11,10 +11,8 @@ import nutritionTop from '../assets/figma/onb/nutrition-top.svg';
 import selfServeBase from '../assets/figma/onb/selfserve-base.svg';
 import selfServeTop from '../assets/figma/onb/selfserve-top.svg';
 import stepDone from '../assets/figma/onb/step-done.svg';
-import trainingBase from '../assets/figma/onb/training-base.svg';
-import trainingSmBase from '../assets/figma/onb/training-sm-base.svg';
-import trainingSmTop from '../assets/figma/onb/training-sm-top.svg';
-import trainingTop from '../assets/figma/onb/training-top.svg';
+import trainingBase from '../assets/figma/onb/training-group-base.svg';
+import trainingTop from '../assets/figma/onb/training-group-top.svg';
 import { closeSetup, PopupShell } from './ExistingUser';
 import { inPopup, useOnb, type CadenceKey, type ServiceKey } from './state';
 
@@ -84,22 +82,23 @@ export function Stepper({ current, reached, onGo, popup }: { current: number; re
   );
 }
 
-/** Training (`6021:182096`) and Nutrition (`7081:258973`) service icons, two layers each, at the 32 px (step 1) or 24 px (step 2) slot. */
+/**
+ * Training (CG/Group icon `7081:258971`: a 24 px box with 19.6 px layers in the 32 px slot; 0.75 of that in step 2's
+ * 24 px slot) and Nutrition (`7081:258973`) service icons, two layers each.
+ */
 export function ServiceIcon({ kind, size }: { kind: 'training' | 'nutrition'; size: 'lg' | 'sm' }) {
   if (kind === 'training') {
-    const box = size === 'lg' ? 30 : 22.5;
-    const layer = size === 'lg' ? 32.727 : 18.409;
-    const [base, top] = size === 'lg' ? [trainingBase, trainingTop] : [trainingSmBase, trainingSmTop];
+    const k = size === 'lg' ? 1 : 0.75;
     return (
       <span className={`relative block shrink-0 overflow-hidden ${size === 'lg' ? 'size-8' : 'size-6'}`}>
-        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: box, height: box }}>
-          {[base, top].map((src) => (
+        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: 24 * k, height: 24 * k }}>
+          {[trainingBase, trainingTop].map((src) => (
             <img
               key={src}
               src={src}
               alt=""
               className="absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
-              style={{ width: layer, height: layer, left: size === 'sm' ? 'calc(50% - 0.25px)' : undefined, top: size === 'sm' ? 'calc(50% - 0.25px)' : undefined }}
+              style={{ width: 19.636 * k, height: 19.636 * k }}
             />
           ))}
         </span>
@@ -118,12 +117,12 @@ export function ServiceIcon({ kind, size }: { kind: 'training' | 'nutrition'; si
   );
 }
 
-/** A service's icons: Training & Nutrition shows the Nutrition icon then the Training one, as drawn. */
+/** A service's icons: Training & Nutrition shows the Training icon, then the Nutrition one (the user's call). */
 export function ServiceIcons({ service, size }: { service: ServiceKey; size: 'lg' | 'sm' }) {
   return (
     <span className="flex shrink-0 items-start">
-      {service !== 'training' && <ServiceIcon kind="nutrition" size={size} />}
       {service !== 'nutrition' && <ServiceIcon kind="training" size={size} />}
+      {service !== 'training' && <ServiceIcon kind="nutrition" size={size} />}
     </span>
   );
 }
@@ -187,7 +186,7 @@ export function PrimaryButton({ children, onClick, disabled, width }: { children
 
 /**
  * The setup screens' frame: stepper on top, then the white card on Background/Secondary with 160 px sides. For the
- * existing user the same steps sit in a 1024 × 800 popup over the locked dashboard (Figma `7412:304642`), with a 56 px
+ * existing user the same steps sit in a 1024 × 800 popup over the dashboard (Figma `7412:304642`), with a 56 px
  * stepper and the round close at the corner.
  */
 export function SetupFrame({ step, reached, onGo, children }: { step: number; reached: number; onGo?: (n: number) => void; children: ReactNode }) {

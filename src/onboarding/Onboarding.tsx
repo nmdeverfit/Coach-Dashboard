@@ -38,7 +38,7 @@ export function Onboarding() {
 
 const FLOWS: { key: OnbFlow; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, setup', icon: <Sparkles size={16} /> },
-  { key: 'existing', title: 'Existing user', sub: 'Already on the dashboard: Set up banner, setup in a popup', icon: <UserCheck size={16} /> },
+  { key: 'existing', title: 'Existing user', sub: 'Already on the dashboard: the setup in popups', icon: <UserCheck size={16} /> },
 ];
 
 /**
