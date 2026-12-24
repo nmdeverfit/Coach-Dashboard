@@ -134,7 +134,8 @@ the same change.
   weekday for the first three, Not set yet after Skip for now; `sched` in the onboarding state, null until saved). Clients
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
-  lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user runs Beta agreement → setup → Setting up
+  lg-* styles are copied into `lg.css` and injected by `V2Styles`. The Flows panel lists each flow by icon and name only
+  (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
   the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with the
   page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
@@ -163,13 +164,14 @@ the same change.
   width), nobody ticked to start (the user's call), Cancel (existing
   user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
   for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a quiet "← Back" text button above the
-  title (no Back in the footer), one bordered section headed by the chosen clients (avatar stack, "{N} clients", "View" as
-  black underlined text opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
+  title (no Back in the footer), one bordered section headed by the chosen clients still on the shared choice (avatar stack, "{N} clients", dropping by one
+  for each client changed below, the user's call; "View" as black underlined text opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
   beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
   the same choice) (they apply to the
   clients picked in step 1), Different for some clients behind a `Switch` (on: a full-width search + a row per client with its own check-in and
   day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
-  card per schedule, the number of clients (semibold) and the check-in on two lines, each showing an underlined View on
+  card per schedule, who it covers (`PeopleLine`, the user's call: one client's avatar and name; two or three stacked
+  avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines, each showing an underlined View on
   hover (the popup's list scrolls; it must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec) in the app's warning popup
   (`ConfirmDialog`, as Dismiss uses): "Skip for now", one line of body ("All {N} clients you picked get a daily status, AI

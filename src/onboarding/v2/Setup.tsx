@@ -366,6 +366,26 @@ function AvatarStack({ people, max = 5 }: { people: Client[]; max?: number }) {
 }
 
 /**
+ * Who a summary card covers (the user's call, 24 Dec): one client by avatar and full name; two or three by stacked avatars
+ * and first names ("Aima, Ali and Anabella"); more by stacked avatars and the count.
+ */
+function PeopleLine({ people }: { people: Client[] }) {
+  const first = (c: Client) => c.name.split(' ')[0];
+  const label =
+    people.length === 1
+      ? people[0].name
+      : people.length <= 3
+        ? `${people.slice(0, -1).map(first).join(', ')} and ${first(people[people.length - 1])}`
+        : plural(people.length, 'client', 'clients');
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      {people.length === 1 ? <Avatar name={people[0].name} src={people[0].avatar} size={24} /> : <AvatarStack people={people} max={3} />}
+      <span className="truncate text-[13px] font-semibold leading-[1.5] text-ink">{label}</span>
+    </span>
+  );
+}
+
+/**
  * Step 2, Set check-ins, in the setup page (no frame; the user's call, 24 Dec): a quiet ← Back above the title, one section
  * for the check-ins and the day (they apply to the clients picked in step 1), Different for some clients behind a switch
  * (on: a row per client with its own check-in and day; off again: back to the one choice), and the Your dashboard summary
@@ -375,7 +395,10 @@ function AvatarStack({ people, max = 5 }: { people: Client[]; max?: number }) {
 function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft; setD: Dispatch<SetStateAction<Draft>>; onBack: () => void }) {
   const [viewing, setViewing] = useState<{ title: string; people: Client[] } | null>(null);
   const upd = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
-  const nCustom = picked.filter((c) => (d.custom[c.id] && d.custom[c.id] !== d.def) || (d.customDay[c.id] && d.customDay[c.id] !== d.dayDef)).length;
+  const isCustom = (c: Client) => !!((d.custom[c.id] && d.custom[c.id] !== d.def) || (d.customDay[c.id] && d.customDay[c.id] !== d.dayDef));
+  const nCustom = picked.filter(isCustom).length;
+  // The section's header counts the clients still on the shared choice: one changed below leaves it (the user's call).
+  const onShared = picked.filter((c) => !isCustom(c));
   const setDef = (k: Draft['def']) => upd({ def: k, custom: Object.fromEntries(Object.entries(d.custom).filter(([, v]) => v !== k)) });
   const setDayDef = (k: Day) => upd({ dayDef: k, customDay: Object.fromEntries(Object.entries(d.customDay).filter(([, v]) => v !== k)) });
   const groups = groupsOf(picked, d);
@@ -407,13 +430,14 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           <section className="rounded-lg border border-line">
             {/* Who this applies to: the clients chosen in step 1. */}
             <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
-              <AvatarStack people={picked} />
-              <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.5] text-ink">{plural(picked.length, 'client', 'clients')}</span>
+              <AvatarStack people={onShared} />
+              <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.5] text-ink">{plural(onShared.length, 'client', 'clients')}</span>
               <button
                 type="button"
-                onClick={() => setViewing({ title: 'Clients you chose', people: picked })}
+                disabled={!onShared.length}
+                onClick={() => setViewing({ title: nCustom ? 'Clients on this check-in' : 'Clients you chose', people: onShared })}
                 aria-label="View clients"
-                className="shrink-0 text-[13px] font-semibold leading-[1.5] text-ink underline underline-offset-2 hover:opacity-70"
+                className="shrink-0 text-[13px] font-semibold leading-[1.5] text-ink underline underline-offset-2 hover:opacity-70 disabled:invisible"
               >
                 View
               </button>
@@ -531,8 +555,8 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           <ol className="flex flex-col gap-2">
             {groups.map((g) => (
               <li key={g.key} className="group flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2.5">
-                <span className="flex min-w-0 flex-1 flex-col whitespace-nowrap">
-                  <span className="truncate text-[13px] font-semibold leading-[1.5] text-ink">{plural(g.people.length, 'client', 'clients')}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap">
+                  <PeopleLine people={g.people} />
                   <span className="truncate text-[12px] leading-[1.5] text-ink-tertiary">{g.key}</span>
                 </span>
                 {/* View shows on the line's hover (or keyboard focus): that schedule's clients. */}

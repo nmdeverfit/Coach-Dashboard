@@ -199,7 +199,7 @@ export function FlowsPanel() {
             {TAGGING_V2 ? 'Client tagging v2' : 'Client tagging'}
             <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">{FLOWS.length}</span>
           </h2>
-          <p className="mt-0.5 text-[12px] leading-[1.5] text-ink-secondary">Pick a flow; it starts from its first screen.</p>
+          {!TAGGING_V2 && <p className="mt-0.5 text-[12px] leading-[1.5] text-ink-secondary">Pick a flow; it starts from its first screen.</p>}
         </div>
         <div className="-mr-1 -mt-0.5 flex items-center">
           {hide(false)}
@@ -230,11 +230,12 @@ export function FlowsPanel() {
                 ? onb.newFlow === f.key
                 : onb.flow === f.key && !onb.editFlow && !onb.newFlow && !onb.clientTypeFlow && !onb.marksFlow && !onb.v2Flow && onb.screen !== 'done';
           return (
-            <li key={f.key} className="flex items-center gap-2.5 py-2.5">
+            <li key={f.key} className={`flex items-center gap-2.5 ${TAGGING_V2 ? 'py-2' : 'py-2.5'}`}>
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">{f.icon}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-semibold leading-[1.5]">{f.title}</span>
-                <span className="block text-[12px] leading-[1.5] text-ink-secondary">{f.sub}</span>
+                {/* Client tagging v2 lists the flows by name alone (the user's call, 24 Dec). */}
+                {!TAGGING_V2 && <span className="block text-[12px] leading-[1.5] text-ink-secondary">{f.sub}</span>}
               </span>
               <button
                 type="button"
