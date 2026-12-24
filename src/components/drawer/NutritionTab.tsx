@@ -307,9 +307,13 @@ export function NutritionTab({ log, summary }: { log: NutritionLog; summary: Nut
   // "Not logged", and the summary rows say so (Spec 4 AC2.4, AC10.5).
   return (
     <div className="flex w-full flex-col gap-[15px]">
-      {/* The classic one-week Meal Log in place of the ring and the two-week grid, for now (`CLASSIC_LOGS`). */}
+      {/* The classic one-week Meal Log in place of the two-week grid, for now (`CLASSIC_LOGS`). */}
       {CLASSIC_LOGS ? (
-        <ClassicMealLog log={log} summary={summary} />
+        // Macro AVG stays (the user's call, 24 Dec); only the two-week grid gives way to the classic Meal Log.
+        <>
+          <MacroCard summary={summary} />
+          <ClassicMealLog log={log} summary={summary} />
+        </>
       ) : (
         <>
           <MacroCard summary={summary} />

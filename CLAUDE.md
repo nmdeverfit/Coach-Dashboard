@@ -138,7 +138,8 @@ the same change.
   in place of the status, no status dot, no activity line, and Send message as their only action; on the client detail page
   a Not tracked client has no status, no AI assessment, and only Send message in the title row and the pinned footer; the
   user's call, 24 Dec). The reference's
-  lg-* styles are copied into `lg.css` and injected by `V2Styles`. The Flows panel lists each flow by icon and name only
+  lg-* styles are copied into `lg.css` and injected by `V2Styles`; its check-in chips (`lg-cad`) are one neutral grey, not a
+  colour per schedule, and plain text inside the client page's pill (the user's call, 24 Dec). The Flows panel lists each flow by icon and name only
   (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
   the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
@@ -380,8 +381,8 @@ the same change.
   layout, and only × or Esc close it. Sending never completes
   a to-do (AC2.2).
 - `src/components/drawer/ClassicLogs.tsx` (Client tagging v2 only, `CLASSIC_LOGS` in `lib/flags.ts`; the user's call, 24 Dec,
-  "for now"): the classic Meal Log (Figma `7497:421722`) and Session log (`7497:421781`) in place of the calorie ring, the
-  two-week Meal Log grid and the two-week session log, on the client detail page and every panel that shows those tabs.
+  "for now"): the classic Meal Log (Figma `7497:421722`) and Session log (`7497:421781`) in place of the two-week Meal Log grid
+  and the two-week session log (the Macro AVG card with its calorie ring stays above the Meal Log, the user's call), on the client detail page and every panel that shows those tabs.
   One week of 28 px day ticks, Mon to Sun, for the last finished week (the nutrition summary's window, the 7 days before
   today): meals, a green check on a logged day, "–" otherwise; training, check = completed, progress = partly done, "–" on
   white = missed, the rest icon = rest day, "–" on grey = not assigned or paused. Rows: Avg meal logged per day (per logged

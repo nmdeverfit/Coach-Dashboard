@@ -61,11 +61,8 @@
 .lg-sum b{font-size:14px}
 .lg-sum ol{display:flex;flex-direction:column;gap:8px;list-style:decimal;padding-left:18px;color:#202353;line-height:1.45}
 .lg-sum p{color:#6b7280;line-height:1.5}
-.lg-cad{display:inline-flex;align-items:center;height:22px;flex-shrink:0;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;letter-spacing:0}
-.lg-cad.is-week{background:#e0e9ff;color:#1d47d6}
-.lg-cad.is-2weeks{background:#ede4ff;color:#6a3fd1}
-.lg-cad.is-month{background:#fff0d6;color:#a35a00}
-.lg-cad.is-none{background:#eceef3;color:#4b5563}
+.lg-cad{display:inline-flex;align-items:center;height:22px;flex-shrink:0;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;letter-spacing:0;background:#f0f1f4;color:#4b5563}
+/* Check-in chips carry no colour per schedule (the user's call, 24 Dec: it read as noise); one neutral grey for all. */
 .lg-rot{transform:rotate(180deg)}
 .lg-clist{display:flex;flex-direction:column;border:1px solid #e9e9ee;border-radius:12px}
 .lg-crow{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #f0f1f4}
@@ -159,7 +156,6 @@
 .lg-fold-body{display:flex;flex-direction:column;gap:10px;padding:0 16px 16px}
 .lg-sum ol{list-style:none;padding-left:0}
 .lg-pill.is-added{background:#dcfae6;color:#067647}
-.lg-cad.is-daily{background:#fff0d6;color:#a35a00}
 .lg-meta b{color:#202353}
 .lg-meta.is-row{flex:0 0 auto}
 .lg-grow{flex:1}
@@ -172,7 +168,8 @@
 .lg-newcard .lg-sel{height:32px}
 .lg-newcard.is-remind{border-color:#fde3c3;background:#fffaf3}
 .lg-newcard-txt.is-normal{font-weight:400;line-height:1.5;color:#4b5563}
-.lg-ctype-btn .lg-cad{height:20px}
+/* Inside the client page's pill the schedule is plain text: no chip in a chip. */
+.lg-ctype-btn .lg-cad{height:20px;padding:0;background:none;color:#202353}
 .lg-pop-hint{font-size:12px;line-height:1.5;color:#6b7280}
 .lg-pop-confirm{display:flex;flex-direction:column;gap:6px;border:1px solid #fecaca;border-radius:10px;background:#fff5f5;padding:10px 12px;font-size:12px;line-height:1.5;color:#4b5563}
 .lg-pop-confirm b{font-size:13px;color:#202353}
