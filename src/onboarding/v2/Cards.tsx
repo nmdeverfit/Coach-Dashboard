@@ -40,7 +40,9 @@ export function NewClientCard() {
         ))}
       </span>
       <span className="lg-newcard-txt">
-        {one ? `${one.name} joined today. Add ${one.firstName} to your dashboard?` : `${people.length} new clients joined today. Add them to your dashboard?`}
+        {one
+          ? `${one.name} joined today. Add ${one.firstName} to your dashboard?`
+          : `${people.length} new clients joined today. Add them to your dashboard?`}
       </span>
       {one && (
         <CadSelect
@@ -80,21 +82,24 @@ export function RemindCard() {
         <b className="text-[14px] font-semibold text-ink">Check in with the right clients on the right day</b>
         <span className="text-[13px] text-ink-tertiary">Set how often and on which day. Until then, every client is assessed daily.</span>
       </span>
-      <button type="button" className="lg-btn is-primary is-sm shrink-0" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
-        Set check-ins
-      </button>
-      <button
-        type="button"
-        aria-label="Close"
-        title="Close"
-        className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-tertiary hover:bg-brand/10 hover:text-ink"
-        onClick={() => {
-          setOnb({ remindHidden: true });
-          showToast('We’ll ask again in tomorrow’s Brief.');
-        }}
-      >
-        <X size={16} aria-hidden />
-      </button>
+      {/* The button and × sit close together (the user's call): one group, 4 px apart. */}
+      <div className="flex shrink-0 items-center gap-1">
+        <button type="button" className="lg-btn is-primary is-sm shrink-0" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
+          Set check-ins
+        </button>
+        <button
+          type="button"
+          aria-label="Close"
+          title="Close"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-tertiary hover:bg-brand/10 hover:text-ink"
+          onClick={() => {
+            setOnb({ remindHidden: true });
+            showToast('We’ll ask again in tomorrow’s Brief.');
+          }}
+        >
+          <X size={16} aria-hidden />
+        </button>
+      </div>
     </section>
   );
 }
@@ -104,7 +109,9 @@ export function UntrackedNote() {
   return (
     <div className="lg-untracked">
       <Info size={16} aria-hidden />
-      <span>Clients you didn’t pick or removed. No status, AI assessment or to-dos. Add a client to start tracking from the next refresh.</span>
+      <span>
+        Clients you didn’t pick or removed. No status, AI assessment or to-dos. Add a client to start tracking from the next refresh.
+      </span>
       <button type="button" className="lg-btn is-sm" onClick={() => setOnb({ v2Dialog: 'manage-add' })}>
         Add clients
       </button>

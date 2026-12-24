@@ -177,7 +177,7 @@ the same change.
   Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
   Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec: the
   new-client card's brand tint and edge, the title "Check in with the right clients on the right day", "Set how often and on which day.
-  Until then, every client is assessed daily.", Set check-ins, and an × in place of Not now, which still
+  Until then, every client is assessed daily.", Set check-ins, and an × in place of Not now (4 px from the button), which still
   toasts "We’ll ask again in tomorrow’s Brief.") and `CheckinsDialog`; Dashboard refreshed is
   the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts "Dashboard refreshed."
   (`refreshWith`). The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
