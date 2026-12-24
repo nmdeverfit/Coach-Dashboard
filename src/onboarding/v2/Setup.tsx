@@ -328,7 +328,7 @@ function ClientsDialog({ title, people, onClose }: { title: string; people: Clie
         <div className="lg-body flex flex-col gap-3 px-7 pb-6 pt-5 [&>.lg-search]:flex-none">
           {people.length > 8 && <SearchBox value={q} onChange={setQ} />}
           {list.length ? (
-            <ul className="overflow-hidden rounded-lg border border-line">
+            <ul className="shrink-0 overflow-hidden rounded-lg border border-line">
               {list.map((c, i) => (
                 <li key={c.id} className={`flex items-center gap-3 px-4 py-2 ${i ? 'border-t border-line' : ''}`}>
                   <Avatar name={c.name} src={c.avatar} size={28} />
@@ -489,17 +489,21 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
               />
             </div>
             {d.open && (
-              <div className="flex flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:flex-none">
+              <div className="flex flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:max-w-none [&>.lg-search]:flex-none">
                 <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
-                <div className="lg-clist is-sched">
+                {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. */}
+                <div className="max-h-[300px] overflow-y-auto rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
                   {rows.length ? (
-                    rows.map((c) => {
+                    rows.map((c, i) => {
                       const v = effCad(d, c.id);
                       return (
-                        <div key={c.id} className="lg-crow">
-                          <span className="lg-crow-who">
+                        <div
+                          key={c.id}
+                          className={`grid grid-cols-[minmax(0,1fr)_146px_88px] items-center gap-2 px-3 py-2 ${i ? 'border-t border-line' : ''}`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
                             <Avatar name={c.name} src={c.avatar} size={28} />
-                            <b>{c.name}</b>
+                            <span className="truncate text-[13px] font-semibold leading-[1.5] text-ink">{c.name}</span>
                           </span>
                           <CadSelect value={v} changed={v !== d.def} onChange={(k) => k && upd({ custom: { ...d.custom, [c.id]: k } })} />
                           <DaySelect
