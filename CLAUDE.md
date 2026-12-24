@@ -157,7 +157,7 @@ the same change.
   beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
   the same choice) (they apply to the
   clients picked in step 1), Different for some clients behind a `Switch` (on: a full-width search + a row per client with its own check-in and
-  day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px, the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
+  day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, the number of clients (semibold) and the check-in on two lines, each showing an underlined View on
   hover (the popup's list scrolls; it must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec) in the app's warning popup

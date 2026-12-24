@@ -499,7 +499,7 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                       return (
                         <div
                           key={c.id}
-                          className={`grid grid-cols-[minmax(0,1fr)_146px_88px] items-center gap-2 px-3 py-2 ${i ? 'border-t border-line' : ''}`}
+                          className={`grid grid-cols-[minmax(0,1fr)_146px_88px] items-center gap-2 px-4 py-2 ${i ? 'border-t border-line' : ''}`}
                         >
                           <span className="flex min-w-0 items-center gap-2.5">
                             <Avatar name={c.name} src={c.avatar} size={28} />

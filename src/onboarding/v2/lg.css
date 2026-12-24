@@ -1,4 +1,4 @@
-/* Client tagging v2: the Client Types v2 artifact's "Pick clients (23 Dec)" styles (lg-*), as published there. Injected only by the v2 build (`V2Styles`). */
+/* Client tagging v2 (selects use a drawn chevron 10 px from the right edge, the user's call): the Client Types v2 artifact's "Pick clients (23 Dec)" styles (lg-*), as published there. Injected only by the v2 build (`V2Styles`). */
 .lg-scrim{position:fixed;inset:0;z-index:52;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:32px;animation:fade-in .15s ease-out}
 .lg-dialog{position:relative;display:flex;flex-direction:column;width:1040px;max-width:100%;height:min(760px,100%);border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(32,35,83,.2);overflow:hidden;font-family:Open Sans,system-ui,sans-serif;color:#202353}
 .lg-dialog.is-small{width:560px;height:auto}
@@ -134,10 +134,10 @@
 .lg-crow-sched{display:flex;gap:8px}
 .lg-clist.is-sched{max-height:250px;overflow:auto}
 .lg-clist.is-sched .lg-crow{display:grid;grid-template-columns:minmax(0,1fr) 170px 92px;align-items:center;gap:10px}
-.lg-sel{height:34px;min-width:0;padding:0 8px;border:1px solid #dfe0e5;border-radius:8px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#202353;cursor:pointer}
+.lg-sel{height:34px;min-width:0;padding:0 30px 0 10px;border:1px solid #dfe0e5;border-radius:8px;background-color:#fff;font:inherit;font-size:13px;font-weight:600;color:#202353;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px 12px;text-overflow:ellipsis}
 .lg-sel:focus{outline:0;border-color:#184eff}
-.lg-sel.is-changed{border-color:#184eff;background:#f3f6ff}
-.lg-sel:disabled{cursor:not-allowed;background:#f7f8fa;color:#9ca3af}
+.lg-sel.is-changed{border-color:#184eff;background-color:#f3f6ff}
+.lg-sel:disabled{cursor:not-allowed;background-color:#f7f8fa;color:#9ca3af}
 .lg-sel.is-day{width:88px}
 .lg-crow-sched .lg-sel:not(.is-day){flex:1}
 .lg-x.is-sm{width:28px;height:28px;margin-left:auto}
