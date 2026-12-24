@@ -179,7 +179,8 @@ the same change.
   `7492:420702`: `surface-secondary` with a 40 % brand edge, 8 px corners, a brand "Tips" pill before the title "Spend less
   time sorting, more time coaching", "Tell us how often you check in, and your dashboard lines up the right clients each
   day." (13 px, tertiary), a white outline Set check-ins button with the calendar icon (`onb/v2-cal-settings.svg`), and an ×
-  (`onb/v2-banner-close.svg`) in place of Not now, which still toasts "We’ll ask again in tomorrow’s Brief.") and `CheckinsDialog`; Dashboard refreshed is
+  (`onb/v2-banner-close.svg`) in place of Not now, which still toasts "We’ll ask again in tomorrow’s Brief."; 20 px under the Updated line, 24 px
+  over Suggested to-dos) and `CheckinsDialog`; Dashboard refreshed is
   the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts "Dashboard refreshed."
   (`refreshWith`). The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
   5 s (the reference 30 s), and the client page's save toast keeps the weekday's capital (the reference lower-cases it).

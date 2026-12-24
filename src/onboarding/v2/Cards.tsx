@@ -78,9 +78,9 @@ export function RemindCard() {
   if (!onb.sched || onb.remindHidden || onb.refreshing || !noDayIds(onb.sched).length) return null;
   return (
     // Figma 7492:420702 (the user's call, 24 Dec): a Tips pill and a benefit title, one line of why, a white Set check-ins
-    // button with the calendar icon, and × in place of Not now.
+    // button with the calendar icon, and × in place of Not now. 20 px under the Updated line, 24 px over Suggested to-dos.
     <section
-      className="flex animate-fade-in items-center gap-2 overflow-hidden rounded-lg border border-brand/40 bg-surface-secondary py-1.5 pl-2 pr-1.5"
+      className="-mt-2.5 mb-3 flex animate-fade-in items-center gap-2 overflow-hidden rounded-lg border border-brand/40 bg-surface-secondary py-1.5 pl-2 pr-1.5"
       aria-label="Set your check-ins"
     >
       <div className="flex w-full items-center gap-2 p-2">
