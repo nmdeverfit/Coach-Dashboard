@@ -6,11 +6,12 @@ import { GROUPED_TODOS, groupByClient } from '../data/groupedTodos';
 import { COACH_FIRST_NAME, DEMO_TODAY, GENERATED_AT } from '../data/mock';
 import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
-import { TAGGING_ONBOARDING } from '../lib/flags';
+import { TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
+import { NewClientCard, RemindCard } from '../onboarding/v2/Cards';
 import { TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
 import { SnoozedList, useMarks } from '../onboarding/marks';
 import { NewClientsCard } from '../onboarding/NewClients';
-import { useOnb } from '../onboarding/state';
+import { isTracked, useOnb } from '../onboarding/state';
 import { getClient, useStore } from '../state/store';
 import { reducedMotion } from './ClientListParts';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -202,14 +203,18 @@ export function TodayBrief() {
   // The onboarding artifact's Star and Snooze: snoozed to-dos leave every list (and the headline); starred ones move
   // from Suggested and Previous to Starred, above Suggested, and still count in the headline.
   const marks = TAGGING_ONBOARDING ? useMarks() : null;
-  const awake = (list: Todo[]) => (marks ? list.filter((t) => !marks.snoozed.has(t.id)) : list);
+  // Client tagging v2: only the clients the dashboard runs for (not tracked clients get no to-dos).
+  const tracked = (list: Todo[]) => (TAGGING_V2 && onb ? list.filter((t) => isTracked(t.clientId, onb)) : list);
+  const awake = (list: Todo[]) => tracked(marks ? list.filter((t) => !marks.snoozed.has(t.id)) : list);
   const isStar = (t: Todo) => !!marks?.stars.has(t.id);
   const suggestedAll = awake(store.suggested);
   const previousAll = awake(store.previous);
   const starredTodos = [...suggestedAll, ...previousAll].filter(isStar);
   const suggestedTodos = suggestedAll.filter((t) => !isStar(t));
   const previousTodos = previousAll.filter((t) => !isStar(t));
-  const openCount = marks ? openSuggestedCount - store.suggested.filter((t) => marks.snoozed.has(t.id) && !isDone(t)).length : openSuggestedCount;
+  const openCount = TAGGING_V2
+    ? suggestedAll.filter((t) => t.state === 'open').length
+    : marks ? openSuggestedCount - store.suggested.filter((t) => marks.snoozed.has(t.id) && !isDone(t)).length : openSuggestedCount;
   const { rows: suggested, motion: suggestedMotion } = useDoneLast(itemsOf(suggestedTodos), suggestedList);
   const { rows: previous, motion: previousMotion } = useDoneLast(itemsOf(previousTodos), previousList);
   const [expanded, setExpanded] = useState(false);
@@ -303,8 +308,8 @@ export function TodayBrief() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 px-[60px] pb-5">
-          {TAGGING_ONBOARDING && <NewClientsCard />}
+        <div data-v2-dim={TAGGING_V2 || undefined} className="flex flex-col gap-3 px-[60px] pb-5">
+          {TAGGING_V2 ? <NewClientCard /> : TAGGING_ONBOARDING && <NewClientsCard />}
           {starredTodos.length > 0 && (
             <>
               <SectionTitle title="Starred" count={starredTodos.length} />
@@ -322,6 +327,7 @@ export function TodayBrief() {
               </ul>
             </>
           )}
+          {TAGGING_V2 && <RemindCard />}
           <SectionTitle title="Suggested to-dos" count={suggestedTodos.length} />
           {suggested.length > 0 ? (
             <div className="rounded-lg bg-surface-secondary px-2 pt-1">
@@ -347,7 +353,7 @@ export function TodayBrief() {
         </div>
 
         {previous.length > 0 && (
-          <div className="flex flex-col gap-3 px-[60px] pb-[30px]">
+          <div data-v2-dim={TAGGING_V2 || undefined} className="flex flex-col gap-3 px-[60px] pb-[30px]">
             <div className="flex items-end justify-between pr-2">
               <SectionTitle title="Previous to-dos" count={previousTodos.length} />
               <button

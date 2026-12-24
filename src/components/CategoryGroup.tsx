@@ -6,6 +6,8 @@ import iconMore from '../assets/figma/icon-more.svg';
 import { oneToOneId } from '../data/sessions';
 import { formatMonthDay, parseDay } from '../lib/dates';
 import { cardMembers } from '../lib/groups';
+import { TAGGING_V2 } from '../lib/flags';
+import { isTracked } from '../onboarding/state';
 import { timeSpan } from '../lib/todos';
 import { sessionsInWeek, weekAsOf } from '../lib/week';
 import { useStore } from '../state/store';
@@ -113,7 +115,10 @@ export function CategoryGroup({
   const members = cardMembers(group.key, state.weekOffset, { todos: state.todos, reviewed: reviewedNow });
   const collapsed = state.rail.collapsed.includes(group.key);
   // Upcoming bookings lists sessions, not clients (the user's call, tried on the three-part layout first): its count is theirs.
-  const sessions = group.key === 'upcoming_bookings' ? sessionsInWeek(state.weekOffset) : undefined;
+  const sessions =
+    group.key === 'upcoming_bookings'
+      ? sessionsInWeek(state.weekOffset).filter((s) => !TAGGING_V2 || !s.client || isTracked(s.client.id))
+      : undefined;
   const today = weekAsOf(state.weekOffset);
   // The link names what it opens (option A, the user's pick): the header's count and its unit ("View all 10 clients",
   // sessions on Upcoming bookings); a card already showing everything just reads "View list".

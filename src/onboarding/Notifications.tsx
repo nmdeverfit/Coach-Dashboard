@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { TAGGING_V2 } from '../lib/flags';
 import { createPortal } from 'react-dom';
 import iconDashboard from '../assets/figma/onb/noti-dashboard.svg';
 import iconClose from '../assets/figma/onb/noti-close.svg';
@@ -139,7 +140,15 @@ export function NotificationsPanel() {
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-2">
                   <span className="text-[14px] leading-[1.5] text-[#262626]">
-                    Your <span className="font-semibold">Check-in Dashboard</span> is ready! Today’s to-dos now follow your client types.
+                    {TAGGING_V2 ? (
+                      <>
+                        Your <span className="font-semibold">Check-in Dashboard</span> is updated for the clients you picked.
+                      </>
+                    ) : (
+                      <>
+                        Your <span className="font-semibold">Check-in Dashboard</span> is ready! Today’s to-dos now follow your client types.
+                      </>
+                    )}
                   </span>
                   <span className="text-[12px] text-[#8c8c8c]">Just now</span>
                 </span>

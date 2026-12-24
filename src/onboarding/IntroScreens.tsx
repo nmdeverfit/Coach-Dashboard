@@ -5,6 +5,7 @@ import welcomeSidebar from '../assets/figma/onb/welcome-sidebar.svg';
 import welcomeSignal from '../assets/figma/onb/welcome-signal.svg';
 import welcomeSparkle from '../assets/figma/onb/welcome-sparkle.svg';
 import { AppHeader } from './parts';
+import { TAGGING_V2 } from '../lib/flags';
 import { setOnb, useOnb } from './state';
 
 /** The product video, served next to the page (`public/media`): too large to inline in the single-file build. */
@@ -162,7 +163,8 @@ export function Welcome() {
           <div className="flex justify-center pt-2.5">
             <button
               type="button"
-              onClick={() => setOnb({ screen: 'services' })}
+              // Client tagging v2: the Client Types v2 artifact's Pick clients next, over the dashboard.
+              onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
               className="flex h-9 items-center justify-center rounded-[5px] bg-brand px-10 text-[13px] font-semibold leading-[1.5] text-white hover:bg-brand/90"
             >
               Set up your dashboard

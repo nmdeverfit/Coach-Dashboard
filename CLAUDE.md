@@ -27,6 +27,11 @@ the same change.
   call: Star and Snooze on their own, the set-up-long-ago coach's dashboard opening with Sam Rivera's to-do starred and
   Leo Midgett's snoozed, no Flows panel; written to `dist-single/star-snooze/index.html` and published as the "Star &
   Snooze to-dos" artifact, https://claude.ai/artifact/NTJrXsWMavM7AdEEH1xf7p; the onboarding artifact keeps them too).
+  `npm run build:artifact:tagging-v2` (`VITE_TAGGING_V2=1` on top of the onboarding build, `TAGGING_V2`, the user's call:
+  a copy of the onboarding artifact whose flows keep their entry point and first screen, then follow the Client Types v2
+  artifact's "Pick clients (23 Dec)" flows; no Snooze, Star to-do flow, though the rows keep the star and snooze icons, as
+  the reference does; written to `dist-single/tagging-v2/` with `media/`, published as "Client tagging v2",
+  https://claude.ai/artifact/7Nth2R3YsYvh9JoDbBfQGE). See `src/onboarding/v2/` below.
   Each build empties `dist-single/`, so publish right after building.
   Keep the page small: the artifact service rejected the page once it passed about 3.5 MB (it read it as a
   "review page, too large"). Photos go in as JPEG (the banner `hero-2.jpg` is 177 KB), and `mock.ts` globs every
@@ -118,6 +123,25 @@ the same change.
   `seedMarks`, the user's call) opens the set-up-long-ago coach with Sam Rivera's form review starred and Leo Midgett's
   reminder snoozed, so both lists are on show.
   The videos are files beside the page (too large to inline), so this artifact is published with `publish_files`.
+- `src/onboarding/v2/` (Client tagging v2 only, `TAGGING_V2`; the user's call, "keep each flow's entry point and first
+  screen, then match the Client Types v2 artifact"): no client types; the coach picks the clients the dashboard runs for and
+  how often, and on which day, they check in (`model.ts`: Every week / Every 2 weeks / Every month / No set check-ins, a
+  weekday for the first three, Not set yet after Skip for now; `sched` in the onboarding state, null until saved). Clients
+  not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
+  page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
+  lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user (Beta agreement → Welcome) and Existing
+  user (the intro popup) open `SetupDialog` over the dashboard (1040 px: Pick clients, a table with Last active / Last
+  check-in form and Choose all; Set check-ins, four cadence cards, Which day?, per-client changes, the Your dashboard
+  summary; × or Esc goes back to the first screen and drops the picks, Back keeps them), then `V2Building` (5 s; its own
+  screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
+  notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
+  Dashboard Settings) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
+  Save changes); Edit check-ins - client details is `CheckinsControl` (a schedule pill after the status, a 360 px popover,
+  Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
+  Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` and `CheckinsDialog`; Dashboard refreshed is
+  the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts "Dashboard refreshed."
+  (`refreshWith`). The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
+  5 s (the reference 30 s), and the client page's save toast keeps the weekday's capital (the reference lower-cases it).
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,
   nutrition focus), `t2` / `p3` Respond (form answers; Sidney's `t2` also carries a Nutrition form in `more`, so her

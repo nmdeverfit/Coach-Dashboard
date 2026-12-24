@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import closeCircle from '../assets/figma/onb/close-circle.svg';
+import { TAGGING_V2 } from '../lib/flags';
 import { setOnb, useOnb } from './state';
 
 /** The intro popup's banner: the "Set up your dashboard" motion, served next to the page like the other videos. */
@@ -81,7 +82,8 @@ export function IntroPopup() {
         <button
           type="button"
           autoFocus
-          onClick={() => setOnb({ screen: 'services' })}
+          // Client tagging v2: the Client Types v2 artifact's Pick clients next.
+          onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
           className="flex h-12 w-[200px] items-center justify-center rounded-lg bg-brand text-[16px] font-semibold leading-[1.5] tracking-[-0.32px] text-white shadow-[inset_0_0_8px_rgba(255,255,255,0.6)] hover:bg-brand/90"
         >
           Start

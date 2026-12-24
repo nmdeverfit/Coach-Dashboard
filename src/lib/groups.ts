@@ -2,12 +2,20 @@ import { getProfile } from '../data/profiles';
 import type { CardKey, Client, Todo } from '../data/types';
 import { hasFormToReview } from './dashboard';
 import { clientsInWeek, groupsInWeek } from './week';
+import { TAGGING_V2 } from './flags';
+import { isTracked } from '../onboarding/state';
 
 /**
  * Who sits in each rail card for the week on the selector. The brief's four come from `groupsInWeek`; the groups a
  * coach can add use the same rules as their client-list tab, so a card and its View all always agree (AC3).
  */
 export function cardMembers(key: CardKey, offset: number, ctx: { todos: Todo[]; reviewed: (clientId: string) => boolean }): Client[] {
+  const all = membersOf(key, offset, ctx);
+  // Client tagging v2: the cards hold only the clients the dashboard runs for.
+  return TAGGING_V2 ? all.filter((c) => isTracked(c.id)) : all;
+}
+
+function membersOf(key: CardKey, offset: number, ctx: { todos: Todo[]; reviewed: (clientId: string) => boolean }): Client[] {
   switch (key) {
     case 'at_risk':
     case 'needs_attention':

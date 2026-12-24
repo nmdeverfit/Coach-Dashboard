@@ -23,7 +23,9 @@ export type DashboardTab =
   | 'no_activities'
   | 'form_review'
   | 'review_completed'
-  | 'paused';
+  | 'paused'
+  /** Client tagging v2: clients the coach did not pick (no status, AI assessment or to-dos). */
+  | 'not_tracked';
 
 const STATUS_WORDS: Record<ClientStatus, string> = {
   at_risk: 'at risk',

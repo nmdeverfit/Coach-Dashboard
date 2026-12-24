@@ -15,7 +15,9 @@ import emptyUserSm from '../assets/figma/empty-hl-user-sm.svg';
 import emptyWindow from '../assets/figma/empty-hl-window.svg';
 import confetti from '../assets/figma/icon-confetti.svg';
 import iconPencilAi from '../assets/figma/icon-pencil-ai.svg';
-import { highlights } from '../data/mock';
+import { clients, highlights } from '../data/mock';
+import { TAGGING_V2 } from '../lib/flags';
+import { isTracked } from '../onboarding/state';
 import { formatMonthDay, parseDay } from '../lib/dates';
 import type { Highlight, HighlightCategory } from '../data/types';
 import { sideIsSidebar, useStore } from '../state/store';
@@ -257,8 +259,10 @@ export function ClientHighlights({ narrow: narrowRail = false }: { narrow?: bool
   const [tab, setTab] = useState<Tab>('all');
   const [reacted, setReacted] = useState<string[]>([]);
   const log = state.highlightLog;
-  const attention = highlights.filter((h) => !log[h.id]);
-  const history = highlights.filter((h) => log[h.id] && !log[h.id].cleared).sort((a, b) => log[b.id].seq - log[a.id].seq);
+  // Client tagging v2: no highlights for dashboard clients the coach did not pick.
+  const shown = TAGGING_V2 ? highlights.filter((h) => isTracked(h.clientId) || !clients.some((c) => c.id === h.clientId)) : highlights;
+  const attention = shown.filter((h) => !log[h.id]);
+  const history = shown.filter((h) => log[h.id] && !log[h.id].cleared).sort((a, b) => log[b.id].seq - log[a.id].seq);
   const pool = view === 'attention' ? attention : history;
   const items = tab === 'all' ? pool : pool.filter((h) => h.category === tab);
   const countFor = (t: Tab) => (t === 'all' ? pool.length : pool.filter((h) => h.category === t).length);

@@ -23,7 +23,7 @@ export function OllyOrb({ className = '' }: { className?: string }) {
 }
 
 /** A page with a scan line moving over it and Olly reading it (the Recalculating art). */
-function RecalcArt() {
+export function RecalcArt() {
   return (
     <div className="tg-rart" aria-hidden>
       <div className="tg-rart-doc">

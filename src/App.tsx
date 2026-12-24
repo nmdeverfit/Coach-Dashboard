@@ -2,7 +2,7 @@ import { EditTypesPopup } from './onboarding/EditTypes';
 import { NewClientsPopup } from './onboarding/NewClients';
 import { NotificationsPanel } from './onboarding/Notifications';
 import { StickyColumn } from './onboarding/StickyColumn';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { CustomizeCards } from './components/CustomizeCards';
 import { ClientDrawer } from './components/drawer/ClientDetails';
@@ -15,7 +15,10 @@ import { Sidebar } from './components/Sidebar';
 import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
-import { STAR_SNOOZE, TAGGING_ONBOARDING } from './lib/flags';
+import { STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
+import { NewClientsDialog, ManageDialog } from './onboarding/v2/Manage';
+import { V2Styles } from './onboarding/v2/parts';
+import { CheckinsDialog, SetupDialog } from './onboarding/v2/Setup';
 import { IntroPopup, useExistingPopup } from './onboarding/ExistingUser';
 import { FlowsPanel, Onboarding, OnboardingScreen } from './onboarding/Onboarding';
 import { isLocked, useOnb } from './onboarding/state';
@@ -50,13 +53,22 @@ export default function App() {
 function OnboardingApp() {
   const onb = useOnb();
   const popup = useExistingPopup();
+  // v2: saving new clients dims the brief and the rail for a moment (the reference's lg-refreshing).
+  useEffect(() => {
+    if (!TAGGING_V2) return;
+    document.body.classList.toggle('lg-refreshing', onb.refreshing);
+  }, [onb.refreshing]);
   return (
     <>
+      {TAGGING_V2 && <V2Styles />}
       {onb.screen === 'done' || isLocked(onb) ? (
         // Existing user: the dashboard behind, with the intro or a setup step as a popup over it.
         <>
           <DashboardApp />
-          {popup === 'intro' ? <IntroPopup /> : popup ? <OnboardingScreen /> : null}
+          {popup === 'intro' ? <IntroPopup /> : TAGGING_V2 && onb.screen === 'pick' ? <SetupDialog /> : popup ? <OnboardingScreen /> : null}
+          {TAGGING_V2 && onb.screen === 'done' && (onb.v2Dialog === 'manage' || onb.v2Dialog === 'manage-add') && <ManageDialog />}
+          {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'checkins' && <CheckinsDialog />}
+          {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'review-new' && <NewClientsDialog />}
           {onb.screen === 'done' && onb.editTypes && <EditTypesPopup />}
           {onb.screen === 'done' && onb.newClientsOpen && <NewClientsPopup />}
           {onb.notifOpen && <NotificationsPanel />}

@@ -13,7 +13,9 @@ import { getClient, useStore } from '../../state/store';
 import { Avatar } from '../Avatar';
 import { ClientActions, MORE_ACTIONS_TOAST } from '../ClientActions';
 import { reducedMotion } from '../ClientListParts';
-import { TAGGING_ONBOARDING } from '../../lib/flags';
+import { TAGGING_ONBOARDING, TAGGING_V2 } from '../../lib/flags';
+import { isTracked, useOnb } from '../../onboarding/state';
+import { CheckinsControl } from '../../onboarding/v2/Checkins';
 import { ClientTypeControl } from '../../onboarding/ClientType';
 import { StatusChip } from '../StatusChip';
 import { Tooltip } from '../Tooltip';
@@ -58,7 +60,8 @@ function ClientTitle({ client, actions, booking }: { client: Client; actions?: R
               Status: <StatusChip status={client.status} />
             </p>
             {/* The onboarding artifact: the client's type, changeable here (Figma 7452:410216). */}
-            {TAGGING_ONBOARDING && <ClientTypeControl client={client} />}
+            {/* Client tagging v2: the client's check-ins instead (the Client Types v2 artifact's). */}
+            {TAGGING_V2 ? <CheckinsControl client={client} /> : TAGGING_ONBOARDING && <ClientTypeControl client={client} />}
           </div>
         )}
       </div>
@@ -149,6 +152,8 @@ export function ClientDetailsPanel({
   const actions = useRef<HTMLDivElement>(null);
   const footer = useScrolledPast(actions);
   const scroller = useRef<HTMLDivElement>(null);
+  const onb = TAGGING_V2 ? useOnb() : null;
+  const tracked = !onb || isTracked(client.id, onb);
 
   // Opened on a tab (a Session details panel's client line opens Booking): once the panel has slid in,
   // scroll the tabs up to just under the pinned assessment, so the tab's first card (Sessions) is in view.
@@ -181,14 +186,17 @@ export function ClientDetailsPanel({
       </header>
       <div key={client.id} ref={scroller} data-panel-scroll className="flex-1 overflow-y-auto">
         <ClientTitle client={client} actions={actions} />
-        <div className="flex flex-col gap-2 px-[30px] pb-[30px]">
-          <AiAssessment
-            client={client}
-            assessment={assessment}
-            onTellMeMore={() => openOlly(client.id, { mode: 'tell', assessment })}
-          />
-          <StatusFeedback client={client} />
-        </div>
+        {/* Client tagging v2: a client the dashboard does not run for has no AI assessment. */}
+        {(!TAGGING_V2 || tracked) && (
+          <div className="flex flex-col gap-2 px-[30px] pb-[30px]">
+            <AiAssessment
+              client={client}
+              assessment={assessment}
+              onTellMeMore={() => openOlly(client.id, { mode: 'tell', assessment })}
+            />
+            <StatusFeedback client={client} />
+          </div>
+        )}
         <ClientTabs client={client} profile={profile} initialTab={initialTab} withTranscript withTabActions />
       </div>
       {footer && <ClientFooter client={client} />}

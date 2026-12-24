@@ -23,3 +23,10 @@ export const TAGGING_ONBOARDING = import.meta.env.VITE_TAGGING_ONBOARDING === '1
  * without the Flows panel. Every other build drops its code.
  */
 export const STAR_SNOOZE = import.meta.env.VITE_STAR_SNOOZE === '1';
+
+/**
+ * Client tagging v2 (`npm run build:artifact:tagging-v2`, `VITE_TAGGING_V2=1`, built on top of the onboarding build; the
+ * user's call): a copy of the onboarding artifact whose flows follow the Client Types v2 artifact past each flow's entry
+ * point and first screen, without the Snooze, Star to-do flow. Every other build drops its code.
+ */
+export const TAGGING_V2 = import.meta.env.VITE_TAGGING_V2 === '1';

@@ -1,7 +1,8 @@
-import { STAR_SNOOZE } from '../lib/flags';
+import { STAR_SNOOZE, TAGGING_V2 } from '../lib/flags';
 import { useSyncExternalStore } from 'react';
 import { clients } from '../data/mock';
 import type { Client } from '../data/types';
+import { NEW_IDS, seedSchedules, type Schedules } from './v2/model';
 
 /**
  * The Client tagging onboarding (Figma `7321:288057` … `7412:296411`, the user's call). Two flows share the setup:
@@ -10,7 +11,7 @@ import type { Client } from '../data/types';
  * State lives here, outside the dashboard store, and is kept for the session only.
  */
 export type OnbFlow = 'new' | 'existing';
-export type OnbScreen = 'beta' | 'welcome' | 'intro' | 'services' | 'checkins' | 'sorting' | 'review' | 'setting-up' | 'done';
+export type OnbScreen = 'beta' | 'welcome' | 'intro' | 'services' | 'checkins' | 'sorting' | 'review' | 'setting-up' | 'done' | 'pick';
 
 export type ServiceKey = 'training' | 'nutrition' | 'both';
 export type CadenceKey = 'week' | '2weeks' | 'month' | 'async' | 'none';
@@ -91,6 +92,24 @@ export interface OnbState {
   clientTypeFlow: boolean;
   /** Which New client joins flow is on show (Flows panel). */
   newFlow: 'new1' | 'new3' | null;
+  // Client tagging v2 only (`TAGGING_V2`): the Client Types v2 artifact's model.
+  /** Each picked client's check-ins; null until the setup is saved (then every client counts as tracked). */
+  sched: Schedules | null;
+  /** The clients ticked on the setup's Pick clients step, kept while the coach goes back to the first screen. */
+  picks: string[];
+  /** Which v2 dialog is open over the dashboard. */
+  v2Dialog: null | 'manage' | 'manage-add' | 'checkins' | 'review-new';
+  /** The build ran after Skip for now (its own screen). */
+  buildSkip: boolean;
+  /** Not now on the check-ins reminder and on the new-client card (for the session). */
+  remindHidden: boolean;
+  newHidden: boolean;
+  /** The header's Manage clients button glows (the Manage clients flow's hint). */
+  manageGlow: boolean;
+  /** Saved clients being added: the brief dims for a moment before it shows them. */
+  refreshing: boolean;
+  /** The v2 flows that have no other marker (Flows panel). */
+  v2Flow: 'skipped' | 'refreshed' | null;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -120,6 +139,15 @@ const fresh = (flow: OnbFlow): OnbState => ({
   newFlow: null,
   clientTypeFlow: false,
   marksFlow: false,
+  sched: null,
+  picks: [],
+  v2Dialog: null,
+  buildSkip: false,
+  remindHidden: false,
+  newHidden: false,
+  manageGlow: false,
+  refreshing: false,
+  v2Flow: null,
 });
 
 let state: OnbState = fresh('new');
@@ -147,8 +175,15 @@ export function useOnb(): OnbState {
   );
 }
 
-/** Existing user before the setup is done: the dashboard shows behind the setup popups and cannot be used. */
-export const isLocked = (s: Pick<OnbState, 'flow' | 'screen'>) => s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done';
+/** The state as it stands, for code outside React (the v2 tracked checks). */
+export const getOnb = () => state;
+
+/**
+ * Existing user before the setup is done: the dashboard shows behind the setup popups and cannot be used. In v2 the
+ * setup's Pick clients dialog opens over the dashboard on both flows.
+ */
+export const isLocked = (s: Pick<OnbState, 'flow' | 'screen'>) =>
+  (TAGGING_V2 && s.screen === 'pick') || (s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done');
 
 /** Existing user: the setup steps open as a popup over the dashboard. */
 export const inPopup = (s: Pick<OnbState, 'flow'>) => s.flow === 'existing';
@@ -351,3 +386,63 @@ export function makeType(service: ServiceKey | 'selfserve', cadence: CadenceKey)
 
 // The Star & Snooze artifact opens on the set-up-long-ago coach's dashboard (`STAR_SNOOZE`).
 if (STAR_SNOOZE) state = { ...setUpLongAgo(), marksFlow: true };
+
+// ---------------------------------------------------------------- Client tagging v2
+
+/** v2: the dashboard runs for this client (every client until the setup is saved). */
+export const isTracked = (id: string, s: Pick<OnbState, 'sched'> = state) => !TAGGING_V2 || !s.sched || !!s.sched[id];
+
+/** v2: on the roster (a demo new client only once joined) but not picked: the Not tracked tab's clients. */
+export const isUntracked = (id: string, s: Pick<OnbState, 'sched' | 'newClients'> = state) =>
+  !isTracked(id, s) && (!NEW_IDS.includes(id) || s.newClients.includes(id));
+
+/** v2: the clients the coach can pick from: everyone but the demo new clients who have not joined yet. */
+export const v2Roster = (s: Pick<OnbState, 'sched' | 'newClients'> = state): Client[] =>
+  clients.filter((c) => !NEW_IDS.includes(c.id) || s.newClients.includes(c.id) || !!s.sched?.[c.id]);
+
+/** v2: a coach who set up long ago (the reference's seed: 32 clients on the dashboard, 8 off it). */
+const v2LongAgo = (): OnbState => ({ ...fresh('existing'), screen: 'done', sched: seedSchedules() });
+
+/** v2 Manage clients: on Today's Brief with Dashboard Settings open and the header's Manage clients button glowing. */
+export function startV2Manage() {
+  state = { ...v2LongAgo(), editFlow: true, openSettingsAt: Date.now(), manageGlow: true };
+  emit();
+}
+
+/** v2 Edit check-ins - client details: set up long ago, on Clint Jacobi's client detail page. */
+export function startV2ClientType() {
+  state = { ...v2LongAgo(), clientTypeFlow: true };
+  emit();
+}
+
+/** v2 New client(s) join: set up long ago, with one or three clients who joined today and are not on the dashboard. */
+export function startV2NewClients(count: 1 | 3) {
+  state = { ...v2LongAgo(), newClients: NEW_IDS.slice(0, count), newFlow: count === 1 ? 'new1' : 'new3' };
+  emit();
+}
+
+/** v2 Coach skipped check-ins: clients picked, every check-in Not set yet; the brief asks for them. */
+export function startV2Skipped() {
+  state = { ...fresh('existing'), screen: 'done', sched: seedSchedules(true), v2Flow: 'skipped' };
+  emit();
+}
+
+/** v2 Dashboard refreshed: the end of the build without its screen ("Updated just now", the bell's dot). */
+export function startV2Refreshed() {
+  state = { ...v2LongAgo(), refreshedAt: Date.now(), notifUnread: true, v2Flow: 'refreshed' };
+  emit();
+}
+
+let refreshTimer = 0;
+/**
+ * v2: saves schedules that add clients. The brief and the rail dim for a moment while the dashboard reruns, then show
+ * them, with one toast (the reference's 2.2 s).
+ */
+export function refreshWith(sched: Schedules, toast: (m: string) => void, patch: Partial<OnbState> = {}) {
+  window.clearTimeout(refreshTimer);
+  setOnb({ ...patch, refreshing: true, v2Dialog: null });
+  refreshTimer = window.setTimeout(() => {
+    setOnb((s) => ({ sched, refreshing: false, newClients: s.newClients.filter((id) => !sched[id]) }));
+    toast('Dashboard refreshed.');
+  }, 2200);
+}

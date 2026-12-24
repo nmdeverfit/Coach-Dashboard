@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const name = process.argv[2] ?? 'coach-dashboard';
 // The trial's page gets its own title, so its artifact never reads as the layout's.
-const TITLES = { 'coach-dashboard-grouped': 'Check-in Dashboard v2 · Grouped to-dos', 'coach-dashboard-forms': 'Form to review', 'coach-dashboard-onboarding': 'Client tagging onboarding', 'coach-dashboard-star-snooze': 'Star & Snooze to-dos' };
+const TITLES = { 'coach-dashboard-grouped': 'Check-in Dashboard v2 · Grouped to-dos', 'coach-dashboard-forms': 'Form to review', 'coach-dashboard-onboarding': 'Client tagging onboarding', 'coach-dashboard-star-snooze': 'Star & Snooze to-dos', 'coach-dashboard-tagging-v2': 'Client tagging v2' };
 
 const html = readFileSync('dist-single/index.html', 'utf8');
 const fragment = html
@@ -46,4 +46,18 @@ if (name === 'coach-dashboard-star-snooze') {
   mkdirSync('dist-single/star-snooze', { recursive: true });
   writeFileSync('dist-single/star-snooze/index.html', page);
   console.log('wrote dist-single/star-snooze/index.html');
+}
+
+// Client tagging v2 is published from files like the onboarding artifact (the page plus its videos in `media/`).
+if (name === 'coach-dashboard-tagging-v2') {
+  const { cpSync, mkdirSync } = await import('node:fs');
+  const SEARCH =
+    'A clickable demo of setting up the Check-in Dashboard for coaches, second version: picking the clients a coach checks ' +
+    'in with and how often, then the dashboard, new clients joining and editing client types. White Everfit app screens ' +
+    'with a blue brand. Also called client tagging v2.';
+  const page = html.replace(/<title>[^<]*<\/title>/, `<title>${TITLES[name]}</title>\n    <meta name="claude:search" content="${SEARCH}">`);
+  mkdirSync('dist-single/tagging-v2', { recursive: true });
+  writeFileSync('dist-single/tagging-v2/index.html', page);
+  cpSync('dist-single/media', 'dist-single/tagging-v2/media', { recursive: true });
+  console.log('wrote dist-single/tagging-v2/index.html and media/');
 }

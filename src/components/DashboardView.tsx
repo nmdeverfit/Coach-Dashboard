@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { TAGGING_V2 } from '../lib/flags';
+import { isTracked, isUntracked, useOnb } from '../onboarding/state';
+import { UntrackedNote } from '../onboarding/v2/Cards';
 import iconCalendarDays from '../assets/figma/icon-calendar-days.svg';
 import iconColumns from '../assets/figma/icon-columns.svg';
 import iconDownViews from '../assets/figma/icon-down-views.svg';
@@ -29,7 +32,7 @@ import { STATUS_LABEL, StatusChip } from './StatusChip';
  * Check-in to-do's (brief, S3 BL5), so the row moves between sections and the to-do completes.
  */
 
-const TABS: { tab: DashboardTab; label: string; noCount?: boolean }[] = [
+const ALL_TABS: { tab: DashboardTab; label: string; noCount?: boolean }[] = [
   { tab: 'all', label: 'All clients' },
   { tab: 'booking', label: 'Booking', noCount: true },
   { tab: 'at_risk', label: 'At risk' },
@@ -40,6 +43,8 @@ const TABS: { tab: DashboardTab; label: string; noCount?: boolean }[] = [
   { tab: 'form_review', label: 'Form to review' },
   { tab: 'review_completed', label: 'Review completed' },
   { tab: 'paused', label: 'Paused' },
+  // Client tagging v2, once the setup is saved (the Client Types v2 artifact's).
+  { tab: 'not_tracked', label: 'Not tracked' },
 ];
 
 
@@ -75,7 +80,7 @@ function rowsInWeek(offset: number): Row[] {
 export function DashboardView() {
   const { state, setDashboardTab, reviewedNow } = useStore();
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState({ need: true, done: true });
+  const [open, setOpen] = useState({ need: true, done: true, none: true });
   // The client whose row just changed section, so its new row animates in once.
   const [arrived, setArrived] = useState<string | null>(null);
   useEffect(() => {
@@ -90,9 +95,16 @@ export function DashboardView() {
     () => new Set(offset === 0 ? clients.filter((c) => hasFormToReview(c, getProfile(c.id), state.todos)).map((c) => c.id) : []),
     [state.todos, offset],
   );
-  const weekClients = clientsInWeek(offset);
+  // Client tagging v2: the list counts the clients the dashboard runs for; the rest sit under Not tracked.
+  const onb = TAGGING_V2 ? useOnb() : null;
+  const untracked = (c: Client) => !!onb && isUntracked(c.id, onb);
+  const weekClients = clientsInWeek(offset).filter((c) => !onb || isTracked(c.id, onb));
+  const nUntracked = onb ? clientsInWeek(offset).filter(untracked).length : 0;
   const ctx = (c: Client) => ({ formToReview: formToReview.has(c.id), reviewed: reviewedNow(c.id) });
-  const count = (tab: DashboardTab) => weekClients.filter((c) => inTab(tab, c, ctx(c))).length;
+  const count = (tab: DashboardTab) =>
+    tab === 'not_tracked'
+      ? nUntracked
+      : weekClients.filter((c) => inTab(tab, c, ctx(c))).length + (tab === 'all' ? nUntracked : 0);
   // Upcoming bookings counts its group, as the rail card does (the Booking tab has no count); the rest count their tab.
   const metricCount = (key: MetricKey) =>
     key === 'upcoming_bookings'
@@ -102,9 +114,16 @@ export function DashboardView() {
   const q = query.trim().toLowerCase();
   const rows = rowsInWeek(offset).filter(
     ({ client: c }) =>
+      (!onb || isTracked(c.id, onb)) &&
       inTab(state.dashboardTab, c, ctx(c)) &&
       (!q || c.name.toLowerCase().includes(q)),
   ).sort((a, b) => byUrgency(a.client, b.client));
+  const notTracked =
+    state.dashboardTab === 'all' || state.dashboardTab === 'not_tracked'
+      ? rowsInWeek(offset)
+          .filter(({ client: c }) => untracked(c) && (!q || c.name.toLowerCase().includes(q)))
+          .sort((a, b) => a.client.name.localeCompare(b.client.name))
+      : [];
   const need = rows.filter((r) => !reviewedNow(r.client.id));
   const done = rows.filter((r) => reviewedNow(r.client.id));
 
@@ -130,7 +149,7 @@ export function DashboardView() {
       </div>
 
       <div className="flex flex-col gap-4 bg-white px-4 pb-4 pt-4">
-        <Tabs current={state.dashboardTab} count={count} onSelect={setDashboardTab} />
+        <Tabs current={state.dashboardTab} count={count} onSelect={setDashboardTab} notTracked={!!onb?.sched} />
         <SearchAndFilters query={query} onQuery={setQuery} booking={state.dashboardTab === 'booking'} />
         {state.dashboardTab === 'booking' ? (
           <BookingTable query={q} />
@@ -138,7 +157,10 @@ export function DashboardView() {
           <FormReviewTable query={q} />
         ) : (
         <div className="flex flex-col gap-2">
+          {state.dashboardTab === 'not_tracked' && nUntracked > 0 && <UntrackedNote />}
           <TableHeader />
+          {state.dashboardTab !== 'not_tracked' && (
+          <>
           <Section
             title="Need Review"
             rows={need}
@@ -157,6 +179,20 @@ export function DashboardView() {
             arrived={arrived}
             onMoved={setArrived}
           />
+          </>
+          )}
+          {(notTracked.length > 0 || state.dashboardTab === 'not_tracked') && (
+            <Section
+              title="Not tracked"
+              rows={notTracked}
+              open={open.none}
+              onToggle={() => setOpen((o) => ({ ...o, none: !o.none }))}
+              empty="All your clients are tracked."
+              arrived={arrived}
+              onMoved={setArrived}
+              untracked
+            />
+          )}
         </div>
         )}
       </div>
@@ -164,7 +200,18 @@ export function DashboardView() {
   );
 }
 
-function Tabs({ current, count, onSelect }: { current: DashboardTab; count: (tab: DashboardTab) => number; onSelect: (tab: DashboardTab) => void }) {
+function Tabs({
+  current,
+  count,
+  onSelect,
+  notTracked,
+}: {
+  current: DashboardTab;
+  count: (tab: DashboardTab) => number;
+  onSelect: (tab: DashboardTab) => void;
+  notTracked?: boolean;
+}) {
+  const TABS = ALL_TABS.filter((t) => t.tab !== 'not_tracked' || notTracked);
   const { showToast } = useStore();
   return (
     <div role="tablist" aria-label="Client views" className="flex h-[37px] items-center border-b border-line">
@@ -294,15 +341,17 @@ interface SectionProps {
   empty: string;
   arrived: string | null;
   onMoved: (clientId: string) => void;
+  /** Client tagging v2's Not tracked section: a grey Not tracked chip in place of the status. */
+  untracked?: boolean;
 }
 
-function Section({ title, rows, open, onToggle, empty, arrived, onMoved }: SectionProps) {
+function Section({ title, rows, open, onToggle, empty, arrived, onMoved, untracked }: SectionProps) {
   return (
     <section>
       <SectionHeader title={title} count={rows.length} open={open} onToggle={onToggle} />
       {open && (
         <div className="mt-2">
-          {rows.length ? rows.map((row) => <ClientRow key={row.client.id} row={row} arriving={arrived === row.client.id} onMoved={onMoved} />) : <p className="px-4 py-4 text-[13px] leading-[1.5] text-ink-muted">{empty}</p>}
+          {rows.length ? rows.map((row) => <ClientRow key={row.client.id} row={row} arriving={arrived === row.client.id} onMoved={onMoved} untracked={untracked} />) : <p className="px-4 py-4 text-[13px] leading-[1.5] text-ink-muted">{empty}</p>}
         </div>
       )}
     </section>
@@ -313,7 +362,7 @@ const ROW_OUT_MS = 520;
 const ROW_IN_MS = 420;
 const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
-function ClientRow({ row, arriving, onMoved }: { row: Row; arriving: boolean; onMoved: (clientId: string) => void }) {
+function ClientRow({ row, arriving, onMoved, untracked }: { row: Row; arriving: boolean; onMoved: (clientId: string) => void; untracked?: boolean }) {
   const { state, selectClient, toggleReview } = useStore();
   const COL = useCols();
   const { client } = row;
@@ -370,8 +419,14 @@ function ClientRow({ row, arriving, onMoved }: { row: Row; arriving: boolean; on
     <div ref={ref} {...rowProps(client, selected, selectClient)}>
       <ClientCell client={client} className={COL.client} />
       <div className={`${COL.status} flex flex-col items-start gap-1 px-4 py-3`}>
-        <StatusChip status={client.status} />
-        <p className="text-[13px] leading-[1.5] text-ink">{row.status}</p>
+        {untracked ? (
+          <span className="inline-flex h-6 items-center rounded-full bg-[#eceef3] px-2.5 text-[12px] font-semibold text-[#4b5563]">Not tracked</span>
+        ) : (
+          <>
+            <StatusChip status={client.status} />
+            <p className="text-[13px] leading-[1.5] text-ink">{row.status}</p>
+          </>
+        )}
       </div>
       <div className={`${COL.activity} px-4 py-3`}>
         {change ? <StatusChangeLine change={change} /> : row.activity && <Activity client={client} line={row.activity} />}
