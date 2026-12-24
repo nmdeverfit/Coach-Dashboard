@@ -1,3 +1,5 @@
+import { seedTodos } from '../data/groupedTodos';
+import { STAR_SNOOZE } from '../lib/flags';
 import { ChevronDown, Clock } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -197,3 +199,7 @@ export function SnoozedList() {
     </>
   );
 }
+
+// The Star & Snooze artifact opens with Sam Rivera's form review starred and Leo Midgett's reminder snoozed, as the
+// onboarding artifact's Snooze, Star to-do flow does.
+if (STAR_SNOOZE) seedMarks(['t9'], seedTodos.filter((t) => t.id === 't8'));

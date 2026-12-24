@@ -15,7 +15,7 @@ import { Sidebar } from './components/Sidebar';
 import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
-import { TAGGING_ONBOARDING } from './lib/flags';
+import { STAR_SNOOZE, TAGGING_ONBOARDING } from './lib/flags';
 import { IntroPopup, useExistingPopup } from './onboarding/ExistingUser';
 import { FlowsPanel, Onboarding, OnboardingScreen } from './onboarding/Onboarding';
 import { isLocked, useOnb } from './onboarding/state';
@@ -67,7 +67,8 @@ function OnboardingApp() {
           <Toast />
         </>
       )}
-      <FlowsPanel />
+      {/* The Star & Snooze artifact has one state to show, so no flow picker. */}
+      {!STAR_SNOOZE && <FlowsPanel />}
     </>
   );
 }

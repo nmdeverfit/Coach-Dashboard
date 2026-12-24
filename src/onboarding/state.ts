@@ -1,3 +1,4 @@
+import { STAR_SNOOZE } from '../lib/flags';
 import { useSyncExternalStore } from 'react';
 import { clients } from '../data/mock';
 import type { Client } from '../data/types';
@@ -347,3 +348,6 @@ export function makeType(service: ServiceKey | 'selfserve', cadence: CadenceKey)
   if (service === 'selfserve') return { id: 'selfserve', service, cadence: 'none', name: SERVICE_NAME.selfserve, line: '' };
   return { id: `${service}:${cadence}`, service, cadence, name: SERVICE_NAME[service], line: '' };
 }
+
+// The Star & Snooze artifact opens on the set-up-long-ago coach's dashboard (`STAR_SNOOZE`).
+if (STAR_SNOOZE) state = { ...setUpLongAgo(), marksFlow: true };

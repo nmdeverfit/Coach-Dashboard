@@ -23,6 +23,10 @@ the same change.
   `npm run build:artifact:onboarding` (`VITE_TAGGING_ONBOARDING=1` on top of the forms build, `TAGGING_ONBOARDING`:
   the Client tagging onboarding, written to `dist-single/onboarding/` as a whole page plus `media/` and published
   from those files as the "Client tagging onboarding" artifact, https://claude.ai/artifact/Ly5X25B8UgKEuuaxUMeHLz).
+  `npm run build:artifact:star-snooze` (`VITE_STAR_SNOOZE=1` on top of the onboarding build, `STAR_SNOOZE`, the user's
+  call: Star and Snooze on their own, the set-up-long-ago coach's dashboard opening with Sam Rivera's to-do starred and
+  Leo Midgett's snoozed, no Flows panel; written to `dist-single/star-snooze/index.html` and published as the "Star &
+  Snooze to-dos" artifact, https://claude.ai/artifact/NTJrXsWMavM7AdEEH1xf7p; the onboarding artifact keeps them too).
   Each build empties `dist-single/`, so publish right after building.
   Keep the page small: the artifact service rejected the page once it passed about 3.5 MB (it read it as a
   "review page, too large"). Photos go in as JPEG (the banner `hero-2.jpg` is 177 KB), and `mock.ts` globs every

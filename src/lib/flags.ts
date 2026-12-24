@@ -16,3 +16,10 @@ export const START_ON_FORMS = import.meta.env.VITE_START_FORMS === '1';
  * lands on the dashboard once it is done (the user's call). Every other build drops its code.
  */
 export const TAGGING_ONBOARDING = import.meta.env.VITE_TAGGING_ONBOARDING === '1';
+
+/**
+ * The Star & Snooze artifact (`npm run build:artifact:star-snooze`, `VITE_STAR_SNOOZE=1`, built on top of the onboarding
+ * build; the user's call): the dashboard of a coach set up long ago, opening with one to-do starred and one snoozed,
+ * without the Flows panel. Every other build drops its code.
+ */
+export const STAR_SNOOZE = import.meta.env.VITE_STAR_SNOOZE === '1';
