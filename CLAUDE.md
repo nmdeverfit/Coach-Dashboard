@@ -135,8 +135,10 @@ the same change.
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user runs Beta agreement → setup → Setting up
-  → Welcome (the user's call, 24 Dec: Welcome follows the build and its button reads "Go to my dashboard", opening Today's
-  Brief with the ready toast and the bell's dot), Existing user the intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
+  → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
+  the Welcome page's banner, scaled to 720 × 206, and features; Go to my dashboard, the round × or Esc close it, then the
+  brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
+  intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
   replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
   then a white card (896 px wide whatever the window, the drawn 240 px margins at 1440; only the margins change, the
   user's call; 16 px corners) whose body scrolls and whose footer holds the buttons.

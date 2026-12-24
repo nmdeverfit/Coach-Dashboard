@@ -7,6 +7,7 @@ import welcomeSparkle from '../assets/figma/onb/welcome-sparkle.svg';
 import { AppHeader } from './parts';
 import { TAGGING_V2 } from '../lib/flags';
 import { useStore } from '../state/store';
+import { PopupShell } from './ExistingUser';
 import { getOnb, setOnb, useOnb } from './state';
 
 /** The product video, served next to the page (`public/media`): too large to inline in the single-file build. */
@@ -121,16 +122,46 @@ const FEATURES = [
   },
 ];
 
+/** Welcome's heading and its three features, on the page and in the popup. */
+function WelcomeIntro() {
+  return (
+    <div className="flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <h2 className="text-[24px] font-bold leading-[1.5] tracking-[-0.48px] text-ink">
+          Less time working out who needs attention.
+          <br />
+          More time coaching them.
+        </h2>
+        <p className="flex items-center gap-2 text-[14px] font-semibold leading-[1.5] tracking-[-0.28px] text-ink">
+          <img src={welcomeSparkle} alt="" width={16} height={16} />
+          <span>
+            A new,{' '}
+            <span className="bg-[linear-gradient(26deg,#f2617d_-64.5%,#8f51d6_7.5%,#0071fd_42.5%)] bg-clip-text text-transparent">AI-powered</span>{' '}
+            Check-in Dashboard that gives you:
+          </span>
+        </p>
+      </div>
+      <ul className="flex flex-col gap-4 rounded-2xl bg-[#f6f7fc] p-4">
+        {FEATURES.map((f) => (
+          <li key={f.title} className="flex items-start gap-3">
+            <span className="relative flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_5px_rgba(0,0,0,0.1),inset_0_0_8px_rgba(255,255,255,0.3)]">
+              <span className="relative size-5 overflow-hidden">{f.icon}</span>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-[14px] font-bold leading-[1.5] tracking-[-0.28px] text-ink">{f.title}</span>
+              <span className="text-[13px] leading-[1.5] tracking-[-0.26px] text-ink/80">{f.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const welcomeButton = 'flex h-9 items-center justify-center rounded-[5px] bg-brand px-10 text-[13px] font-semibold leading-[1.5] text-white hover:bg-brand/90';
+
 /** Welcome to CID (Figma `7322:289201`): the Early Access banner, three features, Set up your dashboard. */
 export function Welcome() {
-  const { showToast, setView } = useStore();
-  // Client tagging v2: the dashboard is ready once the coach reaches Welcome; the toast and the bell's dot wait for it.
-  const openDashboard = () => {
-    const n = Object.keys(getOnb().sched ?? {}).length;
-    setView('brief');
-    setOnb({ screen: 'done', refreshedAt: Date.now(), notifUnread: true });
-    showToast(`Your dashboard is ready. It covers ${n} client${n === 1 ? '' : 's'}.`);
-  };
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
       <AppHeader />
@@ -140,48 +171,44 @@ export function Welcome() {
           <img src={welcomeBanner} alt="Early Access: Check-in Dashboard" width={838} height={240} className="block h-[240px] w-[838px] rounded-2xl" />
         </div>
         <div className="mx-auto flex w-[736px] flex-col items-center gap-3 pb-10 pt-5">
-          <div className="flex w-full flex-col gap-5">
-            <div className="flex flex-col gap-3">
-              <h2 className="text-[24px] font-bold leading-[1.5] tracking-[-0.48px] text-ink">
-                Less time working out who needs attention.
-                <br />
-                More time coaching them.
-              </h2>
-              <p className="flex items-center gap-2 text-[14px] font-semibold leading-[1.5] tracking-[-0.28px] text-ink">
-                <img src={welcomeSparkle} alt="" width={16} height={16} />
-                <span>
-                  A new,{' '}
-                  <span className="bg-[linear-gradient(26deg,#f2617d_-64.5%,#8f51d6_7.5%,#0071fd_42.5%)] bg-clip-text text-transparent">AI-powered</span>{' '}
-                  Check-in Dashboard that gives you:
-                </span>
-              </p>
-            </div>
-            <ul className="flex flex-col gap-4 rounded-2xl bg-[#f6f7fc] p-4">
-              {FEATURES.map((f) => (
-                <li key={f.title} className="flex items-start gap-3">
-                  <span className="relative flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_5px_rgba(0,0,0,0.1),inset_0_0_8px_rgba(255,255,255,0.3)]">
-                    <span className="relative size-5 overflow-hidden">{f.icon}</span>
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-[14px] font-bold leading-[1.5] tracking-[-0.28px] text-ink">{f.title}</span>
-                    <span className="text-[13px] leading-[1.5] tracking-[-0.26px] text-ink/80">{f.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <WelcomeIntro />
           <div className="flex justify-center pt-2.5">
-            <button
-              type="button"
-              // Client tagging v2: Welcome follows the setup, so its button opens the dashboard just built.
-              onClick={TAGGING_V2 ? openDashboard : () => setOnb({ screen: 'services' })}
-              className="flex h-9 items-center justify-center rounded-[5px] bg-brand px-10 text-[13px] font-semibold leading-[1.5] text-white hover:bg-brand/90"
-            >
-              {TAGGING_V2 ? 'Go to my dashboard' : 'Set up your dashboard'}
+            <button type="button" onClick={() => setOnb({ screen: 'services' })} className={welcomeButton}>
+              Set up your dashboard
             </button>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Client tagging v2's Welcome (the user's call, 24 Dec): a 720 px popup over the dashboard once the setup is built, the
+ * Welcome page's banner and features. Go to my dashboard, ×, or Esc closes it; then the brief reads "Updated just now"
+ * and the ready toast shows.
+ */
+export function WelcomePopup() {
+  const { showToast } = useStore();
+  const close = () => {
+    const n = Object.keys(getOnb().sched ?? {}).length;
+    setOnb({ welcomePopup: false, refreshedAt: Date.now() });
+    showToast(`Your dashboard is ready. It covers ${n} client${n === 1 ? '' : 's'}.`);
+  };
+  return (
+    <PopupShell width={720} label="Welcome to the Check-in Dashboard" onClose={close} className="rounded-2xl">
+      {/* The rounding and the scroll sit inside, so the round × at the corner is not clipped. */}
+      <div className="min-h-0 overflow-y-auto rounded-2xl">
+        <img src={welcomeBanner} alt="Early Access: Check-in Dashboard" width={720} height={206} className="block h-[206px] w-[720px] object-cover" />
+        <div className="flex flex-col items-center gap-3 px-8 pb-8 pt-6">
+          <WelcomeIntro />
+          <div className="flex justify-center pt-2.5">
+            <button type="button" autoFocus onClick={close} className={welcomeButton}>
+              Go to my dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </PopupShell>
   );
 }

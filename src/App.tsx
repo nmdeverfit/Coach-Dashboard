@@ -19,6 +19,7 @@ import { STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
 import { NewClientsDialog, ManageDialog } from './onboarding/v2/Manage';
 import { V2Styles } from './onboarding/v2/parts';
 import { CheckinsDialog } from './onboarding/v2/Setup';
+import { WelcomePopup } from './onboarding/IntroScreens';
 import { IntroPopup, useExistingPopup } from './onboarding/ExistingUser';
 import { FlowsPanel, Onboarding, OnboardingScreen } from './onboarding/Onboarding';
 import { isLocked, useOnb } from './onboarding/state';
@@ -69,6 +70,7 @@ function OnboardingApp() {
           {TAGGING_V2 && onb.screen === 'done' && (onb.v2Dialog === 'manage' || onb.v2Dialog === 'manage-add') && <ManageDialog />}
           {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'checkins' && <CheckinsDialog />}
           {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'review-new' && <NewClientsDialog />}
+          {TAGGING_V2 && onb.screen === 'done' && onb.welcomePopup && <WelcomePopup />}
           {onb.screen === 'done' && onb.editTypes && <EditTypesPopup />}
           {onb.screen === 'done' && onb.newClientsOpen && <NewClientsPopup />}
           {onb.notifOpen && <NotificationsPanel />}

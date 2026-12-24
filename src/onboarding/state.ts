@@ -110,6 +110,8 @@ export interface OnbState {
   refreshing: boolean;
   /** The v2 flows that have no other marker (Flows panel). */
   v2Flow: 'skipped' | 'refreshed' | null;
+  /** v2 new user: Welcome shows as a popup over the dashboard once the setup is built. */
+  welcomePopup: boolean;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -148,6 +150,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   manageGlow: false,
   refreshing: false,
   v2Flow: null,
+  welcomePopup: false,
 });
 
 let state: OnbState = fresh('new');

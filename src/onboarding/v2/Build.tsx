@@ -43,8 +43,11 @@ export function V2Building() {
       setP(k);
       if (k < 1) raf = requestAnimationFrame(tick);
       else {
-        // New user: Welcome comes after the build (the user's call); its button opens the dashboard.
-        if (getOnb().flow === 'new') return setOnb({ screen: 'welcome' });
+        // New user: the dashboard opens with Welcome as a popup over it (the user's call); the toast waits for its close.
+        if (getOnb().flow === 'new') {
+          done.current.setView('brief');
+          return setOnb({ screen: 'done', notifUnread: true, welcomePopup: true });
+        }
         const n = Object.keys(getOnb().sched ?? {}).length;
         done.current.setView('brief');
         setOnb({ screen: 'done', refreshedAt: Date.now(), notifUnread: true });
