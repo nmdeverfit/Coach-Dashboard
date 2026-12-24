@@ -35,8 +35,17 @@ function scheduleOf(d: Draft, ids: string[]): Schedules {
 
 const checkIcon = <img src={v2Check} alt="" width={10.667} height={10.667} />;
 
-/** CG/Checkbox (Figma `7085:12` / `7085:13`): 16 px, brand when on. */
-function Checkbox16({ on }: { on: boolean }) {
+/**
+ * CG/Checkbox (Figma `7085:12` / `7085:13`): 16 px, brand when on. `mixed` (the header's, when only some rows are
+ * ticked) is the brand box with a white dash (no frame, the user's call).
+ */
+function Checkbox16({ on, mixed }: { on: boolean; mixed?: boolean }) {
+  if (mixed && !on)
+    return (
+      <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
+        <span className="h-[1.6px] w-2 rounded-full bg-white" />
+      </span>
+    );
   return on ? (
     <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
       {checkIcon}
@@ -61,6 +70,8 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
   const [q, setQ] = useState('');
   const list = roster.filter(matches(q));
   const allIn = list.length > 0 && list.every((c) => sel.includes(c.id));
+  // Some of the rows on show ticked, not all: the header's checkbox is indeterminate, and a click ticks them all.
+  const someIn = !allIn && list.some((c) => sel.includes(c.id));
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const toggleAll = () =>
     setSel((s) => (allIn ? s.filter((id) => !list.some((c) => c.id === id)) : [...new Set([...s, ...list.map((c) => c.id)])]));
@@ -109,8 +120,8 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
         </div>
         <div className="rounded-lg border border-line bg-white">
           <div className={`${COLS} sticky top-0 z-[1] h-10 rounded-t-lg border-b border-line bg-white`}>
-            <button type="button" role="checkbox" aria-checked={allIn} aria-label="Choose all clients" onClick={toggleAll} className="flex">
-              <Checkbox16 on={allIn} />
+            <button type="button" role="checkbox" aria-checked={allIn ? true : someIn ? 'mixed' : false} aria-label="Choose all clients" onClick={toggleAll} className="flex">
+              <Checkbox16 on={allIn} mixed={someIn} />
             </button>
             {['Client', 'Last active', 'Last check-in form'].map((h) => (
               <span key={h} className="truncate text-[13px] font-semibold leading-[1.5] text-ink opacity-50">
@@ -296,35 +307,59 @@ function groupsOf(picked: Client[], d: Draft): { key: string; people: Client[] }
   return [...out].map(([key, people]) => ({ key, people }));
 }
 
-/** View clients by group (no frame, the user's call): each schedule with the clients on it. */
-function GroupsDialog({ groups, onClose }: { groups: { key: string; people: Client[] }[]; onClose: () => void }) {
+/**
+ * A list of clients (no frame, the user's call): the clients chosen in step 1 (the section's View clients), or one
+ * schedule's (a summary line's View), with a search when the list is long.
+ */
+function ClientsDialog({ title, people, onClose }: { title: string; people: Client[]; onClose: () => void }) {
+  const [q, setQ] = useState('');
+  const list = people.filter(matches(q));
   return (
     <Scrim onEsc={onClose}>
-      <div className="lg-dialog" style={{ width: 640, height: 'auto', maxHeight: 'min(680px, 100%)' }} role="dialog" aria-modal="true" aria-label="Clients by check-in">
+      <div className="lg-dialog" style={{ width: 560, height: 'auto', maxHeight: 'min(640px, 100%)' }} role="dialog" aria-modal="true" aria-label={title}>
         <header className="lg-head">
-          <b>Clients by check-in</b>
+          <b className="flex items-center gap-2">
+            {title}
+            <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">{people.length}</span>
+          </b>
           <CloseX onClick={onClose} />
         </header>
-        <div className="lg-body flex flex-col gap-5 px-7 pb-6 pt-5">
-          {groups.map((g) => (
-            <section key={g.key} className="flex flex-col gap-2">
-              <h3 className="flex items-center gap-2 text-[14px] font-bold leading-[1.5] text-ink">
-                {g.key}
-                <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">{g.people.length}</span>
-              </h3>
-              <ul className="overflow-hidden rounded-lg border border-line">
-                {g.people.map((c, i) => (
-                  <li key={c.id} className={`flex items-center gap-3 px-4 py-2 ${i ? 'border-t border-line' : ''}`}>
-                    <Avatar name={c.name} src={c.avatar} size={28} />
-                    <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+        <div className="lg-body flex flex-col gap-3 px-7 pb-6 pt-5 [&>.lg-search]:flex-none">
+          {people.length > 8 && <SearchBox value={q} onChange={setQ} />}
+          {list.length ? (
+            <ul className="overflow-hidden rounded-lg border border-line">
+              {list.map((c, i) => (
+                <li key={c.id} className={`flex items-center gap-3 px-4 py-2 ${i ? 'border-t border-line' : ''}`}>
+                  <Avatar name={c.name} src={c.avatar} size={28} />
+                  <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-center text-[13px] text-ink-tertiary">No clients match “{q}”.</p>
+          )}
         </div>
       </div>
     </Scrim>
+  );
+}
+
+/** The section header's avatar stack: the first few chosen clients, then "+N". */
+function AvatarStack({ people, max = 5 }: { people: Client[]; max?: number }) {
+  const shown = people.slice(0, max);
+  return (
+    <span className="flex shrink-0 items-center">
+      {shown.map((c, i) => (
+        <span key={c.id} className={`rounded-full ring-2 ring-white ${i ? '-ml-1.5' : ''}`}>
+          <Avatar name={c.name} src={c.avatar} size={24} />
+        </span>
+      ))}
+      {people.length > max && (
+        <span className="-ml-1.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#e8efff] px-1.5 text-[11px] font-bold text-brand ring-2 ring-white">
+          +{people.length - max}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -332,10 +367,11 @@ function GroupsDialog({ groups, onClose }: { groups: { key: string; people: Clie
  * Step 2, Set check-ins, in the setup page (no frame; the user's call, 24 Dec): a back arrow beside the title, one section
  * for the check-ins and the day (they apply to the clients picked in step 1), Different for some clients behind a switch
  * (on: a row per client with its own check-in and day; off again: back to the one choice), and the Your dashboard summary
- * on the right with View clients by group.
+ * on the right. The section's header names the chosen clients (count, avatars, View clients); each summary line shows View
+ * on hover, for that schedule's clients.
  */
 function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft; setD: Dispatch<SetStateAction<Draft>>; onBack: () => void }) {
-  const [groupsOpen, setGroupsOpen] = useState(false);
+  const [viewing, setViewing] = useState<{ title: string; people: Client[] } | null>(null);
   const upd = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const nCustom = picked.filter((c) => (d.custom[c.id] && d.custom[c.id] !== d.def) || (d.customDay[c.id] && d.customDay[c.id] !== d.dayDef)).length;
   const setDef = (k: Draft['def']) => upd({ def: k, custom: Object.fromEntries(Object.entries(d.custom).filter(([, v]) => v !== k)) });
@@ -366,6 +402,19 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
         <div className="flex min-w-0 flex-col gap-3">
           {/* One section: how often, then on which day. */}
           <section className="rounded-lg border border-line">
+            {/* Who this applies to: the clients chosen in step 1. */}
+            <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
+              <AvatarStack people={picked} />
+              <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.5] text-ink">{plural(picked.length, 'client', 'clients')}</span>
+              <button
+                type="button"
+                onClick={() => setViewing({ title: 'Clients you chose', people: picked })}
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line-light bg-white px-3 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
+              >
+                <UsersRound size={14} aria-hidden />
+                View clients
+              </button>
+            </div>
             <div className="flex flex-col gap-3 p-4">
               <span className="text-[13px] font-semibold leading-[1.5] text-ink">Check-ins</span>
               <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Check-ins">
@@ -463,25 +512,27 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
         </div>
         <aside className="sticky top-0 flex flex-col gap-2.5 rounded-lg bg-surface-secondary p-4 text-[13px]">
           <b className="text-[14px] text-ink">Your dashboard</b>
-          <ol className="flex flex-col gap-2 leading-[1.45] text-ink">
+          <ol className="-mx-2 flex flex-col leading-[1.45] text-ink">
             {groups.map((g) => (
-              <li key={g.key}>
-                <b>{plural(g.people.length, 'client', 'clients')}</b> · {g.key}
+              <li key={g.key} className="group flex min-h-8 items-center gap-2 rounded-md px-2 py-1 hover:bg-white">
+                <span className="min-w-0 flex-1">
+                  <b>{plural(g.people.length, 'client', 'clients')}</b> · {g.key}
+                </span>
+                {/* View shows on the line's hover (or keyboard focus): that schedule's clients. */}
+                <button
+                  type="button"
+                  onClick={() => setViewing({ title: g.key, people: g.people })}
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[12px] font-semibold text-brand opacity-0 hover:bg-brand/10 focus-visible:opacity-100 group-hover:opacity-100"
+                >
+                  View
+                </button>
               </li>
             ))}
           </ol>
-          <button
-            type="button"
-            onClick={() => setGroupsOpen(true)}
-            className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-light bg-white px-3 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
-          >
-            <UsersRound size={14} aria-hidden />
-            View clients by group
-          </button>
           <p className="leading-[1.5] text-ink-tertiary">Clients you didn’t pick go to Not tracked. You can add them back any time in Dashboard Settings.</p>
         </aside>
       </div>
-      {groupsOpen && <GroupsDialog groups={groups} onClose={() => setGroupsOpen(false)} />}
+      {viewing && <ClientsDialog title={viewing.title} people={viewing.people} onClose={() => setViewing(null)} />}
     </div>
   );
 }

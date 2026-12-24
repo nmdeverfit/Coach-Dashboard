@@ -142,14 +142,17 @@ the same change.
   Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all
   (`7481:420402`; 36 px outline button, ticks every client on show) while nobody is ticked, or "{n}/{total} clients
   selected" with an × that clears them once anyone is; a table (16 px checkboxes, the header's ticks or clears the rows
-  on show; Client 290 · Last active 240 · Last check-in form, one grid for the header and the rows so they line up at any
+  on show, indeterminate (a brand box with a white dash, no frame, the user's call) while only some are ticked, a click
+  then ticks them all; Client 290 · Last active 240 · Last check-in form, one grid for the header and the rows so they line up at any
   width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (existing
   user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
   for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a 32 px back arrow beside the
-  title (no Back in the footer), one bordered section for Check-ins (four cards) and Which day? (they apply to the clients
-  picked in step 1), Different for some clients behind a `Switch` (on: search + a row per client with its own check-in and
-  day; off again: the per-client changes are dropped), and the Your dashboard summary (240 px, sticky) with View clients by
-  group (`GroupsDialog`, 640 px: each schedule with its clients); footer Skip for now · Save and build my dashboard. The
+  title (no Back in the footer), one bordered section headed by the chosen clients (avatar stack, "{N} clients", View
+  clients opening `ClientsDialog` with a search past 8), then Check-ins (four cards) and Which day? (they apply to the
+  clients picked in step 1), Different for some clients behind a `Switch` (on: search + a row per client with its own check-in and
+  day; off again: the per-client changes are dropped), and the Your dashboard summary (240 px, sticky): one line per schedule,
+  each showing View on hover for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
+  clients by group button); footer Skip for now · Save and build my dashboard. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
