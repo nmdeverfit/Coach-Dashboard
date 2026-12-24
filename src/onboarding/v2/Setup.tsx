@@ -578,8 +578,9 @@ export function SetupPage() {
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col bg-surface-secondary">
       <Stepper current={screen === 'pick' ? 1 : 2} reached={screen === 'pick' ? 1 : 2} steps={['Choose clients', 'Set check-ins']} />
-      <div className="flex min-h-0 flex-1 flex-col px-[240px] py-5">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white">
+      {/* The card keeps the drawn 896 px (240 px margins at 1440); on other widths only the margins change. */}
+      <div className="flex min-h-0 flex-1 flex-col items-center px-5 py-5">
+        <div className="flex min-h-0 w-[896px] max-w-full flex-1 flex-col overflow-hidden rounded-2xl bg-white">
           <div className="min-h-0 flex-1 overflow-y-auto">
             {screen === 'pick' ? (
               <PickStep roster={roster} sel={sel} setSel={setSel} />

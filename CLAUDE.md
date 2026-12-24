@@ -138,13 +138,14 @@ the same change.
   → Welcome (the user's call, 24 Dec: Welcome follows the build and its button reads "Go to my dashboard", opening Today's
   Brief with the ready toast and the bell's dot), Existing user the intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
   replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
-  then a white card (px 240 on the grey page, 16 px corners) whose body scrolls and whose footer holds the buttons.
+  then a white card (896 px wide whatever the window, the drawn 240 px margins at 1440; only the margins change, the
+  user's call; 16 px corners) whose body scrolls and whose footer holds the buttons.
   Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all
   (`7481:420402`; 36 px outline button, ticks every client on show) while nobody is ticked, or "{n}/{total} clients
   selected" with an × that clears them once anyone is; a table (16 px checkboxes, the header's ticks or clears the rows
   on show, indeterminate (a brand box with a white dash, no frame, the user's call) while only some are ticked, a click
   then ticks them all; Client 290 · Last active 240 · Last check-in form, one grid for the header and the rows so they line up at any
-  width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (existing
+  width), nobody ticked to start (the user's call), Cancel (existing
   user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
   for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a quiet "← Back" text button above the
   title (no Back in the footer), one bordered section headed by the chosen clients (avatar stack, "{N} clients", "View" as
