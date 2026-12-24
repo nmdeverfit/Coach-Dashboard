@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { useLayoutEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
@@ -49,8 +49,9 @@ function Checkbox16({ on }: { on: boolean }) {
 const COLS = 'flex items-center gap-4 px-4';
 
 /**
- * Step 1, Choose clients (Figma `7477:419601`): which clients the dashboard runs for. Every client starts ticked; the
- * header's checkbox ticks or clears the rows on show, and "{n}/{total} clients selected" clears them all with its ×.
+ * Step 1, Choose clients (Figma `7477:419601`, `7481:420402`): which clients the dashboard runs for. Nobody is ticked
+ * at first and Select all ticks every client on show; once any are, "{n}/{total} clients selected" takes its place and
+ * clears them all with its ×. The header's checkbox ticks or clears the rows on show.
  */
 function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; setSel: Dispatch<SetStateAction<string[]>> }) {
   const [q, setQ] = useState('');
@@ -81,7 +82,17 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
               className="min-w-0 flex-1 bg-transparent text-[13px] leading-[1.5] text-ink outline-none placeholder:text-ink-tertiary"
             />
           </label>
-          {sel.length > 0 && (
+          {sel.length === 0 ? (
+            // Nobody ticked yet: Select all (Figma `7481:420608`) ticks every client on show.
+            <button
+              type="button"
+              onClick={() => setSel(list.map((c) => c.id))}
+              disabled={!list.length}
+              className="flex h-9 shrink-0 items-center justify-center rounded-lg border border-line-light bg-white px-4 text-[13px] font-semibold leading-5 tracking-[-0.02em] text-[#484848] hover:bg-surface-secondary disabled:opacity-40"
+            >
+              Select all
+            </button>
+          ) : (
             <span className="flex h-9 shrink-0 items-center gap-2 rounded-[4px] bg-surface-secondary pl-3 pr-2">
               <span className="text-[13px] font-semibold leading-[1.5] tracking-[-0.02em] text-brand">
                 {sel.length}/{roster.length} clients selected
@@ -303,13 +314,7 @@ export function SetupPage() {
   const [d, setD] = useState<Draft>(newDraft);
   const sel = onb.picks;
   const setSel: Dispatch<SetStateAction<string[]>> = (v) => setOnb((s) => ({ picks: typeof v === 'function' ? v(s.picks) : v }));
-  // Every client starts ticked, as drawn ("30/30 clients selected").
-  useLayoutEffect(() => {
-    if (!getOnb().picks.length) setOnb({ picks: roster.map((c) => c.id) });
-    // Once, when the setup opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const cancel = () => setOnb({ screen: onb.flow === 'existing' ? 'intro' : 'welcome', picks: [] });
+    const cancel = () => setOnb({ screen: onb.flow === 'existing' ? 'intro' : 'welcome', picks: [] });
   const picked = roster.filter((c) => sel.includes(c.id));
   const needDay = picked.some((c) => hasDay(effCad(d, c.id)) && !effDay(d, c.id));
   const build = (sched: Schedules, skip: boolean) => setOnb({ sched, buildSkip: skip, remindHidden: false, picks: [], screen: 'setting-up' });

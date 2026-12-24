@@ -133,9 +133,10 @@ the same change.
   user (the intro popup) open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
   replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
   then a white card (px 240 on the grey page, 16 px corners) whose body scrolls and whose footer holds the buttons.
-  Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, "{n}/{total} clients
-  selected" with an × that clears them, a table (16 px checkboxes, the header's ticks or clears the rows on show; Client
-  290 · Last active 240 · Last check-in form), every client ticked to start ("30/30" in the frame), Cancel (back to the
+  Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all
+  (`7481:420402`; 36 px outline button, ticks every client on show) while nobody is ticked, or "{n}/{total} clients
+  selected" with an × that clears them once anyone is; a table (16 px checkboxes, the header's ticks or clears the rows
+  on show; Client 290 · Last active 240 · Last check-in form), nobody ticked to start (the user's call), Cancel (back to the
   first screen, picks dropped) · Next (160 px, waits for a pick). Step 2, Set check-ins, keeps the reference's content
   (four cadence cards, Which day?, per-client changes, the Your dashboard summary, 240 px in the page) with Back · Skip for
   now · Save and build my dashboard in the footer. Then `V2Building` (5 s; its own
