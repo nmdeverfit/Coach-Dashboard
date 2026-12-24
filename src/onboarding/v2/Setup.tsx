@@ -7,6 +7,7 @@ import v2Check from '../../assets/figma/onb/v2-check.svg';
 import v2Close from '../../assets/figma/onb/v2-close.svg';
 import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
+import { Modal } from '../../components/Modal';
 import { Switch } from '../Notifications';
 import { Stepper } from '../parts';
 import { getOnb, setOnb, useOnb, v2Roster } from '../state';
@@ -574,6 +575,8 @@ export function SetupPage() {
   const picked = roster.filter((c) => sel.includes(c.id));
   const needDay = picked.some((c) => hasDay(effCad(d, c.id)) && !effDay(d, c.id));
   const build = (sched: Schedules, skip: boolean) => setOnb({ sched, buildSkip: skip, remindHidden: false, picks: [], screen: 'setting-up' });
+  // Skip for now asks first (the user's call, 24 Dec): what skipping means, and that it can change later.
+  const [skipAsk, setSkipAsk] = useState(false);
   const skip = () => build(Object.fromEntries(sel.map((id) => [id, { cad: 'daily' as const, day: null }])), true);
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col bg-surface-secondary">
@@ -605,7 +608,7 @@ export function SetupPage() {
                 <span className="min-w-0 flex-1 text-[13px] leading-[1.5] text-ink-tertiary">
                   {needDay ? '' : 'You can change this any time in Dashboard Settings.'}
                 </span>
-                <button type="button" className={btnLine} onClick={skip}>
+                <button type="button" className={btnLine} onClick={() => setSkipAsk(true)}>
                   Skip for now
                 </button>
                 <button type="button" className={btnPrimary} disabled={needDay} onClick={() => build(scheduleOf(d, sel), false)}>
@@ -616,6 +619,33 @@ export function SetupPage() {
           </footer>
         </div>
       </div>
+      {skipAsk && (
+        <Modal
+          title="We’ll check in daily for now"
+          width={480}
+          headerBorder={false}
+          footerBorder={false}
+          onClose={() => setSkipAsk(false)}
+          footer={
+            <>
+              <button type="button" className={btnLine} onClick={() => setSkipAsk(false)}>
+                Set check-ins
+              </button>
+              <button type="button" className={btnPrimary} autoFocus onClick={skip}>
+                Continue
+              </button>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-3 px-[30px] text-[14px] leading-[1.6] text-ink">
+            <p>Your dashboard will turn on for all {plural(sel.length, 'client', 'clients')} you picked.</p>
+            <p>
+              Until you set check-ins, we’ll treat every day as a check-in day. Statuses, AI assessments and to-dos will refresh daily.
+            </p>
+            <p className="text-[13px] text-ink-tertiary">You can change this any time in Dashboard Settings.</p>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

@@ -158,7 +158,10 @@ the same change.
   day; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, the number of clients (semibold) and the check-in on two lines, each showing an underlined View on
   hover; the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
-  clients by group button); footer Skip for now · Save and build my dashboard. The
+  clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec; `Modal`,
+  480 px): "We’ll check in daily for now", "Your dashboard will turn on for all {N} clients you picked.", "Until you set
+  check-ins, we’ll treat every day as a check-in day. Statuses, AI assessments and to-dos will refresh daily.", "You can
+  change this any time in Dashboard Settings."; Set check-ins (or × / Esc) stays on step 2, Continue builds. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
