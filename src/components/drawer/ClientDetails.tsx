@@ -34,7 +34,18 @@ const PINNED_CARD_ROOM = 124;
  * Avatar, name, status and the four quick actions of the client detail page (Figma 5671:141948). Booking details
  * (`booking`) keeps the avatar and name only, with Send message as a labelled button (the user's call).
  */
-function ClientTitle({ client, actions, booking }: { client: Client; actions?: RefObject<HTMLDivElement>; booking?: boolean }) {
+function ClientTitle({
+  client,
+  actions,
+  booking,
+  untracked = false,
+}: {
+  client: Client;
+  actions?: RefObject<HTMLDivElement>;
+  booking?: boolean;
+  /** Client tagging v2: not on the dashboard, so no status and only Send message (the user's call, 24 Dec). */
+  untracked?: boolean;
+}) {
   const { showToast, openInbox } = useStore();
   return (
     <div className="flex items-center gap-4 px-[30px] py-5">
@@ -56,9 +67,11 @@ function ClientTitle({ client, actions, booking }: { client: Client; actions?: R
         </div>
         {!booking && (
           <div className="flex items-center gap-3">
-            <p className="flex items-center gap-1 text-[13px] leading-normal text-ink-tertiary">
-              Status: <StatusChip status={client.status} />
-            </p>
+            {!untracked && (
+              <p className="flex items-center gap-1 text-[13px] leading-normal text-ink-tertiary">
+                Status: <StatusChip status={client.status} />
+              </p>
+            )}
             {/* The onboarding artifact: the client's type, changeable here (Figma 7452:410216). */}
             {/* Client tagging v2: the client's check-ins instead (the Client Types v2 artifact's). */}
             {TAGGING_V2 ? <CheckinsControl client={client} /> : TAGGING_ONBOARDING && <ClientTypeControl client={client} />}
@@ -77,7 +90,7 @@ function ClientTitle({ client, actions, booking }: { client: Client; actions?: R
         </button>
       ) : (
         <div ref={actions}>
-          <ClientActions client={client} where="panel" />
+          <ClientActions client={client} where="panel" untracked={untracked} />
         </div>
       )}
     </div>
@@ -103,9 +116,16 @@ function useScrolledPast(target: RefObject<HTMLElement>) {
  * scrolled away (no frame; the to-do panel's footer buttons). Mark as reviewed is the primary, as on Check-in;
  * More stays an icon, last.
  */
-function ClientFooter({ client }: { client: Client }) {
+function ClientFooter({ client, untracked = false }: { client: Client; untracked?: boolean }) {
   const { state, reviewClient, showToast } = useStore();
   const reviewed = Boolean(state.reviewed[client.id]);
+  // Client tagging v2's Not tracked client: Send message alone.
+  if (untracked)
+    return (
+      <footer className="flex shrink-0 animate-footer-in items-center justify-end gap-2 border-t border-line bg-white px-[30px] pb-5 pt-4 shadow-footer">
+        <SendMessageButton clientId={client.id} />
+      </footer>
+    );
   return (
     <footer className="flex shrink-0 animate-footer-in items-center justify-end gap-2 border-t border-line bg-white px-[30px] pb-5 pt-4 shadow-footer">
       <FooterButton
@@ -185,7 +205,7 @@ export function ClientDetailsPanel({
         </button>
       </header>
       <div key={client.id} ref={scroller} data-panel-scroll className="flex-1 overflow-y-auto">
-        <ClientTitle client={client} actions={actions} />
+        <ClientTitle client={client} actions={actions} untracked={TAGGING_V2 && !tracked} />
         {/* Client tagging v2: a client the dashboard does not run for has no AI assessment. */}
         {(!TAGGING_V2 || tracked) && (
           <div className="flex flex-col gap-2 px-[30px] pb-[30px]">
@@ -199,7 +219,7 @@ export function ClientDetailsPanel({
         )}
         <ClientTabs client={client} profile={profile} initialTab={initialTab} withTranscript withTabActions />
       </div>
-      {footer && <ClientFooter client={client} />}
+      {footer && <ClientFooter client={client} untracked={TAGGING_V2 && !tracked} />}
     </div>
   );
 }

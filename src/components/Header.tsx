@@ -235,24 +235,6 @@ function PastWeekBanner() {
   );
 }
 
-/** Client tagging v2: the header's Manage clients, once the setup is saved; it glows in the Manage clients flow. */
-function ManageClientsButton() {
-  const onb = useOnb();
-  if (!onb.sched || onb.screen !== 'done') return null;
-  return (
-    <button
-      type="button"
-      onClick={() => setOnb({ v2Dialog: 'manage', manageGlow: false })}
-      className={`flex h-[30px] items-center gap-2 rounded-[4px] border border-line-button px-[13px] text-[12px] font-semibold leading-[15px] text-ink-tertiary hover:bg-surface-secondary ${
-        onb.manageGlow ? 'tg-glow' : ''
-      }`}
-    >
-      <img src={iconClientTypes} alt="" width={16} height={16} />
-      Manage clients
-    </button>
-  );
-}
-
 export function Header() {
   const { showToast } = useStore();
   return (
@@ -279,7 +261,6 @@ export function Header() {
           <ViewToggle />
         </div>
         <div className="flex items-center gap-2">
-          {TAGGING_V2 && <ManageClientsButton />}
           <OutlineButton icon={iconTour} label="Dashboard Tour" onClick={() => showToast('Dashboard Tour is coming in a later build')} />
           <SettingsMenu />
         </div>

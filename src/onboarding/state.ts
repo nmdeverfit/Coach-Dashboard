@@ -411,7 +411,8 @@ const v2LongAgo = (): OnbState => ({ ...fresh('existing'), screen: 'done', sched
 
 /** v2 Manage clients: on Today's Brief with Dashboard Settings open and the header's Manage clients button glowing. */
 export function startV2Manage() {
-  state = { ...v2LongAgo(), editFlow: true, openSettingsAt: Date.now(), manageGlow: true };
+  // Manage clients lives in Dashboard Settings only (the user's call, 24 Dec): the flow opens that menu.
+  state = { ...v2LongAgo(), editFlow: true, openSettingsAt: Date.now() };
   emit();
 }
 

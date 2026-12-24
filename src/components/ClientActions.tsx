@@ -28,7 +28,7 @@ export function ClientActions({
   client: Client;
   where: 'panel' | 'list';
   onToggleReview?: () => void;
-  /** Client tagging v2's Not tracked row: no AI draft and no check-in review, only Send message and More. */
+  /** Client tagging v2's Not tracked client: Send message only (the user's call, 24 Dec). */
   untracked?: boolean;
 }) {
   const { state, showToast, reviewClient, toggleReview, reviewedNow, openOlly, openInbox } = useStore();
@@ -73,10 +73,12 @@ export function ClientActions({
           <Tooltip label={reviewed ? (canToggle ? 'Undo review' : 'Reviewed this week') : 'Mark as reviewed'} />
         </button>
       )}
-      <button type="button" aria-label="More" onClick={() => showToast(MORE_ACTIONS_TOAST)} className={ICON_BUTTON}>
-        <img src={iconMore} alt="" width={16} height={16} />
-        <Tooltip label="More" />
-      </button>
+      {!untracked && (
+        <button type="button" aria-label="More" onClick={() => showToast(MORE_ACTIONS_TOAST)} className={ICON_BUTTON}>
+          <img src={iconMore} alt="" width={16} height={16} />
+          <Tooltip label="More" />
+        </button>
+      )}
     </div>
   );
 }

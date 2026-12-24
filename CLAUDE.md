@@ -135,8 +135,9 @@ the same change.
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`; the section sits under
   Review Completed on All clients and alone on its tab, with `UntrackedNote` above it; its rows show a grey Not tracked chip
-  in place of the status, no status dot, no activity line, and only Send message and More, no Draft with AI or Mark as
-  reviewed; the user's call, 24 Dec). The reference's
+  in place of the status, no status dot, no activity line, and Send message as their only action; on the client detail page
+  a Not tracked client has no status, no AI assessment, and only Send message in the title row and the pinned footer; the
+  user's call, 24 Dec). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. The Flows panel lists each flow by icon and name only
   (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
@@ -187,8 +188,8 @@ the same change.
   step 2, Skip for now builds. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
-  notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
-  Dashboard Settings) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
+  notification ("…is updated for the clients you picked."). Manage clients (in Dashboard Settings only, no header button; its flow opens the
+  Settings menu; the user's call, 24 Dec) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
   Save changes); Edit check-ins - client details is `CheckinsControl` (a schedule pill after the status, a 360 px popover,
   Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
   Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma

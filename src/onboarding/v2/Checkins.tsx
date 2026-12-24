@@ -63,7 +63,8 @@ export function CheckinsControl({ client }: { client: Client }) {
   };
   return (
     <span ref={ref} className="lg-ctype items-center gap-3" data-keep-open>
-      <span aria-hidden className="h-3 w-px shrink-0 bg-line-light" />
+      {/* The divider parts it from the status; a Not tracked client has no status, so none. */}
+      {cur && <span aria-hidden className="h-3 w-px shrink-0 bg-line-light" />}
       <button type="button" className={`lg-ctype-btn ${cur ? '' : 'is-none'}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Clock size={14} />
         {cur ? <SchedChip cad={cur.cad} day={cur.day} /> : 'Not tracked'}
