@@ -7,7 +7,7 @@ import { COACH_FIRST_NAME, DEMO_TODAY, GENERATED_AT } from '../data/mock';
 import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
 import { TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
-import { NewClientCard, RemindCard } from '../onboarding/v2/Cards';
+import { NewClientCard, RemindCard, SetupBanner } from '../onboarding/v2/Cards';
 import { TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
 import { SnoozedList, useMarks } from '../onboarding/marks';
 import { NewClientsCard } from '../onboarding/NewClients';
@@ -309,6 +309,7 @@ export function TodayBrief() {
         </div>
 
         <div data-v2-dim={TAGGING_V2 || undefined} className="flex flex-col gap-3 px-[60px] pb-5">
+          {TAGGING_V2 && <SetupBanner />}
           {TAGGING_V2 ? <NewClientCard /> : TAGGING_ONBOARDING && <NewClientsCard />}
           {starredTodos.length > 0 && (
             <>

@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import closeCircle from '../assets/figma/onb/close-circle.svg';
 import introCheck from '../assets/figma/onb/v2-intro-check.svg';
@@ -15,6 +16,7 @@ export function PopupShell({
   onClose,
   children,
   className = '',
+  closeInside = false,
 }: {
   width: number;
   height?: number;
@@ -22,6 +24,8 @@ export function PopupShell({
   onClose?: () => void;
   children: ReactNode;
   className?: string;
+  /** Draw the × inside the popup's top-right corner (over a picture) instead of on the corner. */
+  closeInside?: boolean;
 }) {
   useEffect(() => {
     if (!onClose) return;
@@ -41,7 +45,17 @@ export function PopupShell({
         className={`relative flex max-h-[calc(100vh-16px)] animate-pop-in flex-col bg-white shadow-[0_24px_32px_rgba(32,35,83,0.2)] ${className}`}
       >
         {children}
-        {onClose && (
+        {onClose && closeInside && (
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="absolute right-3 top-3 z-10 flex size-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-sm hover:bg-black/40"
+          >
+            <X size={16} strokeWidth={2.25} aria-hidden />
+          </button>
+        )}
+        {onClose && !closeInside && (
           <button
             type="button"
             aria-label="Close"
@@ -62,7 +76,15 @@ export function PopupShell({
  */
 export function IntroPopup() {
   return (
-    <PopupShell width={748} label="Make your dashboard fit how you coach" className="overflow-hidden rounded-2xl">
+    <PopupShell
+      width={748}
+      label="Make your dashboard fit how you coach"
+      className="overflow-hidden rounded-2xl"
+      closeInside
+      // Client tagging v2 (the user's call, 24 Dec): the intro can be closed (round ×, Esc); the brief then shows the
+      // set-up banner at the top of the to-dos (`SetupBanner`) until the setup is done.
+      onClose={TAGGING_V2 ? () => setOnb({ screen: 'done', setupLater: true }) : undefined}
+    >
       <video
         src={SETUP_VIDEO}
         autoPlay
@@ -113,7 +135,7 @@ function V2IntroCopy() {
   ];
   return (
     <div className="flex w-full flex-col gap-3 px-10 pb-5 pt-[30px]">
-      <h2 className="text-[24px] font-bold leading-[1.5] tracking-[-0.02em] text-ink">Choose which clients your dashboard covers</h2>
+      <h2 className="mb-2 text-[24px] font-bold leading-[1.5] tracking-[-0.02em] text-ink">Choose which clients your dashboard covers</h2>
       {lines.map((line, i) => (
         <div key={i} className="flex items-start gap-3">
           <img src={introCheck} alt="" width={24} height={24} className="shrink-0" />

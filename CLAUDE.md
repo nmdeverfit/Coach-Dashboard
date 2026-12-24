@@ -144,7 +144,11 @@ the same change.
   "Choose which clients your dashboard covers" (24 px) and three lines each after a 24 px brand check on a pale circle
   (`onb/v2-intro-check.svg`): "Your dashboard now runs only for the clients you pick.", "For those clients, nothing you’ve
   done is lost: completed to-dos, reviews and statuses you changed all stay.", "Clients you don’t pick move to Not tracked,
-  with no status, AI assessment or to-dos. You can add them back any time in **Dashboard Settings.**"; button Choose clients) → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back
+  with no status, AI assessment or to-dos. You can add them back any time in **Dashboard Settings.**" (8 px more under the
+  title); button Choose clients; a white × inside the top-right corner (`PopupShell closeInside`) or Esc closes it, and then
+  Today's Brief shows `SetupBanner` at the top of the to-dos (the user's call, 24 Dec: `setupLater`; the reminder banner's
+  look, `TipBanner`, "Choose which clients your dashboard covers", "Pick the clients you check in with. Your dashboard runs only
+  for them, and nothing you’ve done is lost.", Choose clients opening the setup popup, no ×) until the setup is done) → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back
   to the intro popup, picks dropped; the user's call, 24 Dec), then `V2Building` full page. Both run `SetupPage`; the new
   user's is full page beside the main sidebar (Figma `7477:419601`, the user's call; it replaced the reference's 1040 px
   dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),

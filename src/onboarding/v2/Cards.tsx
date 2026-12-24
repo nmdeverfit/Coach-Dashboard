@@ -71,17 +71,31 @@ export function NewClientCard() {
   );
 }
 
-/** Just above Suggested to-dos while any picked client has no check-in day (after Skip for now). */
-export function RemindCard() {
-  const onb = useOnb();
-  const { showToast } = useStore();
-  if (!onb.sched || onb.remindHidden || onb.refreshing || !noDayIds(onb.sched).length) return null;
+/**
+ * The brief's tip banner (Figma 7492:420702, the user's call, 24 Dec): a Tips pill and a title, one line of why, a white
+ * outline action, and an optional ×. 20 px under the Updated line, 24 px over Suggested to-dos.
+ */
+function TipBanner({
+  label,
+  title,
+  body,
+  action,
+  icon,
+  onAction,
+  onClose,
+}: {
+  label: string;
+  title: string;
+  body: string;
+  action: string;
+  icon?: string;
+  onAction: () => void;
+  onClose?: () => void;
+}) {
   return (
-    // Figma 7492:420702 (the user's call, 24 Dec): a Tips pill and a benefit title, one line of why, a white Set check-ins
-    // button with the calendar icon, and × in place of Not now. 20 px under the Updated line, 24 px over Suggested to-dos.
     <section
       className="-mt-2.5 mb-3 flex animate-fade-in items-center gap-2 overflow-hidden rounded-lg border border-brand/40 bg-surface-secondary py-1.5 pl-2 pr-1.5"
-      aria-label="Set your check-ins"
+      aria-label={label}
     >
       <div className="flex w-full items-center gap-2 p-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -89,32 +103,64 @@ export function RemindCard() {
             <span className="flex h-[18px] shrink-0 items-center rounded-full bg-brand px-1.5 text-[11px] font-semibold leading-[1.5] text-white">
               Tips
             </span>
-            <b className="truncate text-[14px] font-semibold text-ink">Spend less time sorting, more time coaching</b>
+            <b className="truncate text-[14px] font-semibold text-ink">{title}</b>
           </div>
-          <p className="m-0 text-[13px] text-ink-tertiary">Tell us how often you check in, and your dashboard lines up the right clients each day.</p>
+          <p className="m-0 text-[13px] text-ink-tertiary">{body}</p>
         </div>
         <button
           type="button"
           className="flex shrink-0 items-center justify-center gap-2 rounded-md border border-line-light bg-white px-3 py-2 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
-          onClick={() => setOnb({ v2Dialog: 'checkins' })}
+          onClick={onAction}
         >
-          <img src={calSettings} alt="" width={20} height={20} className="shrink-0" />
-          Set check-ins
+          {icon && <img src={icon} alt="" width={20} height={20} className="shrink-0" />}
+          {action}
         </button>
-        <button
-          type="button"
-          aria-label="Close"
-          title="Close"
-          className="flex shrink-0 items-center rounded p-1.5 hover:bg-brand/10"
-          onClick={() => {
-            setOnb({ remindHidden: true });
-            showToast('We’ll ask again in tomorrow’s Brief.');
-          }}
-        >
-          <img src={bannerClose} alt="" width={16} height={16} />
-        </button>
+        {onClose && (
+          <button type="button" aria-label="Close" title="Close" className="flex shrink-0 items-center rounded p-1.5 hover:bg-brand/10" onClick={onClose}>
+            <img src={bannerClose} alt="" width={16} height={16} />
+          </button>
+        )}
       </div>
     </section>
+  );
+}
+
+/** Just above Suggested to-dos while any picked client has no check-in day (after Skip for now). */
+export function RemindCard() {
+  const onb = useOnb();
+  const { showToast } = useStore();
+  if (!onb.sched || onb.remindHidden || onb.refreshing || !noDayIds(onb.sched).length) return null;
+  return (
+    <TipBanner
+      label="Set your check-ins"
+      title="Spend less time sorting, more time coaching"
+      body="Tell us how often you check in, and your dashboard lines up the right clients each day."
+      action="Set check-ins"
+      icon={calSettings}
+      onAction={() => setOnb({ v2Dialog: 'checkins' })}
+      onClose={() => {
+        setOnb({ remindHidden: true });
+        showToast('We’ll ask again in tomorrow’s Brief.');
+      }}
+    />
+  );
+}
+
+/**
+ * Existing user who closed the intro popup (the user's call, 24 Dec): the same banner at the top of the to-dos until the
+ * setup is done; Choose clients opens the setup popup at Choose clients. No ×: the setup stays to be done.
+ */
+export function SetupBanner() {
+  const onb = useOnb();
+  if (!onb.setupLater || onb.sched || onb.screen !== 'done') return null;
+  return (
+    <TipBanner
+      label="Choose your clients"
+      title="Choose which clients your dashboard covers"
+      body="Pick the clients you check in with. Your dashboard runs only for them, and nothing you’ve done is lost."
+      action="Choose clients"
+      onAction={() => setOnb({ screen: 'pick' })}
+    />
   );
 }
 

@@ -112,6 +112,8 @@ export interface OnbState {
   v2Flow: 'skipped' | 'refreshed' | null;
   /** v2 new user: Welcome shows as a popup over the dashboard once the setup is built. */
   welcomePopup: boolean;
+  /** Client tagging v2: the existing user closed the intro popup; Today's Brief shows the set-up banner until the setup is done. */
+  setupLater: boolean;
 }
 
 const START: Record<OnbFlow, OnbScreen> = { new: 'beta', existing: 'intro' };
@@ -151,6 +153,7 @@ const fresh = (flow: OnbFlow): OnbState => ({
   refreshing: false,
   v2Flow: null,
   welcomePopup: false,
+  setupLater: false,
 });
 
 let state: OnbState = fresh('new');
