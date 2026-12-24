@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ChevronDown, X } from 'lucide-react';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
@@ -511,24 +511,7 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           {/* Different for some clients: a special case, behind a switch. */}
           <section className="rounded-lg border border-line">
             <div className="flex items-center gap-3 p-4">
-              {/* No description line (the user's call): under the title, once a client is changed, "{n} changed" filters the
-                  rows to those clients, each with its two selects; a second click shows everyone again. */}
-              <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                <span className="text-[14px] font-semibold leading-[1.5] text-ink">Different for some clients?</span>
-                {d.open && nCustom > 0 && (
-                  <button
-                    type="button"
-                    aria-pressed={onlyChanged}
-                    onClick={() => setChangedOnly(!onlyChanged)}
-                    className={`flex h-6 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold leading-none ${
-                      onlyChanged ? 'bg-brand text-white hover:bg-brand/90' : 'bg-brand-subtle text-brand hover:bg-brand/15'
-                    }`}
-                  >
-                    {nCustom} changed
-                    {onlyChanged && <span className="font-normal opacity-80">· Show all</span>}
-                  </button>
-                )}
-              </span>
+              <span className="min-w-0 flex-1 text-[14px] font-semibold leading-[1.5] text-ink">Different for some clients?</span>
               <Switch
                 on={d.open}
                 label="Different for some clients"
@@ -544,7 +527,35 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                 ref={perClient}
                 className="flex scroll-mb-4 flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:max-w-none [&>.lg-search]:flex-none"
               >
-                <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
+                {/* The search, and once a client is changed a "{n} changed" filter chip beside it (the user's call, 24 Dec):
+                    on, it shows only those clients with their two selects, and its × goes back to everyone. */}
+                <div className="flex items-center gap-2 [&>.lg-search]:max-w-none [&>.lg-search]:flex-1">
+                  <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
+                  {nCustom > 0 &&
+                    (onlyChanged ? (
+                      <span className="flex h-[38px] shrink-0 items-center gap-1 rounded-lg border border-brand bg-brand-subtle pl-3 pr-1.5 text-[13px] font-semibold text-brand">
+                        {nCustom} changed
+                        <button
+                          type="button"
+                          aria-label="Show all clients"
+                          title="Show all clients"
+                          onClick={() => setChangedOnly(false)}
+                          className="flex size-6 items-center justify-center rounded hover:bg-brand/10"
+                        >
+                          <X size={14} strokeWidth={2.25} aria-hidden />
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-pressed={false}
+                        onClick={() => setChangedOnly(true)}
+                        className="flex h-[38px] shrink-0 items-center rounded-lg border border-line-light bg-white px-3 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
+                      >
+                        {nCustom} changed
+                      </button>
+                    ))}
+                </div>
                 {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. */}
                 <div className="max-h-[300px] overflow-y-auto rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
                   {rows.length ? (
