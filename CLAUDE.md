@@ -144,7 +144,8 @@ the same change.
   user's call, 24 Dec): 1st time setup (New user onboarding, Existing user, Coach skipped check-ins, Dashboard refreshed) and
   Already set up (Manage clients, Edit check-ins - client details, New client joins, New clients join). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
-  the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
+  the Welcome page's banner, scaled to 720 × 206 and cropped 6 px a side past the export's own rounded corners
+  (`onb/welcome-banner-square.jpg`) so it meets the popup's edges, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
   Check-in Dashboard that gives you:" under it (15 px semibold, tertiary, `AiLead`; the tagline was dropped, the user's
   call, 24 Dec), then the features box; two buttons, Dashboard Tour (outline; the tour is not in the demo, so it
   closes the popup and toasts "Dashboard Tour is coming in a later build", as the header's does) and Explore now (the user's call,
@@ -175,7 +176,7 @@ the same change.
   user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
   for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a quiet "← Back" text button above the
   title (no Back in the footer), one bordered section headed by the chosen clients still on the shared choice (avatar stack, "{N} clients", dropping by one
-  for each client changed below, the user's call; "View" as black underlined text opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
+  for each client changed below, the user's call; "View" as black underlined text opening `ClientsDialog`), then Check-ins (four compact cards, two by two: radio
   beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
   the same choice) (they apply to the
   clients picked in step 1), Different for some clients behind a `Switch` (no description line; turning it on scrolls the rows
@@ -184,8 +185,9 @@ the same change.
   day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list a fixed 300 px however few rows it holds, its thin scrollbar always on show (`.scroll-shown`); off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, who it covers (`PeopleLine`, the user's call: one client's avatar and name; two or three stacked
   avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines; up to `POPUP_PAST` (10) clients their names show in the dark
-  tooltip on hover, past that an underlined View on hover opens `ClientsDialog` (the user's call, 24 Dec; the popup's list
-  scrolls; it must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
+  tooltip on hover, past that an underlined View on hover opens `ClientsDialog` (the user's call, 24 Dec: 480 px, titled by the check-in, e.g.
+  "Every Monday", with the count, then the clients as avatar + name lines, no search and no table; the list scrolls and
+  must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec) in the app's warning popup
   (`ConfirmDialog`, as Dismiss uses): "Skip for now", one line of body ("All {N} clients you picked get a daily status, AI
   assessment and to-dos until you set check-ins. You can change this in Dashboard Settings."), Cancel (or Esc) stays on
@@ -196,7 +198,13 @@ the same change.
   Settings menu; the user's call, 24 Dec) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
   Save changes; a 16 px checkbox per row and in the header (indeterminate while only some are ticked) picks several clients,
   and the search row turns into a bulk bar, "{N} clients selected" with an × that clears them, Check-ins + day + Apply
-  (one schedule for all of them) and Remove, all held until Save like single-row edits; the user's call, 24 Dec); Edit check-ins - client details is `CheckinsControl` (after the status and a 16 px divider, "Check-in:" (tertiary) and
+  (one schedule for all of them) and Remove (grey text), all held until Save like single-row edits; a row's × has the
+  tooltip "Remove from dashboard"; no lead line under the title and no note in the footer, only Cancel · Save changes;
+  the dialog keeps one height (720 px) on its list and on Add clients. Add clients puts its lead under the title, the
+  picks in a bulk bar where the search was ("{N} clients selected" ×; the header's checkbox ticks them all, as in step 1),
+  and asks for no check-in: Add N clients drops them at the top of the list, tagged Added, with check-ins Not set yet, to
+  set there row by row or with Apply. The brief's New clients join Review (`NewClientsDialog`) still sets one check-in for
+  the picks, beside the count; the user's call, 24 Dec); Edit check-ins - client details is `CheckinsControl` (after the status and a 16 px divider, "Check-in:" (tertiary) and
   the schedule as text, "Every week - Monday" (13 px semibold `#484848`, `pillText`), Figma `7500:421854`; on hover or while
   open a `#f4f6fb` pill with a 16 px chevron, `7500:421899`; a Not tracked client keeps the dashed Not tracked pill; a 360 px popover,
   Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:

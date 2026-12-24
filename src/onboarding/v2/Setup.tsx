@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
-import v2Check from '../../assets/figma/onb/v2-check.svg';
 import v2Close from '../../assets/figma/onb/v2-close.svg';
 import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
@@ -14,7 +13,7 @@ import { PopupShell } from '../ExistingUser';
 import { Stepper } from '../parts';
 import { getOnb, setOnb, useOnb, v2Roster } from '../state';
 import { CADS, DAYS, clientMeta, hasDay, noDayIds, plural, schedText, type Cad, type Day, type Schedules } from './model';
-import { CadSelect, Check20, CloseX, DaySelect, matches, Scrim, SearchBox, Stepper2 } from './parts';
+import { CadSelect, Check20, Checkbox16, CloseX, DaySelect, matches, Scrim, SearchBox, Stepper2 } from './parts';
 
 /** Step 2's draft: one cadence and day for all, per-client changes, the fold and its search. */
 interface Draft {
@@ -36,27 +35,6 @@ function scheduleOf(d: Draft, ids: string[]): Schedules {
   return out;
 }
 
-const checkIcon = <img src={v2Check} alt="" width={10.667} height={10.667} />;
-
-/**
- * CG/Checkbox (Figma `7085:12` / `7085:13`): 16 px, brand when on. `mixed` (the header's, when only some rows are
- * ticked) is the brand box with a white dash (no frame, the user's call).
- */
-export function Checkbox16({ on, mixed }: { on: boolean; mixed?: boolean }) {
-  if (mixed && !on)
-    return (
-      <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
-        <span className="h-[1.6px] w-2 rounded-full bg-white" />
-      </span>
-    );
-  return on ? (
-    <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
-      {checkIcon}
-    </span>
-  ) : (
-    <span aria-hidden className="size-4 shrink-0 rounded-[3.556px] border-[1.333px] border-[#c9ccd4] bg-white" />
-  );
-}
 
 /**
  * The table's columns (Figma `7477:419828`): checkbox · Client 290 · Last active 240 · Last check-in form. One grid for
@@ -311,15 +289,13 @@ function groupsOf(picked: Client[], d: Draft): { key: string; people: Client[] }
 }
 
 /**
- * A list of clients (no frame, the user's call): the clients chosen in step 1 (the section's View clients), or one
- * schedule's (a summary line's View), with a search when the list is long.
+ * A list of clients (no frame, the user's call): the clients chosen in step 1 (the section's View), or one schedule's (a
+ * summary card's View), titled by that check-in. Just the names, no search and no table (the user's call, 24 Dec).
  */
 function ClientsDialog({ title, people, onClose }: { title: string; people: Client[]; onClose: () => void }) {
-  const [q, setQ] = useState('');
-  const list = people.filter(matches(q));
   return (
     <Scrim onEsc={onClose}>
-      <div className="lg-dialog" style={{ width: 560, height: 'auto', maxHeight: 'min(640px, 100%)' }} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="lg-dialog" style={{ width: 480, height: 'auto', maxHeight: 'min(640px, 100%)' }} role="dialog" aria-modal="true" aria-label={title}>
         <header className="lg-head">
           <b className="flex items-center gap-2">
             {title}
@@ -327,21 +303,14 @@ function ClientsDialog({ title, people, onClose }: { title: string; people: Clie
           </b>
           <CloseX onClick={onClose} />
         </header>
-        <div className="lg-body flex flex-col gap-3 px-7 pb-6 pt-5 [&>.lg-search]:flex-none">
-          {people.length > 8 && <SearchBox value={q} onChange={setQ} />}
-          {list.length ? (
-            <ul className="shrink-0 overflow-hidden rounded-lg border border-line">
-              {list.map((c, i) => (
-                <li key={c.id} className={`flex items-center gap-3 px-4 py-2 ${i ? 'border-t border-line' : ''}`}>
-                  <Avatar name={c.name} src={c.avatar} size={28} />
-                  <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="py-6 text-center text-[13px] text-ink-tertiary">No clients match “{q}”.</p>
-          )}
-        </div>
+        <ul className="lg-body flex flex-col gap-1 px-7 pb-5 pt-3">
+          {people.map((c) => (
+            <li key={c.id} className="flex shrink-0 items-center gap-3 py-1.5">
+              <Avatar name={c.name} src={c.avatar} size={28} />
+              <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </Scrim>
   );

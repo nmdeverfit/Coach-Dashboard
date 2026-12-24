@@ -1,6 +1,7 @@
 import { Check, Search, X } from 'lucide-react';
 import { useEffect, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
+import v2Check from '../../assets/figma/onb/v2-check.svg';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
 import { getOnb } from '../state';
@@ -105,14 +106,50 @@ export function TickAll({ list, sel, setSel }: { list: Client[]; sel: string[]; 
   );
 }
 
-/** The pick table: tick, client, last active, last check-in form. A whole row is the checkbox. */
+const checkIcon = <img src={v2Check} alt="" width={10.667} height={10.667} />;
+
+/**
+ * CG/Checkbox (Figma `7085:12` / `7085:13`): 16 px, brand when on. `mixed` (the header's, when only some rows are
+ * ticked) is the brand box with a white dash (no frame, the user's call).
+ */
+export function Checkbox16({ on, mixed }: { on: boolean; mixed?: boolean }) {
+  if (mixed && !on)
+    return (
+      <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
+        <span className="h-[1.6px] w-2 rounded-full bg-white" />
+      </span>
+    );
+  return on ? (
+    <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">
+      {checkIcon}
+    </span>
+  ) : (
+    <span aria-hidden className="size-4 shrink-0 rounded-[3.556px] border-[1.333px] border-[#c9ccd4] bg-white" />
+  );
+}
+
+/** The pick table: tick, client, last active, last check-in form. A whole row is the checkbox; the header's ticks them all. */
 export function PickList({ list, sel, setSel, q }: { list: Client[]; sel: string[]; setSel: Dispatch<SetStateAction<string[]>>; q: string }) {
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const joined = getOnb().newClients;
+  const allIn = list.length > 0 && list.every((c) => sel.includes(c.id));
+  const someIn = list.some((c) => sel.includes(c.id));
   return (
     <div className="lg-clist is-grid">
       <div className="lg-chead">
-        <span />
+        <button
+          type="button"
+          className="lg-tick"
+          role="checkbox"
+          aria-checked={allIn ? true : someIn ? 'mixed' : false}
+          aria-label="Select all clients on show"
+          disabled={!list.length}
+          onClick={() =>
+            setSel((s) => (allIn ? s.filter((id) => !list.some((c) => c.id === id)) : [...new Set([...s, ...list.map((c) => c.id)])]))
+          }
+        >
+          <Checkbox16 on={allIn} mixed={someIn} />
+        </button>
         <span>Client</span>
         <span>Last active</span>
         <span>Last check-in form</span>
@@ -137,7 +174,7 @@ export function PickList({ list, sel, setSel, q }: { list: Client[]; sel: string
                 }
               }}
             >
-              <Check20 on={on} />
+              <Checkbox16 on={on} />
               <span className="lg-crow-who">
                 <Avatar name={c.name} src={c.avatar} size={28} />
                 <b>{c.name}</b>

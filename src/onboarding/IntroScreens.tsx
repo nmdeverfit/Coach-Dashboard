@@ -1,5 +1,6 @@
 import checkWhite from '../assets/figma/onb/check-white.svg';
 import welcomeBanner from '../assets/figma/onb/welcome-banner.jpg';
+import welcomeBannerSquare from '../assets/figma/onb/welcome-banner-square.jpg';
 import welcomeList from '../assets/figma/onb/welcome-list.svg';
 import welcomeSidebar from '../assets/figma/onb/welcome-sidebar.svg';
 import welcomeSignal from '../assets/figma/onb/welcome-signal.svg';
@@ -222,7 +223,8 @@ export function WelcomePopup() {
     <PopupShell width={720} label="Welcome to the Check-in Dashboard" onClose={close} className="rounded-2xl">
       {/* The rounding and the scroll sit inside, so the round × at the corner is not clipped. */}
       <div className="min-h-0 overflow-y-auto rounded-2xl">
-        <img src={welcomeBanner} alt="Early Access: Check-in Dashboard" width={720} height={206} className="block h-[206px] w-[720px] object-cover" />
+        {/* The banner cropped past its own rounded corners, so it meets the popup's edges (the user's call, 24 Dec). */}
+        <img src={welcomeBannerSquare} alt="Early Access: Check-in Dashboard" width={720} height={206} className="block h-[206px] w-[720px] object-cover" />
         <div className="flex flex-col items-center gap-3 px-8 pb-8 pt-6">
           {/* The popup's own title (the user's call), the page's tagline under it, and the "A new, AI-powered…" line
               moved into the features box, a step down. */}

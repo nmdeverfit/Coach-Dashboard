@@ -6,8 +6,8 @@ import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
 import { refreshWith, setOnb, useOnb, v2Roster } from '../state';
 import { hasDay, plural, type Cad, type Day, type Schedules, type Sched } from './model';
-import { CadSelect, CloseX, DaySelect, matches, PickList, Scrim, SearchBox, TickAll } from './parts';
-import { Checkbox16 } from './Setup';
+import { Tooltip } from '../../components/Tooltip';
+import { CadSelect, Checkbox16, CloseX, DaySelect, matches, PickList, Scrim, SearchBox } from './parts';
 
 /** Add clients: the pick table, with one check-in for everyone picked in the footer. */
 function AddPanel({
@@ -17,6 +17,7 @@ function AddPanel({
   backLabel,
   onBack,
   onAdd,
+  withCheckins = true,
 }: {
   pool: Client[];
   title: string;
@@ -24,47 +25,74 @@ function AddPanel({
   backLabel: string;
   onBack: () => void;
   onAdd: (ids: string[], cad: Cad, day: Day | null) => void;
+  /**
+   * Ask for one check-in for everyone picked. Manage clients does not (the user's call, 24 Dec): added clients land in its
+   * list with check-ins Not set yet, to set there, row by row or with the bulk bar.
+   */
+  withCheckins?: boolean;
 }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<string[]>([]);
   const [cad, setCad] = useState<Cad | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const list = pool.filter(matches(q));
+  const clear = () => {
+    setSel([]);
+    setCad(null);
+    setDay(null);
+  };
+  // The lead sits under the title, and the picks and their check-in sit on top where Manage clients keeps its bulk bar
+  // (the user's call, 24 Dec); the footer keeps only the buttons.
   return (
     <>
-      <header className="lg-head">
-        <b>{title}</b>
+      <header className="lg-head is-sub">
+        <span className="lg-head-t">
+          <b>{title}</b>
+          <span className="lg-head-sub">{lead}</span>
+        </span>
         <CloseX onClick={onBack} />
       </header>
       <div className="lg-body is-pad">
-        <p className="lg-sub">{lead}</p>
-        <div className="lg-tools">
-          <SearchBox value={q} onChange={setQ} />
-          <TickAll list={list} sel={sel} setSel={setSel} />
-        </div>
+        {sel.length ? (
+          <div className="lg-bulk" role="toolbar" aria-label="Picked clients">
+            <span className="lg-bulk-n">
+              {plural(sel.length, 'client', 'clients')} selected
+              <button type="button" className="lg-bulk-x" aria-label="Clear selection" title="Clear selection" onClick={clear}>
+                <X size={14} />
+              </button>
+            </span>
+            {withCheckins && (
+              <>
+                <span className="lg-bulk-sep" aria-hidden />
+                <span className="lg-bulk-k">Check-ins</span>
+                <CadSelect
+                  value={cad}
+                  label="Check-ins for the picked clients"
+                  onChange={(v) => {
+                    setCad(v);
+                    if (!v || !hasDay(v)) setDay(null);
+                  }}
+                />
+                <DaySelect value={day} onChange={setDay} disabled={!cad || !hasDay(cad)} />
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="lg-tools">
+            <SearchBox value={q} onChange={setQ} />
+          </div>
+        )}
         <PickList list={list} sel={sel} setSel={setSel} q={q} />
       </div>
-      <footer className="lg-foot">
-        <span className="lg-meta is-row">
-          <b>{sel.length}</b> picked · Check-ins
-        </span>
-        <CadSelect
-          value={cad}
-          onChange={(v) => {
-            setCad(v);
-            if (!hasDay(v)) setDay(null);
-          }}
-        />
-        <DaySelect value={day} onChange={setDay} disabled={!cad || !hasDay(cad)} />
-        <span className="lg-grow" />
+      <footer className="lg-foot is-end">
         <button type="button" className="lg-btn" onClick={onBack}>
           {backLabel}
         </button>
         <button
           type="button"
           className="lg-btn is-primary"
-          disabled={!sel.length || !cad || (hasDay(cad) && !day)}
-          onClick={() => cad && onAdd(sel, cad, hasDay(cad) ? day : null)}
+          disabled={!sel.length || (withCheckins && (!cad || (hasDay(cad) && !day)))}
+          onClick={() => (withCheckins ? cad && onAdd(sel, cad, hasDay(cad) ? day : null) : onAdd(sel, 'daily', null))}
         >
           {sel.length ? `Add ${plural(sel.length, 'client', 'clients')}` : 'Add clients'}
         </button>
@@ -97,9 +125,16 @@ export function ManageDialog() {
   const ids = Object.keys(rows);
   const live = ids.filter((id) => !removed.includes(id));
   const notOn = roster.filter((c) => !rows[c.id] || removed.includes(c.id));
-  const changedIds = ids.filter((id) => orig[id] && !removed.includes(id) && (orig[id].cad !== rows[id].cad || orig[id].day !== rows[id].day));
+  const changedIds = ids.filter(
+    (id) => orig[id] && !removed.includes(id) && (orig[id].cad !== rows[id].cad || orig[id].day !== rows[id].day),
+  );
   const dirty = added.length > 0 || removed.length > 0 || changedIds.length > 0;
-  const list = roster.filter((c) => rows[c.id]).filter(matches(q));
+  // Clients just added lead the list, newest first, so their Not set yet check-ins are in view to set (the user's call, 24 Dec).
+  const onList = roster.filter((c) => rows[c.id]).filter(matches(q));
+  const list = [
+    ...[...added].reverse().flatMap((id) => onList.filter((c) => c.id === id)),
+    ...onList.filter((c) => !added.includes(c.id)),
+  ];
   const setRow = (id: string, patch: Partial<Sched>) =>
     setRows((r) => {
       const v = { ...r[id], ...patch };
@@ -157,6 +192,7 @@ export function ManageDialog() {
         title="Add clients to your dashboard"
         lead="These clients aren’t on your dashboard yet. Tick the ones you check in with."
         backLabel="Back"
+        withCheckins={false}
         onBack={() => setScreen('list')}
         onAdd={(picked, cad, day) => {
           setRemoved((r) => r.filter((x) => !picked.includes(x)));
@@ -197,10 +233,6 @@ export function ManageDialog() {
           <CloseX onClick={close} />
         </header>
         <div className="lg-body is-pad">
-          <p className="lg-sub">
-            Your dashboard runs only for these {plural(live.length, 'client', 'clients')}.
-            {notOn.length ? ` ${notOn.length === 1 ? '1 client isn’t' : `${notOn.length} clients aren’t`} on it.` : ''}
-          </p>
           {sel.length ? (
             <div className="lg-bulk" role="toolbar" aria-label="Selected clients">
               <span className="lg-bulk-n">
@@ -220,11 +252,16 @@ export function ManageDialog() {
                 }}
               />
               <DaySelect value={bulkDay} onChange={setBulkDay} disabled={!bulkCad || !hasDay(bulkCad)} />
-              <button type="button" className="lg-btn is-sm is-primary" disabled={!bulkCad || (hasDay(bulkCad) && !bulkDay)} onClick={applyBulk}>
+              <button
+                type="button"
+                className="lg-btn is-sm is-primary"
+                disabled={!bulkCad || (hasDay(bulkCad) && !bulkDay)}
+                onClick={applyBulk}
+              >
                 Apply
               </button>
               <span className="lg-grow" />
-              <button type="button" className="lg-btn is-sm is-danger-text" onClick={removeBulk}>
+              <button type="button" className="lg-btn is-sm is-quiet" onClick={removeBulk}>
                 Remove
               </button>
             </div>
@@ -284,7 +321,11 @@ export function ManageDialog() {
                       <span className="lg-crow-col is-muted">Will be removed</span>
                     ) : (
                       <span className="lg-crow-sched">
-                        <CadSelect value={r.cad} changed={!isAdded && !!o && o.cad !== r.cad} onChange={(v) => v && setRow(c.id, { cad: v })} />
+                        <CadSelect
+                          value={r.cad}
+                          changed={!isAdded && !!o && o.cad !== r.cad}
+                          onChange={(v) => v && setRow(c.id, { cad: v })}
+                        />
                         <DaySelect
                           value={r.day}
                           disabled={!hasDay(r.cad)}
@@ -298,8 +339,14 @@ export function ManageDialog() {
                         Undo
                       </button>
                     ) : (
-                      <button type="button" className="lg-x is-sm" title="Remove from dashboard" aria-label={`Remove ${c.name}`} onClick={() => remove(c.id)}>
+                      <button
+                        type="button"
+                        className="lg-x is-sm group/tip relative"
+                        aria-label={`Remove ${c.name} from dashboard`}
+                        onClick={() => remove(c.id)}
+                      >
                         <X size={16} />
+                        <Tooltip label="Remove from dashboard" end />
                       </button>
                     )}
                   </div>
@@ -310,12 +357,16 @@ export function ManageDialog() {
             )}
           </div>
         </div>
-        <footer className="lg-foot">
-          <span className="lg-meta">Check-in changes apply from tomorrow’s Brief. Added clients show up right away.</span>
+        <footer className="lg-foot is-end">
           <button type="button" className="lg-btn" onClick={close}>
             Cancel
           </button>
-          <button type="button" className="lg-btn is-primary" disabled={!dirty} onClick={() => (removed.length ? setScreen('confirm') : commit())}>
+          <button
+            type="button"
+            className="lg-btn is-primary"
+            disabled={!dirty}
+            onClick={() => (removed.length ? setScreen('confirm') : commit())}
+          >
             Save changes
           </button>
         </footer>
@@ -325,7 +376,7 @@ export function ManageDialog() {
   return (
     <Scrim onEsc={close}>
       <div
-        className={`lg-dialog ${screen === 'confirm' ? 'is-small' : 'is-wide'}`}
+        className={`lg-dialog ${screen === 'confirm' ? 'is-small' : 'is-wide is-fixed'}`}
         role={screen === 'confirm' ? 'alertdialog' : 'dialog'}
         aria-modal="true"
         aria-label="Clients on your dashboard"
