@@ -122,7 +122,38 @@ const FEATURES = [
   },
 ];
 
-/** Welcome's heading and its three features, on the page and in the popup. */
+/** The three features, in their grey box (`lead` adds the "A new, AI-powered…" line on top, as in the popup). */
+function FeatureList({ lead }: { lead?: boolean }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl bg-[#f6f7fc] p-4">
+      {lead && (
+        <p className="flex items-center gap-2 text-[13px] font-semibold leading-[1.5] tracking-[-0.26px] text-ink/80">
+          <img src={welcomeSparkle} alt="" width={14} height={14} />
+          <span>
+            A new,{' '}
+            <span className="bg-[linear-gradient(26deg,#f2617d_-64.5%,#8f51d6_7.5%,#0071fd_42.5%)] bg-clip-text text-transparent">AI-powered</span>{' '}
+            Check-in Dashboard that gives you:
+          </span>
+        </p>
+      )}
+      <ul className="flex flex-col gap-4">
+        {FEATURES.map((f) => (
+          <li key={f.title} className="flex items-start gap-3">
+            <span className="relative flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_5px_rgba(0,0,0,0.1),inset_0_0_8px_rgba(255,255,255,0.3)]">
+              <span className="relative size-5 overflow-hidden">{f.icon}</span>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-[14px] font-bold leading-[1.5] tracking-[-0.28px] text-ink">{f.title}</span>
+              <span className="text-[13px] leading-[1.5] tracking-[-0.26px] text-ink/80">{f.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Welcome's heading and its three features, on the Welcome page. */
 function WelcomeIntro() {
   return (
     <div className="flex w-full flex-col gap-5">
@@ -141,19 +172,7 @@ function WelcomeIntro() {
           </span>
         </p>
       </div>
-      <ul className="flex flex-col gap-4 rounded-2xl bg-[#f6f7fc] p-4">
-        {FEATURES.map((f) => (
-          <li key={f.title} className="flex items-start gap-3">
-            <span className="relative flex size-[30px] shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_5px_rgba(0,0,0,0.1),inset_0_0_8px_rgba(255,255,255,0.3)]">
-              <span className="relative size-5 overflow-hidden">{f.icon}</span>
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-[14px] font-bold leading-[1.5] tracking-[-0.28px] text-ink">{f.title}</span>
-              <span className="text-[13px] leading-[1.5] tracking-[-0.26px] text-ink/80">{f.text}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <FeatureList />
     </div>
   );
 }
@@ -201,7 +220,19 @@ export function WelcomePopup() {
       <div className="min-h-0 overflow-y-auto rounded-2xl">
         <img src={welcomeBanner} alt="Early Access: Check-in Dashboard" width={720} height={206} className="block h-[206px] w-[720px] object-cover" />
         <div className="flex flex-col items-center gap-3 px-8 pb-8 pt-6">
-          <WelcomeIntro />
+          {/* The popup's own title (the user's call), the page's tagline under it, and the "A new, AI-powered…" line
+              moved into the features box, a step down. */}
+          <div className="flex w-full flex-col gap-5">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-[24px] font-bold leading-[1.4] tracking-[-0.48px] text-ink">Welcome to Check-in Dashboard</h2>
+              <p className="text-[15px] leading-[1.5] tracking-[-0.3px] text-ink-tertiary">
+                Less time working out who needs attention.
+                <br />
+                More time coaching them.
+              </p>
+            </div>
+            <FeatureList lead />
+          </div>
           <div className="flex justify-center pt-2.5">
             <button type="button" autoFocus onClick={close} className={welcomeButton}>
               Go to my dashboard

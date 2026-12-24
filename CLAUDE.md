@@ -136,7 +136,9 @@ the same change.
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
-  the Welcome page's banner, scaled to 720 × 206, and features; Go to my dashboard, the round × or Esc close it, then the
+  the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with the
+  page's tagline under it (15 px, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
+  13 px (`FeatureList lead`; the user's call); Go to my dashboard, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
   intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
   replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
