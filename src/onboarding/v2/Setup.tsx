@@ -45,8 +45,11 @@ function Checkbox16({ on }: { on: boolean }) {
   );
 }
 
-/** The table's columns (Figma `7477:419828`): checkbox · Client 290 · Last active 240 · Last check-in form. */
-const COLS = 'flex items-center gap-4 px-4';
+/**
+ * The table's columns (Figma `7477:419828`): checkbox · Client 290 · Last active 240 · Last check-in form. One grid for
+ * the header and every row, so they stay lined up at any width: the drawn widths at 1440, shrinking in proportion.
+ */
+const COLS = 'grid grid-cols-[16px_minmax(0,290fr)_minmax(0,240fr)_minmax(0,210fr)] items-center gap-4 px-4';
 
 /**
  * Step 1, Choose clients (Figma `7477:419601`, `7481:420402`): which clients the dashboard runs for. Nobody is ticked
@@ -108,8 +111,8 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
             <button type="button" role="checkbox" aria-checked={allIn} aria-label="Choose all clients" onClick={toggleAll} className="flex">
               <Checkbox16 on={allIn} />
             </button>
-            {['Client', 'Last active', 'Last check-in form'].map((h, i) => (
-              <span key={h} className={`text-[13px] font-semibold leading-[1.5] text-ink opacity-50 ${i === 0 ? 'w-[290px]' : i === 1 ? 'w-[240px]' : ''}`}>
+            {['Client', 'Last active', 'Last check-in form'].map((h) => (
+              <span key={h} className="truncate text-[13px] font-semibold leading-[1.5] text-ink opacity-50">
                 {h}
               </span>
             ))}
@@ -137,12 +140,12 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
                   }`}
                 >
                   <Checkbox16 on={on} />
-                  <span className="flex w-[290px] min-w-0 items-center gap-3">
+                  <span className="flex min-w-0 items-center gap-3">
                     <Avatar name={c.name} src={c.avatar} size={32} />
                     <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
                     {joined.includes(c.id) && <span className="lg-pill is-new">New</span>}
                   </span>
-                  <span className="flex h-8 w-[240px] items-center text-[13px] leading-[1.5] text-ink">{m.active}</span>
+                  <span className="flex h-8 min-w-0 items-center truncate text-[13px] leading-[1.5] text-ink">{m.active}</span>
                   <span className="flex h-8 min-w-0 flex-1 items-center text-[13px] leading-[1.5] text-ink">{m.form}</span>
                 </div>
               );

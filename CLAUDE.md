@@ -136,7 +136,8 @@ the same change.
   Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all
   (`7481:420402`; 36 px outline button, ticks every client on show) while nobody is ticked, or "{n}/{total} clients
   selected" with an × that clears them once anyone is; a table (16 px checkboxes, the header's ticks or clears the rows
-  on show; Client 290 · Last active 240 · Last check-in form), nobody ticked to start (the user's call), Cancel (back to the
+  on show; Client 290 · Last active 240 · Last check-in form, one grid for the header and the rows so they line up at any
+  width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (back to the
   first screen, picks dropped) · Next (160 px, waits for a pick). Step 2, Set check-ins, keeps the reference's content
   (four cadence cards, Which day?, per-client changes, the Your dashboard summary, 240 px in the page) with Back · Skip for
   now · Save and build my dashboard in the footer. Then `V2Building` (5 s; its own
