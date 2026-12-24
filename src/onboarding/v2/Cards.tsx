@@ -77,8 +77,8 @@ export function RemindCard() {
     // user's call, 24 Dec).
     <section className="lg-newcard animate-fade-in !gap-4 !py-3 !pl-4 !pr-3" aria-label="Set your check-ins">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.5]">
-        <b className="text-[14px] font-semibold text-ink">Get to-dos on the days you check in</b>
-        <span className="text-[13px] text-ink-tertiary">Set how often and on which day. Until then, every client gets a daily status and assessment.</span>
+        <b className="text-[14px] font-semibold text-ink">Check in with the right clients on the right day</b>
+        <span className="text-[13px] text-ink-tertiary">Set how often and on which day. Until then, every client is assessed daily.</span>
       </span>
       <button type="button" className="lg-btn is-primary is-sm shrink-0" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
         Set check-ins
