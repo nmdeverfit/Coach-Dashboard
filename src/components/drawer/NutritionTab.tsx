@@ -1,3 +1,5 @@
+import { CLASSIC_LOGS } from '../../lib/flags';
+import { ClassicMealLog } from './ClassicLogs';
 import iconExpandArrow from '../../assets/figma/icon-expand-arrow.svg';
 import legendNotLogged from '../../assets/figma/legend-not-logged.svg';
 import tooltipArrow from '../../assets/figma/tooltip-arrow.svg';
@@ -305,8 +307,15 @@ export function NutritionTab({ log, summary }: { log: NutritionLog; summary: Nut
   // "Not logged", and the summary rows say so (Spec 4 AC2.4, AC10.5).
   return (
     <div className="flex w-full flex-col gap-[15px]">
-      <MacroCard summary={summary} />
-      <MealLogCard log={log} summary={summary} />
+      {/* The classic one-week Meal Log in place of the ring and the two-week grid, for now (`CLASSIC_LOGS`). */}
+      {CLASSIC_LOGS ? (
+        <ClassicMealLog log={log} summary={summary} />
+      ) : (
+        <>
+          <MacroCard summary={summary} />
+          <MealLogCard log={log} summary={summary} />
+        </>
+      )}
     </div>
   );
 }

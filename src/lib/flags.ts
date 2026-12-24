@@ -30,3 +30,10 @@ export const STAR_SNOOZE = import.meta.env.VITE_STAR_SNOOZE === '1';
  * point and first screen, without the Snooze, Star to-do flow. Every other build drops its code.
  */
 export const TAGGING_V2 = import.meta.env.VITE_TAGGING_V2 === '1';
+
+/**
+ * The classic Meal Log and Session log cards (Figma `7497:421722` / `7497:421781`: one week of day ticks and the summary
+ * rows) in place of the calorie ring, the two-week meal grid and the two-week session log, on the client detail page and
+ * the to-do panels (the user's call, 24 Dec, "for now"). On in the Client tagging v2 build only.
+ */
+export const CLASSIC_LOGS = TAGGING_V2;

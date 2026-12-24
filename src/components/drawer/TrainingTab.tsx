@@ -1,3 +1,5 @@
+import { CLASSIC_LOGS } from '../../lib/flags';
+import { ClassicSessionLog } from './ClassicLogs';
 import legendPaused from '../../assets/figma/legend-paused.png';
 import trendLines from '../../assets/figma/chart-trend-lines.svg';
 import pausedPattern from '../../assets/figma/training-paused.png';
@@ -174,6 +176,14 @@ export function Row({ label, value, muted, last }: { label: React.ReactNode; val
 
 export function TrainingTab({ log, today }: { log: TrainingLog; today: string }) {
   const s = summarizeTraining(log, today);
+  // The classic one-week Session log in place of the two-week one, for now (`CLASSIC_LOGS`).
+  if (CLASSIC_LOGS)
+    return (
+      <div className="flex w-full flex-col gap-[15px]">
+        <ClassicSessionLog log={log} today={today} />
+        <ProgramCard program={s.program} />
+      </div>
+    );
   return (
     <div className="flex w-full flex-col gap-[15px]">
       <div className="flex flex-col overflow-visible rounded-lg border border-ink/15 bg-elevated p-px">

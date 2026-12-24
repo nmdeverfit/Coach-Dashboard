@@ -378,6 +378,14 @@ the same change.
   reflow beside it (the rail narrows to 360 px, the AI panel's width; the brief takes the rest), the group cards stack in one column (`RightRail`), Client highlights switch to their stacked-tabs
   layout, and only × or Esc close it. Sending never completes
   a to-do (AC2.2).
+- `src/components/drawer/ClassicLogs.tsx` (Client tagging v2 only, `CLASSIC_LOGS` in `lib/flags.ts`; the user's call, 24 Dec,
+  "for now"): the classic Meal Log (Figma `7497:421722`) and Session log (`7497:421781`) in place of the calorie ring, the
+  two-week Meal Log grid and the two-week session log, on the client detail page and every panel that shows those tabs.
+  One week of 28 px day ticks, Mon to Sun, for the last finished week (the nutrition summary's window, the 7 days before
+  today): meals, a green check on a logged day, "–" otherwise; training, check = completed, progress = partly done, "–" on
+  white = missed, the rest icon = rest day, "–" on grey = not assigned or paused. Rows: Avg meal logged per day (per logged
+  day, one decimal) and Avg Calories (the summary's); Last workout, 2-week adherence and the 4-week trend as 16 px bars.
+  Icons in `assets/figma/v1log/`. The Program card stays under the Session log.
 - `src/components/drawer/`: `TodoDrawer` (720px drawer, slides in from the right), `AiAssessment`, `StatusFeedback`,
   `NutritionTab` (inline-SVG calorie ring + macros, Meal Log with cell tooltips; one shared meal-label column for both
   weeks; with nothing logged it shows the same cards in their empty state, per the user), `TrainingTab` (Session log: last week + this week in 7 states, Last workout, 2-week adherence, 4-week trend
