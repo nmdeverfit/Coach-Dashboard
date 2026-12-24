@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, UsersRound } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
@@ -364,7 +364,7 @@ function AvatarStack({ people, max = 5 }: { people: Client[]; max?: number }) {
 }
 
 /**
- * Step 2, Set check-ins, in the setup page (no frame; the user's call, 24 Dec): a back arrow beside the title, one section
+ * Step 2, Set check-ins, in the setup page (no frame; the user's call, 24 Dec): a quiet ← Back above the title, one section
  * for the check-ins and the day (they apply to the clients picked in step 1), Different for some clients behind a switch
  * (on: a row per client with its own check-in and day; off again: back to the one choice), and the Your dashboard summary
  * on the right. The section's header names the chosen clients (count, avatars, View clients); each summary line shows View
@@ -381,15 +381,16 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
   const dayOn = hasDay(d.def);
   return (
     <div className="flex flex-col gap-5 p-[30px]">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-col items-start gap-2">
+        {/* A quiet text button above the title (the user's call). */}
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to Choose clients"
-          title="Back to Choose clients"
-          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-light text-ink hover:bg-surface-secondary"
+          className="-ml-1 flex items-center gap-1 rounded px-1 py-0.5 text-[13px] font-semibold leading-[1.5] text-ink-tertiary hover:text-ink"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={14} aria-hidden />
+          Back
         </button>
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-[20px] font-bold leading-[1.3] text-ink">How often do you check in with {picked.length === 1 ? 'this client' : 'these clients'}?</h1>
@@ -409,15 +410,15 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
               <button
                 type="button"
                 onClick={() => setViewing({ title: 'Clients you chose', people: picked })}
-                className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line-light bg-white px-3 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
+                className="shrink-0 text-[13px] font-semibold leading-[1.5] text-brand hover:underline"
               >
-                <UsersRound size={14} aria-hidden />
                 View clients
               </button>
             </div>
             <div className="flex flex-col gap-3 p-4">
               <span className="text-[13px] font-semibold leading-[1.5] text-ink">Check-ins</span>
-              <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Check-ins">
+              {/* Compact cards, two by two: the radio beside the name, a short line under it. */}
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Check-ins">
                 {CADS.map((c) => {
                   const on = d.def === c.key;
                   return (
@@ -427,13 +428,17 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                       role="radio"
                       aria-checked={on}
                       onClick={() => setDef(c.key)}
-                      className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors ${
+                      className={`flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors ${
                         on ? 'border-brand bg-[#f8faff] shadow-[0_0_0_1px_#184eff]' : 'border-line bg-white hover:border-brand/35'
                       }`}
                     >
-                      <Check20 on={on} round />
-                      <span className="mt-1.5 text-[14px] font-bold leading-[1.4] text-ink">{c.label}</span>
-                      <span className="text-[12px] leading-[1.5] text-ink-tertiary">{c.desc}</span>
+                      <span className="mt-px [&_.lg-cb]:size-[18px]">
+                        <Check20 on={on} round />
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="text-[13px] font-bold leading-[1.5] text-ink">{c.label}</span>
+                        <span className="text-[12px] leading-[1.45] text-ink-tertiary">{c.desc}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -512,11 +517,13 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
         </div>
         <aside className="sticky top-0 flex flex-col gap-2.5 rounded-lg bg-surface-secondary p-4 text-[13px]">
           <b className="text-[14px] text-ink">Your dashboard</b>
-          <ol className="-mx-2 flex flex-col leading-[1.45] text-ink">
+          {/* A card per schedule: the number of clients, then the check-in, on two lines. */}
+          <ol className="flex flex-col gap-2">
             {groups.map((g) => (
-              <li key={g.key} className="group flex min-h-8 items-center gap-2 rounded-md px-2 py-1 hover:bg-white">
-                <span className="min-w-0 flex-1">
-                  <b>{plural(g.people.length, 'client', 'clients')}</b> · {g.key}
+              <li key={g.key} className="group flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2.5">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <b className="text-[13px] leading-[1.5] text-ink">{plural(g.people.length, 'client', 'clients')}</b>
+                  <span className="text-[12px] leading-[1.5] text-ink-tertiary">{g.key}</span>
                 </span>
                 {/* View shows on the line's hover (or keyboard focus): that schedule's clients. */}
                 <button
