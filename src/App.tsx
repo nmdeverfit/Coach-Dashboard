@@ -18,7 +18,7 @@ import { Toast } from './components/Toast';
 import { STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
 import { NewClientsDialog, ManageDialog } from './onboarding/v2/Manage';
 import { V2Styles } from './onboarding/v2/parts';
-import { CheckinsDialog, SetupDialog } from './onboarding/v2/Setup';
+import { CheckinsDialog } from './onboarding/v2/Setup';
 import { IntroPopup, useExistingPopup } from './onboarding/ExistingUser';
 import { FlowsPanel, Onboarding, OnboardingScreen } from './onboarding/Onboarding';
 import { isLocked, useOnb } from './onboarding/state';
@@ -65,7 +65,7 @@ function OnboardingApp() {
         // Existing user: the dashboard behind, with the intro or a setup step as a popup over it.
         <>
           <DashboardApp />
-          {popup === 'intro' ? <IntroPopup /> : TAGGING_V2 && onb.screen === 'pick' ? <SetupDialog /> : popup ? <OnboardingScreen /> : null}
+          {popup === 'intro' ? <IntroPopup /> : popup ? <OnboardingScreen /> : null}
           {TAGGING_V2 && onb.screen === 'done' && (onb.v2Dialog === 'manage' || onb.v2Dialog === 'manage-add') && <ManageDialog />}
           {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'checkins' && <CheckinsDialog />}
           {TAGGING_V2 && onb.screen === 'done' && onb.v2Dialog === 'review-new' && <NewClientsDialog />}

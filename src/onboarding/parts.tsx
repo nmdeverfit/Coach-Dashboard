@@ -43,10 +43,23 @@ export function AppHeader() {
 export const SETUP_STEPS = ['Services you provide', 'Check-ins', 'Review your list'] as const;
 
 /** The setup header (CG/Stepper step, Figma `7081:259169`): Done = brand dot with a tick, Current = brand ring. */
-export function Stepper({ current, reached, onGo, popup }: { current: number; reached: number; onGo?: (step: number) => void; popup?: boolean }) {
+export function Stepper({
+  current,
+  reached,
+  onGo,
+  popup,
+  steps = SETUP_STEPS,
+}: {
+  current: number;
+  reached: number;
+  onGo?: (step: number) => void;
+  popup?: boolean;
+  /** The step labels (Client tagging v2 has two: Choose clients · Set check-ins). */
+  steps?: readonly string[];
+}) {
   return (
     <header className={`relative z-[2] flex shrink-0 items-center justify-center gap-4 border-b border-line bg-white ${popup ? 'h-14 rounded-t-2xl' : 'h-16'}`}>
-      {SETUP_STEPS.map((label, i) => {
+      {steps.map((label, i) => {
         const n = i + 1;
         const state = n < current ? 'done' : n === current ? 'current' : 'upcoming';
         const canGo = !!onGo && n !== current && n <= reached;

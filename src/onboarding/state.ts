@@ -179,11 +179,11 @@ export function useOnb(): OnbState {
 export const getOnb = () => state;
 
 /**
- * Existing user before the setup is done: the dashboard shows behind the setup popups and cannot be used. In v2 the
- * setup's Pick clients dialog opens over the dashboard on both flows.
+ * Existing user before the setup is done: the dashboard shows behind the setup popups and cannot be used. Client
+ * tagging v2's setup (`pick`) is a full page on both flows (Figma `7477:419601`).
  */
 export const isLocked = (s: Pick<OnbState, 'flow' | 'screen'>) =>
-  (TAGGING_V2 && s.screen === 'pick') || (s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done');
+  s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done' && !(TAGGING_V2 && s.screen === 'pick');
 
 /** Existing user: the setup steps open as a popup over the dashboard. */
 export const inPopup = (s: Pick<OnbState, 'flow'>) => s.flow === 'existing';

@@ -23,6 +23,7 @@ import {
   type OnbFlow,
 } from './state';
 import { V2Building } from './v2/Build';
+import { SetupPage } from './v2/Setup';
 
 /** The current screen's body: a full page for the new user, a popup for the existing user. */
 export function OnboardingScreen() {
@@ -35,6 +36,7 @@ export function OnboardingScreen() {
     sorting: <SortingScreen />,
     review: <ReviewStep />,
     'setting-up': TAGGING_V2 ? <V2Building /> : <SettingUp />,
+    pick: <SetupPage />,
   };
   return <>{body[screen] ?? null}</>;
 }

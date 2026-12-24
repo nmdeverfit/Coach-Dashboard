@@ -130,9 +130,15 @@ the same change.
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user (Beta agreement → Welcome) and Existing
-  user (the intro popup) open `SetupDialog` over the dashboard (1040 px: Pick clients, a table with Last active / Last
-  check-in form and Choose all; Set check-ins, four cadence cards, Which day?, per-client changes, the Your dashboard
-  summary; × or Esc goes back to the first screen and drops the picks, Back keeps them), then `V2Building` (5 s; its own
+  user (the intro popup) open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
+  replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
+  then a white card (px 240 on the grey page, 16 px corners) whose body scrolls and whose footer holds the buttons.
+  Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, "{n}/{total} clients
+  selected" with an × that clears them, a table (16 px checkboxes, the header's ticks or clears the rows on show; Client
+  290 · Last active 240 · Last check-in form), every client ticked to start ("30/30" in the frame), Cancel (back to the
+  first screen, picks dropped) · Next (160 px, waits for a pick). Step 2, Set check-ins, keeps the reference's content
+  (four cadence cards, Which day?, per-client changes, the Your dashboard summary, 240 px in the page) with Back · Skip for
+  now · Save and build my dashboard in the footer. Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
   Dashboard Settings) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
