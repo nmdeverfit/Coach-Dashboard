@@ -168,11 +168,14 @@ the same change.
   for each client changed below, the user's call; "View" as black underlined text opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
   beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
   the same choice) (they apply to the
-  clients picked in step 1), Different for some clients behind a `Switch` (on: a full-width search + a row per client with its own check-in and
+  clients picked in step 1), Different for some clients behind a `Switch` (no description line; turning it on scrolls the rows
+  into view; once a client is changed, "{n} changed" under the title filters the rows to those clients with their two selects,
+  "· Show all" while on; the user's call, 24 Dec; on: a full-width search + a row per client with its own check-in and
   day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, who it covers (`PeopleLine`, the user's call: one client's avatar and name; two or three stacked
-  avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines, each showing an underlined View on
-  hover (the popup's list scrolls; it must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
+  avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines; up to `POPUP_PAST` (10) clients their names show in the dark
+  tooltip on hover, past that an underlined View on hover opens `ClientsDialog` (the user's call, 24 Dec; the popup's list
+  scrolls; it must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec) in the app's warning popup
   (`ConfirmDialog`, as Dismiss uses): "Skip for now", one line of body ("All {N} clients you picked get a daily status, AI
   assessment and to-dos until you set check-ins. You can change this in Dashboard Settings."), Cancel (or Esc) stays on

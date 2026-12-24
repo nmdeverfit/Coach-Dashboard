@@ -1,5 +1,5 @@
 import { ArrowLeft, ChevronDown } from 'lucide-react';
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
@@ -8,6 +8,7 @@ import v2Close from '../../assets/figma/onb/v2-close.svg';
 import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Tooltip } from '../../components/Tooltip';
 import { Switch } from '../Notifications';
 import { PopupShell } from '../ExistingUser';
 import { Stepper } from '../parts';
@@ -365,6 +366,9 @@ function AvatarStack({ people, max = 5 }: { people: Client[]; max?: number }) {
   );
 }
 
+/** A summary card lists its clients in a tooltip up to this many; past it, View opens them in a popup. */
+const POPUP_PAST = 10;
+
 /**
  * Who a summary card covers (the user's call, 24 Dec): one client by avatar and full name; two or three by stacked avatars
  * and first names ("Aima, Ali and Anabella"); more by stacked avatars and the count.
@@ -402,8 +406,16 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
   const setDef = (k: Draft['def']) => upd({ def: k, custom: Object.fromEntries(Object.entries(d.custom).filter(([, v]) => v !== k)) });
   const setDayDef = (k: Day) => upd({ dayDef: k, customDay: Object.fromEntries(Object.entries(d.customDay).filter(([, v]) => v !== k)) });
   const groups = groupsOf(picked, d);
-  const rows = picked.filter(matches(d.cq));
+  // "{n} changed" filters the rows to the clients set apart from the shared choice (the user's call, 24 Dec).
+  const [changedOnly, setChangedOnly] = useState(false);
+  const onlyChanged = changedOnly && nCustom > 0;
+  const rows = picked.filter(matches(d.cq)).filter((c) => !onlyChanged || isCustom(c));
   const dayOn = hasDay(d.def);
+  // Turning the switch on scrolls the client rows into view (the user's call, 24 Dec).
+  const perClient = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (d.open) perClient.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [d.open]);
   return (
     <div className="flex flex-col gap-5 p-[30px]">
       <div className="flex flex-col items-start gap-2">
@@ -499,22 +511,39 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           {/* Different for some clients: a special case, behind a switch. */}
           <section className="rounded-lg border border-line">
             <div className="flex items-center gap-3 p-4">
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-2 text-[14px] font-semibold leading-[1.5] text-ink">
-                  Different for some clients?
-                  {d.open && nCustom > 0 && <span className="lg-pill is-you">{nCustom} changed</span>}
-                </span>
-                <span className="text-[13px] leading-[1.5] text-ink-tertiary">Turn on to set check-ins for clients one by one.</span>
+              {/* No description line (the user's call): under the title, once a client is changed, "{n} changed" filters the
+                  rows to those clients, each with its two selects; a second click shows everyone again. */}
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                <span className="text-[14px] font-semibold leading-[1.5] text-ink">Different for some clients?</span>
+                {d.open && nCustom > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={onlyChanged}
+                    onClick={() => setChangedOnly(!onlyChanged)}
+                    className={`flex h-6 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold leading-none ${
+                      onlyChanged ? 'bg-brand text-white hover:bg-brand/90' : 'bg-brand-subtle text-brand hover:bg-brand/15'
+                    }`}
+                  >
+                    {nCustom} changed
+                    {onlyChanged && <span className="font-normal opacity-80">· Show all</span>}
+                  </button>
+                )}
               </span>
               <Switch
                 on={d.open}
                 label="Different for some clients"
                 // Off again: everyone back on the one choice.
-                onChange={() => upd(d.open ? { open: false, custom: {}, customDay: {}, cq: '' } : { open: true })}
+                onChange={() => {
+                  setChangedOnly(false);
+                  upd(d.open ? { open: false, custom: {}, customDay: {}, cq: '' } : { open: true });
+                }}
               />
             </div>
             {d.open && (
-              <div className="flex flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:max-w-none [&>.lg-search]:flex-none">
+              <div
+                ref={perClient}
+                className="flex scroll-mb-4 flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:max-w-none [&>.lg-search]:flex-none"
+              >
                 <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
                 {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. */}
                 <div className="max-h-[300px] overflow-y-auto rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
@@ -541,7 +570,7 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                       );
                     })
                   ) : (
-                    <p className="lg-empty">No clients match “{d.cq}”.</p>
+                    <p className="lg-empty">{onlyChanged ? `No changed clients match “${d.cq}”.` : `No clients match “${d.cq}”.`}</p>
                   )}
                 </div>
               </div>
@@ -554,20 +583,41 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           {/* A card per schedule: the number of clients, then the check-in, on two lines. */}
           <ol className="flex flex-col gap-2">
             {groups.map((g) => (
-              <li key={g.key} className="group flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2.5">
+              <li
+                key={g.key}
+                tabIndex={g.people.length > 1 && g.people.length <= POPUP_PAST ? 0 : undefined}
+                className="group group/tip relative flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2.5 outline-none"
+              >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap">
                   <PeopleLine people={g.people} />
                   <span className="truncate text-[12px] leading-[1.5] text-ink-tertiary">{g.key}</span>
                 </span>
-                {/* View shows on the line's hover (or keyboard focus): that schedule's clients. */}
-                <button
-                  type="button"
-                  onClick={() => setViewing({ title: g.key, people: g.people })}
-                  aria-label={`View ${g.key} clients`}
-                  className="shrink-0 text-[12px] font-semibold text-ink underline underline-offset-2 opacity-0 hover:opacity-70 focus-visible:opacity-100 group-hover:opacity-100"
-                >
-                  View
-                </button>
+                {/* Who it covers (the user's call, 24 Dec): a few clients by name in a tooltip on hover; past POPUP_PAST, View on
+                    hover opens the list in a popup. One client needs neither: the card names them. */}
+                {g.people.length > POPUP_PAST ? (
+                  <button
+                    type="button"
+                    onClick={() => setViewing({ title: g.key, people: g.people })}
+                    aria-label={`View ${g.key} clients`}
+                    className="shrink-0 text-[12px] font-semibold text-ink underline underline-offset-2 opacity-0 hover:opacity-70 focus-visible:opacity-100 group-hover:opacity-100"
+                  >
+                    View
+                  </button>
+                ) : (
+                  g.people.length > 1 && (
+                    <Tooltip
+                      below
+                      start
+                      label={
+                        <span className="flex flex-col gap-0.5 py-0.5">
+                          {g.people.map((c) => (
+                            <span key={c.id}>{c.name}</span>
+                          ))}
+                        </span>
+                      }
+                    />
+                  )
+                )}
               </li>
             ))}
           </ol>
