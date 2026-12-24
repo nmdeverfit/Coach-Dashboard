@@ -399,7 +399,7 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
           </p>
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_240px] items-start gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-5">
         <div className="flex min-w-0 flex-col gap-3">
           {/* One section: how often, then on which day. */}
           <section className="rounded-lg border border-line">
@@ -410,9 +410,10 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
               <button
                 type="button"
                 onClick={() => setViewing({ title: 'Clients you chose', people: picked })}
-                className="shrink-0 text-[13px] font-semibold leading-[1.5] text-brand hover:underline"
+                aria-label="View clients"
+                className="shrink-0 text-[13px] font-semibold leading-[1.5] text-ink underline underline-offset-2 hover:opacity-70"
               >
-                View clients
+                View
               </button>
             </div>
             <div className="flex flex-col gap-3 p-4">
@@ -444,7 +445,9 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                 })}
               </div>
             </div>
-            <div className={`flex flex-col gap-3 border-t border-line p-4 ${dayOn ? '' : 'opacity-50'}`}>
+            {/* Which day? is part of the same choice: an inset divider, not a full-width one. */}
+            <div aria-hidden className="mx-4 h-px bg-line" />
+            <div className={`flex flex-col gap-3 p-4 ${dayOn ? '' : 'opacity-50'}`}>
               <div className="flex items-center gap-2">
                 <span className="flex-1 text-[13px] font-semibold leading-[1.5] text-ink">Which day?</span>
                 {dayOn && d.dayDef && <span className="text-[12px] font-semibold text-brand">{schedText(d.def, d.dayDef)}</span>}
@@ -515,29 +518,33 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
             )}
           </section>
         </div>
-        <aside className="sticky top-0 flex flex-col gap-2.5 rounded-lg bg-surface-secondary p-4 text-[13px]">
+        <div className="sticky top-0 flex flex-col gap-2">
+        <aside className="flex flex-col gap-2.5 rounded-lg bg-surface-secondary p-4 text-[13px]">
           <b className="text-[14px] text-ink">Your dashboard</b>
           {/* A card per schedule: the number of clients, then the check-in, on two lines. */}
           <ol className="flex flex-col gap-2">
             {groups.map((g) => (
               <li key={g.key} className="group flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2.5">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <b className="text-[13px] leading-[1.5] text-ink">{plural(g.people.length, 'client', 'clients')}</b>
-                  <span className="text-[12px] leading-[1.5] text-ink-tertiary">{g.key}</span>
+                <span className="flex min-w-0 flex-1 flex-col whitespace-nowrap">
+                  <span className="truncate text-[13px] font-semibold leading-[1.5] text-ink">{plural(g.people.length, 'client', 'clients')}</span>
+                  <span className="truncate text-[12px] leading-[1.5] text-ink-tertiary">{g.key}</span>
                 </span>
                 {/* View shows on the line's hover (or keyboard focus): that schedule's clients. */}
                 <button
                   type="button"
                   onClick={() => setViewing({ title: g.key, people: g.people })}
-                  className="shrink-0 rounded px-1.5 py-0.5 text-[12px] font-semibold text-brand opacity-0 hover:bg-brand/10 focus-visible:opacity-100 group-hover:opacity-100"
+                  aria-label={`View ${g.key} clients`}
+                  className="shrink-0 text-[12px] font-semibold text-ink underline underline-offset-2 opacity-0 hover:opacity-70 focus-visible:opacity-100 group-hover:opacity-100"
                 >
                   View
                 </button>
               </li>
             ))}
           </ol>
-          <p className="leading-[1.5] text-ink-tertiary">Clients you didn’t pick go to Not tracked. You can add them back any time in Dashboard Settings.</p>
         </aside>
+        {/* The note sits under the summary, outside its box, smaller. */}
+        <p className="px-1 text-[12px] leading-[1.5] text-ink-tertiary">Clients you didn’t pick go to Not tracked. You can add them back any time in Dashboard Settings.</p>
+        </div>
       </div>
       {viewing && <ClientsDialog title={viewing.title} people={viewing.people} onClose={() => setViewing(null)} />}
     </div>

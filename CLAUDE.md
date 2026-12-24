@@ -147,12 +147,14 @@ the same change.
   width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (existing
   user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
   for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a quiet "← Back" text button above the
-  title (no Back in the footer), one bordered section headed by the chosen clients (avatar stack, "{N} clients", a View
-  clients text link opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
-  beside the name, a short line under it) and Which day? (they apply to the
+  title (no Back in the footer), one bordered section headed by the chosen clients (avatar stack, "{N} clients", "View" as
+  black underlined text opening `ClientsDialog` with a search past 8), then Check-ins (four compact cards, two by two: radio
+  beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
+  the same choice) (they apply to the
   clients picked in step 1), Different for some clients behind a `Switch` (on: search + a row per client with its own check-in and
-  day; off again: the per-client changes are dropped), and the Your dashboard summary (240 px, sticky): a white card per schedule,
-  the number of clients and the check-in on two lines, each showing View on hover for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
+  day; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
+  card per schedule, the number of clients (semibold) and the check-in on two lines, each showing an underlined View on
+  hover; the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
