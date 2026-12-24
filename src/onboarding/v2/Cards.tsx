@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { clients } from '../../data/mock';
@@ -73,23 +73,27 @@ export function RemindCard() {
   const { showToast } = useStore();
   if (!onb.sched || onb.remindHidden || onb.refreshing || !noDayIds(onb.sched).length) return null;
   return (
-    <section className="lg-newcard is-remind animate-fade-in" aria-label="Set your check-ins">
-      <span className="lg-newcard-txt is-normal">
-        Set how often you check in, and on which day. Until then, we assume you check in every day and refresh each client’s status and assessment
-        every day.
+    // Brand card (the new-client card's tint and edge), a benefit title, one line of why, and × instead of Not now (the
+    // user's call, 24 Dec).
+    <section className="lg-newcard animate-fade-in !gap-4 !py-3 !pl-4 !pr-3" aria-label="Set your check-ins">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.5]">
+        <b className="text-[14px] font-semibold text-ink">Get to-dos on the days you check in</b>
+        <span className="text-[13px] text-ink-tertiary">Set how often and on which day. Until then, every client gets a daily status and assessment.</span>
       </span>
-      <button type="button" className="lg-btn is-primary is-sm" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
+      <button type="button" className="lg-btn is-primary is-sm shrink-0" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
         Set check-ins
       </button>
       <button
         type="button"
-        className="lg-btn is-ghost"
+        aria-label="Close"
+        title="Close"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-tertiary hover:bg-brand/10 hover:text-ink"
         onClick={() => {
           setOnb({ remindHidden: true });
           showToast('We’ll ask again in tomorrow’s Brief.');
         }}
       >
-        Not now
+        <X size={16} aria-hidden />
       </button>
     </section>
   );
