@@ -9,6 +9,7 @@ import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Switch } from '../Notifications';
+import { PopupShell } from '../ExistingUser';
 import { Stepper } from '../parts';
 import { getOnb, setOnb, useOnb, v2Roster } from '../state';
 import { CADS, DAYS, clientMeta, hasDay, noDayIds, plural, schedText, type Cad, type Day, type Schedules } from './model';
@@ -575,19 +576,17 @@ export function SetupPage() {
   const [d, setD] = useState<Draft>(newDraft);
   const sel = onb.picks;
   const setSel: Dispatch<SetStateAction<string[]>> = (v) => setOnb((s) => ({ picks: typeof v === 'function' ? v(s.picks) : v }));
-    const cancel = () => setOnb({ screen: 'intro', picks: [] });
+  const cancel = () => setOnb({ screen: 'intro', picks: [] });
   const picked = roster.filter((c) => sel.includes(c.id));
   const needDay = picked.some((c) => hasDay(effCad(d, c.id)) && !effDay(d, c.id));
   const build = (sched: Schedules, skip: boolean) => setOnb({ sched, buildSkip: skip, remindHidden: false, picks: [], screen: 'setting-up' });
   // Skip for now asks first (the user's call, 24 Dec): what skipping means, and that it can change later.
   const [skipAsk, setSkipAsk] = useState(false);
   const skip = () => build(Object.fromEntries(sel.map((id) => [id, { cad: 'daily' as const, day: null }])), true);
-  return (
-    <div className="flex h-full min-w-0 flex-1 flex-col bg-surface-secondary">
-      <Stepper current={screen === 'pick' ? 1 : 2} reached={screen === 'pick' ? 1 : 2} steps={['Choose clients', 'Set check-ins']} />
-      {/* The card keeps the drawn 896 px (240 px margins at 1440); on other widths only the margins change. */}
-      <div className="flex min-h-0 flex-1 flex-col items-center px-5 py-5">
-        <div className="flex min-h-0 w-[896px] max-w-full flex-1 flex-col overflow-hidden rounded-2xl bg-white">
+  const popup = onb.flow === 'existing';
+  const step = screen === 'pick' ? 1 : 2;
+  const card = (
+    <>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {screen === 'pick' ? (
               <PickStep roster={roster} sel={sel} setSel={setSel} />
@@ -595,7 +594,7 @@ export function SetupPage() {
               <CheckinsStep picked={picked} d={d} setD={setD} onBack={() => setScreen('pick')} />
             )}
           </div>
-          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-10 pb-5 pt-4">
+          <footer className={`flex shrink-0 items-center justify-end gap-2 border-t border-line ${popup ? 'px-[30px] pb-6 pt-4' : 'px-10 pb-5 pt-4'}`}>
             {screen === 'pick' ? (
               <>
                 {onb.flow === 'existing' && (
@@ -621,10 +620,9 @@ export function SetupPage() {
               </>
             )}
           </footer>
-        </div>
-      </div>
-      {/* The app's warning popup (`ConfirmDialog`, as Dismiss and Delete note use), the user's call. */}
-      {skipAsk && (
+    </>
+  );
+  const ask = skipAsk && (
         <ConfirmDialog
           title="Skip for now"
           body={`All ${plural(sel.length, 'client', 'clients')} you picked get a daily status, AI assessment and to-dos until you set check-ins. You can change this in Dashboard Settings.`}
@@ -632,7 +630,26 @@ export function SetupPage() {
           onConfirm={skip}
           onCancel={() => setSkipAsk(false)}
         />
-      )}
+  );
+  // Existing user (the user's call, 24 Dec): the same two steps in a 1024 × 800 popup over the dashboard, as the
+  // onboarding artifact's existing user; ×, Esc or Cancel go back to the intro popup.
+  if (popup)
+    return (
+      <PopupShell width={1024} height={800} label="Set up your dashboard" onClose={cancel} className="rounded-2xl">
+        <Stepper current={step} reached={step} steps={['Choose clients', 'Set check-ins']} popup />
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-2xl">{card}</div>
+        {ask}
+      </PopupShell>
+    );
+  return (
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-surface-secondary">
+      <Stepper current={step} reached={step} steps={['Choose clients', 'Set check-ins']} />
+      {/* The card keeps the drawn 896 px (240 px margins at 1440); on other widths only the margins change. */}
+      <div className="flex min-h-0 flex-1 flex-col items-center px-5 py-5">
+        <div className="flex min-h-0 w-[896px] max-w-full flex-1 flex-col overflow-hidden rounded-2xl bg-white">{card}</div>
+      </div>
+      {/* The app's warning popup (`ConfirmDialog`, as Dismiss and Delete note use), the user's call. */}
+      {ask}
     </div>
   );
 }

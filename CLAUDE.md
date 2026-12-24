@@ -140,8 +140,10 @@ the same change.
   page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
   13 px (`FeatureList lead`; the user's call); Go to my dashboard, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
-  intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
-  replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
+  intro popup → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back
+  to the intro popup, picks dropped; the user's call, 24 Dec), then `V2Building` full page. Both run `SetupPage`; the new
+  user's is full page beside the main sidebar (Figma `7477:419601`, the user's call; it replaced the reference's 1040 px
+  dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
   then a white card (896 px wide whatever the window, the drawn 240 px margins at 1440; only the margins change, the
   user's call; 16 px corners) whose body scrolls and whose footer holds the buttons.
   Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all

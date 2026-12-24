@@ -25,7 +25,7 @@ export function PopupShell({
   useEffect(() => {
     if (!onClose) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[role=menu], [role=alertdialog]')) onClose();
+      if (e.key === 'Escape' && !document.querySelector('[role=menu], [role=alertdialog], .lg-scrim')) onClose();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -135,6 +135,6 @@ export function useExistingPopup(): 'intro' | 'steps' | 'sorting' | null {
   if (flow !== 'existing') return null;
   if (screen === 'intro') return 'intro';
   if (screen === 'sorting') return 'sorting';
-  if (screen === 'services' || screen === 'checkins' || screen === 'review') return 'steps';
+  if (screen === 'services' || screen === 'checkins' || screen === 'review' || screen === 'pick') return 'steps';
   return null;
 }

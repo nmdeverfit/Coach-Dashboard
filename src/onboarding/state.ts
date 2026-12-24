@@ -186,7 +186,7 @@ export const getOnb = () => state;
  * tagging v2's setup (`pick`) is a full page on both flows (Figma `7477:419601`).
  */
 export const isLocked = (s: Pick<OnbState, 'flow' | 'screen'>) =>
-  s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done' && !(TAGGING_V2 && s.screen === 'pick');
+  s.flow === 'existing' && s.screen !== 'setting-up' && s.screen !== 'done';
 
 /** Existing user: the setup steps open as a popup over the dashboard. */
 export const inPopup = (s: Pick<OnbState, 'flow'>) => s.flow === 'existing';
