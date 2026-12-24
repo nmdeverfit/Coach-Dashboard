@@ -194,7 +194,9 @@ the same change.
   assessment and to-dos until you set check-ins. You can change this in Dashboard Settings."), Cancel (or Esc) stays on
   step 2, Skip for now builds. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
-  screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
+  screen after Skip for now: the avatars, a "Check-ins not set yet" chip, "Setting up your dashboard for N clients", one
+  line "Until you set check-ins, every client gets a daily AI assessment and to-dos.", the bar, and "You can leave this
+  page. We’ll notify you when it’s done."; shortened, the user's call, 24 Dec), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (in Dashboard Settings only, no header button; its flow opens the
   Settings menu; the user's call, 24 Dec) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
   Save changes; a 16 px checkbox per row and in the header (indeterminate while only some are ticked) picks several clients,

@@ -88,8 +88,8 @@ export function V2Building() {
           </div>
           <span className="lg-cad is-daily">Check-ins not set yet</span>
           <h2>Setting up your dashboard for {plural(people.length, 'client', 'clients')}</h2>
-          <p className="lg-sb-lead">You skipped check-ins for now. Until you set them, we assume you check in every day.</p>
-          <p className="lg-sb-sub">Each client you picked gets a daily AI assessment and relevant to-dos until you set how often and on which day.</p>
+          {/* One short line (the user's call, 24 Dec; it was two sentences plus a second paragraph). */}
+          <p className="lg-sb-lead">Until you set check-ins, every client gets a daily AI assessment and to-dos.</p>
           <div className="lg-sb-prog">
             <div className="lg-sb-row">
               <span>{stage.label}…</span>
@@ -97,7 +97,7 @@ export function V2Building() {
             </div>
             {bar('Setting up your dashboard')}
           </div>
-          <p className="lg-sb-note">You can leave this page. We’ll notify you when it’s done. Set check-ins any time from Today’s Brief or Dashboard Settings.</p>
+          <p className="lg-sb-note">You can leave this page. We’ll notify you when it’s done.</p>
         </div>
       </div>
     );
