@@ -190,9 +190,13 @@ the same change.
   "Every Monday", with the count, then the clients as avatar + name lines, no search and no table; the list scrolls and
   must not shrink inside the body); the Not tracked note sits under the box, 12 px for that schedule's clients (`ClientsDialog`, 560 px; the user's call, it replaced a View
   clients by group button); footer Skip for now · Save and build my dashboard. Skip for now asks first (the user's call, 24 Dec) in the app's warning popup
-  (`ConfirmDialog`, as Dismiss uses): "Skip for now", one line of body ("All {N} clients you picked get a daily status, AI
+  (`ConfirmDialog`, as Dismiss uses; in this build every `ConfirmDialog` is the design system's Popup / Normal, Figma
+  `7504:422077`, the user's call, 24 Dec: 480 px, 30 px padding, 8 px corners, a 25 px brand circle with a white "!"
+  (`onb/v2-popup-warning-circle.svg` + `-mark.svg`), the title 18 px semibold, the body 13 px `#4a4d56`, then Cancel (outline
+  `#d6dae4`, grey text) and a brand primary, 30 px tall, portalled into `<body>` over the v2 dialogs, its Esc caught first;
+  Manage clients' remove confirm is one now, over the list, in place of a screen of its own): "Skip for now", one line of body ("All {N} clients you picked get a daily status, AI
   assessment and to-dos until you set check-ins. You can change this in Dashboard Settings."), Cancel (or Esc) stays on
-  step 2, Skip for now builds. The
+  step 2, Yes builds. The
   brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now: the avatars, a "Check-ins not set yet" chip, "Setting up your dashboard for N clients", one
   line "Until you set check-ins, every client gets a daily AI assessment and to-dos.", the bar, and "You can leave this

@@ -682,7 +682,7 @@ export function SetupPage() {
         <ConfirmDialog
           title="Skip for now"
           body={`All ${plural(sel.length, 'client', 'clients')} you picked get a daily status, AI assessment and to-dos until you set check-ins. You can change this in Dashboard Settings.`}
-          confirmLabel="Skip for now"
+          confirmLabel="Yes"
           onConfirm={skip}
           onCancel={() => setSkipAsk(false)}
         />

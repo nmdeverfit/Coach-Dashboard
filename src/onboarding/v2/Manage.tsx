@@ -6,6 +6,7 @@ import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
 import { refreshWith, setOnb, useOnb, v2Roster } from '../state';
 import { hasDay, plural, type Cad, type Day, type Schedules, type Sched } from './model';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Tooltip } from '../../components/Tooltip';
 import { CadSelect, Checkbox16, CloseX, DaySelect, matches, PickList, Scrim, SearchBox } from './parts';
 
@@ -185,6 +186,8 @@ export function ManageDialog() {
   };
 
   let body;
+  const gone = clients.filter((c) => removed.includes(c.id));
+  const oneGone = gone.length === 1 ? gone[0] : null;
   if (screen === 'add') {
     body = (
       <AddPanel
@@ -201,29 +204,6 @@ export function ManageDialog() {
           setScreen('list');
         }}
       />
-    );
-  } else if (screen === 'confirm') {
-    const gone = clients.filter((c) => removed.includes(c.id));
-    const one = gone.length === 1 ? gone[0] : null;
-    body = (
-      <>
-        <div className="lg-confirm">
-          <h3>Remove {one ? one.name : `${gone.length} clients`} from your dashboard?</h3>
-          <p>
-            {one
-              ? `${one.firstName}’s to-dos go away and AI assessments stop. Past work is kept, and you can add ${one.firstName} back any time.`
-              : 'To-dos for these clients go away and AI assessments stop. Past work is kept, and you can add any client back any time.'}
-          </p>
-        </div>
-        <footer className="lg-foot is-end">
-          <button type="button" className="lg-btn" onClick={() => setScreen('list')}>
-            Cancel
-          </button>
-          <button type="button" className="lg-btn is-danger" onClick={commit}>
-            Remove and save
-          </button>
-        </footer>
-      </>
     );
   } else {
     body = (
@@ -376,13 +356,27 @@ export function ManageDialog() {
   return (
     <Scrim onEsc={close}>
       <div
-        className={`lg-dialog ${screen === 'confirm' ? 'is-small' : 'is-wide is-fixed'}`}
-        role={screen === 'confirm' ? 'alertdialog' : 'dialog'}
+        className="lg-dialog is-wide is-fixed"
+        role="dialog"
         aria-modal="true"
         aria-label="Clients on your dashboard"
       >
         {body}
       </div>
+      {/* Saving with removals asks first, in the design system's popup (Figma 7504:422077, the user's call, 24 Dec). */}
+      {screen === 'confirm' && (
+        <ConfirmDialog
+          title={`Remove ${oneGone ? oneGone.name : `${gone.length} clients`} from your dashboard?`}
+          body={
+            oneGone
+              ? `${oneGone.firstName}’s to-dos go away and AI assessments stop. Past work is kept, and you can add ${oneGone.firstName} back any time.`
+              : 'To-dos for these clients go away and AI assessments stop. Past work is kept, and you can add any client back any time.'
+          }
+          confirmLabel="Remove and save"
+          onConfirm={commit}
+          onCancel={() => setScreen('list')}
+        />
+      )}
     </Scrim>
   );
 }
