@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import closeCircle from '../assets/figma/onb/close-circle.svg';
+import introCheck from '../assets/figma/onb/v2-intro-check.svg';
 import { TAGGING_V2 } from '../lib/flags';
 import { setOnb, useOnb } from './state';
 
@@ -98,35 +99,27 @@ export function IntroPopup() {
 }
 
 /**
- * Client tagging v2's intro copy (the user's call, 24 Dec): the Client Types v2 artifact's "Set up your dashboard" popup,
- * its steps rewritten to the setup's two (Choose clients · Set check-ins; Save is a button, not a step).
+ * Client tagging v2's intro copy (Figma `7494:421416`, the user's call, 24 Dec): a left-aligned title and three check
+ * lines (the 24 px brand check on a pale circle), above the popup's Choose clients button.
  */
 function V2IntroCopy() {
-  const steps: [string, string][] = [
-    ['Choose clients.', 'Only the ones you check in with. Leave out self-serve clients.'],
-    ['Set check-ins.', 'How often and on which day. You can skip this for now.'],
+  const lines: ReactNode[] = [
+    'Your dashboard now runs only for the clients you pick.',
+    'For those clients, nothing you’ve done is lost: completed to-dos, reviews and statuses you changed all stay.',
+    <>
+      Clients you don’t pick move to Not tracked, with no status, AI assessment or to-dos. You can add them back any time in{' '}
+      <b className="font-semibold">Dashboard Settings.</b>
+    </>,
   ];
   return (
-    <div className="flex w-[560px] flex-col items-center gap-5 pt-[30px] leading-[1.5] tracking-[-0.02em]">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h2 className="text-[24px] font-bold text-ink">Set up your dashboard</h2>
-        <p className="text-[14px] text-ink-tertiary [text-wrap:balance]">
-          Your dashboard runs only for the clients you choose. Each gets a daily status, an AI assessment and to-dos.
-        </p>
-      </div>
-      <ol className="flex w-full flex-col gap-3">
-        {steps.map(([lead, rest], i) => (
-          <li key={lead} className="flex items-start gap-3 text-[14px] text-ink-tertiary">
-            <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#e8efff] text-[12px] font-bold text-brand">
-              {i + 1}
-            </span>
-            <span>
-              <b className="font-semibold text-ink">{lead}</b> {rest}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="text-[13px] text-ink-tertiary">You can add or remove clients any time in Dashboard Settings.</p>
+    <div className="flex w-full flex-col gap-3 px-10 pb-5 pt-[30px]">
+      <h2 className="text-[24px] font-bold leading-[1.5] tracking-[-0.02em] text-ink">Choose which clients your dashboard covers</h2>
+      {lines.map((line, i) => (
+        <div key={i} className="flex items-start gap-3">
+          <img src={introCheck} alt="" width={24} height={24} className="shrink-0" />
+          <p className="m-0 min-w-0 flex-1 text-[14px] leading-[1.5] text-ink">{line}</p>
+        </div>
+      ))}
     </div>
   );
 }

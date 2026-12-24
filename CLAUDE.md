@@ -140,10 +140,11 @@ the same change.
   page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
   13 px (`FeatureList lead`; the user's call); Go to my dashboard, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
-  intro popup (its copy rewritten from the reference's "Set up your dashboard" popup, the user's call, 24 Dec: the title,
-  "Your dashboard runs only for the clients you choose. Each gets a daily status, an AI assessment and to-dos.", the two
-  steps as numbered lines, Choose clients · Set check-ins (the reference's third, Save, is a button), "You can add or remove
-  clients any time in Dashboard Settings.", button Choose clients; `V2IntroCopy`) → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back
+  intro popup (Figma `7494:421416`, the user's call, 24 Dec; `V2IntroCopy`: the motion on top, then, left-aligned,
+  "Choose which clients your dashboard covers" (24 px) and three lines each after a 24 px brand check on a pale circle
+  (`onb/v2-intro-check.svg`): "Your dashboard now runs only for the clients you pick.", "For those clients, nothing you’ve
+  done is lost: completed to-dos, reviews and statuses you changed all stay.", "Clients you don’t pick move to Not tracked,
+  with no status, AI assessment or to-dos. You can add them back any time in **Dashboard Settings.**"; button Choose clients) → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back
   to the intro popup, picks dropped; the user's call, 24 Dec), then `V2Building` full page. Both run `SetupPage`; the new
   user's is full page beside the main sidebar (Figma `7477:419601`, the user's call; it replaced the reference's 1040 px
   dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
