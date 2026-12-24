@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ChevronDown, X } from 'lucide-react';
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
@@ -527,31 +527,36 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                 ref={perClient}
                 className="flex scroll-mb-4 flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:max-w-none [&>.lg-search]:flex-none"
               >
-                {/* The search, and once a client is changed two filter chips beside it (the user's call, 24 Dec): All clients
-                    and "{n} changed", the picked one in the brand tint; "{n} changed" shows only those clients with their
-                    two selects. */}
-                <div className="flex items-center gap-2 [&>.lg-search]:max-w-none [&>.lg-search]:flex-1">
-                  <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
-                  {nCustom > 0 &&
-                    (
-                      [
-                        [false, `All clients (${picked.length})`],
-                        [true, `${nCustom} changed`],
-                      ] as const
-                    ).map(([only, label]) => (
+                <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
+                {/* Once a client is changed, a small "{n} changed" filter pill under the search (the user's call, 24 Dec): a
+                    click shows only those clients with their two selects; picked, it carries an × back to everyone. */}
+                {nCustom > 0 && (
+                  <div className="flex">
+                    {onlyChanged ? (
+                      <span className="flex h-6 items-center gap-0.5 rounded-full border border-brand bg-brand-subtle pl-2.5 pr-1 text-[12px] font-semibold text-brand">
+                        {nCustom} changed
+                        <button
+                          type="button"
+                          aria-label="Show all clients"
+                          title="Show all clients"
+                          onClick={() => setChangedOnly(false)}
+                          className="flex size-4 items-center justify-center rounded-full hover:bg-brand/15"
+                        >
+                          <X size={12} strokeWidth={2.5} aria-hidden />
+                        </button>
+                      </span>
+                    ) : (
                       <button
-                        key={label}
                         type="button"
-                        aria-pressed={onlyChanged === only}
-                        onClick={() => setChangedOnly(only)}
-                        className={`flex h-[38px] shrink-0 items-center rounded-lg border px-3 text-[13px] font-semibold ${
-                          onlyChanged === only ? 'border-brand bg-brand-subtle text-brand' : 'border-line-light bg-white text-ink hover:bg-surface-secondary'
-                        }`}
+                        aria-pressed={false}
+                        onClick={() => setChangedOnly(true)}
+                        className="flex h-6 items-center rounded-full border border-line-light bg-white px-2.5 text-[12px] font-semibold text-ink hover:bg-surface-secondary"
                       >
-                        {label}
+                        {nCustom} changed
                       </button>
-                    ))}
-                </div>
+                    )}
+                  </div>
+                )}
                 {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. */}
                 <div className="max-h-[300px] overflow-y-auto rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
                   {rows.length ? (
