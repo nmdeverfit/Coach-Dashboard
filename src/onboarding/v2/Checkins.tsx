@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
 import { refreshWith, setOnb, useOnb } from '../state';
-import { CADS, DAILY, DAYS, hasDay, schedText, type Cad, type Day } from './model';
-import { Check20, SchedChip } from './parts';
+import iconDown from '../../assets/figma/onb/v2-checkin-down.svg';
+import { CADS, DAILY, DAYS, hasDay, pillText, schedText, type Cad, type Day } from './model';
+import { Check20 } from './parts';
 
 /**
  * The client detail page's check-ins, after the status (the Client Types v2 artifact's): a pill with the schedule, or
@@ -64,12 +65,21 @@ export function CheckinsControl({ client }: { client: Client }) {
   return (
     <span ref={ref} className="lg-ctype items-center gap-3" data-keep-open>
       {/* The divider parts it from the status; a Not tracked client has no status, so none. */}
-      {cur && <span aria-hidden className="h-3 w-px shrink-0 bg-line-light" />}
-      <button type="button" className={`lg-ctype-btn ${cur ? '' : 'is-none'}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Clock size={14} />
-        {cur ? <SchedChip cad={cur.cad} day={cur.day} /> : 'Not tracked'}
-        <ChevronDown size={13} />
-      </button>
+      {cur && <span aria-hidden className="h-4 w-px shrink-0 bg-line-light" />}
+      {cur ? (
+        // Figma 7500:421854 / hover 7500:421899: "Check-in:" and the schedule as text; on hover a grey pill and the chevron.
+        <button type="button" className={`lg-cin ${open ? 'is-open' : ''}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <span className="lg-cin-k">Check-in:</span>
+          <span className="lg-cin-v">{pillText(cur.cad, cur.day)}</span>
+          <img src={iconDown} alt="" width={16} height={16} className="lg-cin-down" />
+        </button>
+      ) : (
+        <button type="button" className="lg-ctype-btn is-none" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <Clock size={14} />
+          Not tracked
+          <ChevronDown size={13} />
+        </button>
+      )}
       {open && (
         <div className="lg-pop" data-keep-open onMouseDown={(e) => e.stopPropagation()}>
           {!cur && <p className="lg-pop-hint">{f} isn’t tracked. No status, AI assessment or to-dos.</p>}

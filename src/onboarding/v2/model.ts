@@ -55,6 +55,12 @@ export function chipText(cad: Cad, d: Day | null): string {
   return hasDay(cad) && d ? `${cadInfo(cad).label} · ${day(d)[1]}` : cadInfo(cad).label;
 }
 
+/** The client page's Check-in pill (Figma 7500:421854): "Every week - Monday", or the label alone. */
+export function pillText(cad: Cad, d: Day | null): string {
+  if (cad === 'daily') return 'Not set yet';
+  return hasDay(cad) && d ? `${cadInfo(cad).label} - ${day(d)[2]}` : cadInfo(cad).label;
+}
+
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The demo's clients who join later (New client joins): off the roster until they join. */

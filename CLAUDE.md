@@ -191,7 +191,9 @@ the same change.
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (in Dashboard Settings only, no header button; its flow opens the
   Settings menu; the user's call, 24 Dec) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
-  Save changes); Edit check-ins - client details is `CheckinsControl` (a schedule pill after the status, a 360 px popover,
+  Save changes); Edit check-ins - client details is `CheckinsControl` (after the status and a 16 px divider, "Check-in:" (tertiary) and
+  the schedule as text, "Every week - Monday" (13 px semibold `#484848`, `pillText`), Figma `7500:421854`; on hover or while
+  open a `#f4f6fb` pill with a 16 px chevron, `7500:421899`; a Not tracked client keeps the dashed Not tracked pill; a 360 px popover,
   Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
   Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
   `7492:420702`: `surface-secondary` with a 40 % brand edge, 8 px corners, a brand "Tips" pill before the title "Spend less
