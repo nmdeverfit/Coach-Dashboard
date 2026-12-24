@@ -145,7 +145,7 @@ the same change.
   (`onb/v2-intro-check.svg`): "Your dashboard now runs only for the clients you pick.", "For those clients, nothing you’ve
   done is lost: completed to-dos, reviews and statuses you changed all stay.", "Clients you don’t pick move to Not tracked,
   with no status, AI assessment or to-dos. You can add them back any time in **Dashboard Settings.**" (8 px more under the
-  title); button Choose clients; a white × inside the top-right corner (`PopupShell closeInside`) or Esc closes it, and then
+  title); button Choose clients; the system's round × at the top-right corner (`PopupShell`, as on every popup) or Esc closes it, and then
   Today's Brief shows `SetupBanner` at the top of the to-dos (the user's call, 24 Dec: `setupLater`; the reminder banner's
   look, `TipBanner`, "Choose which clients your dashboard covers", "Pick the clients you check in with. Your dashboard runs only
   for them, and nothing you’ve done is lost.", Choose clients opening the setup popup, no ×) until the setup is done) → setup in a 1024 × 800 popup over the dashboard (`PopupShell`, 56 px stepper, the round ×, Esc or Cancel back

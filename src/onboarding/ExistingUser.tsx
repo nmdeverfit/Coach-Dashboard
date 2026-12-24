@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import closeCircle from '../assets/figma/onb/close-circle.svg';
 import introCheck from '../assets/figma/onb/v2-intro-check.svg';
@@ -16,7 +15,6 @@ export function PopupShell({
   onClose,
   children,
   className = '',
-  closeInside = false,
 }: {
   width: number;
   height?: number;
@@ -24,8 +22,6 @@ export function PopupShell({
   onClose?: () => void;
   children: ReactNode;
   className?: string;
-  /** Draw the × inside the popup's top-right corner (over a picture) instead of on the corner. */
-  closeInside?: boolean;
 }) {
   useEffect(() => {
     if (!onClose) return;
@@ -45,17 +41,7 @@ export function PopupShell({
         className={`relative flex max-h-[calc(100vh-16px)] animate-pop-in flex-col bg-white shadow-[0_24px_32px_rgba(32,35,83,0.2)] ${className}`}
       >
         {children}
-        {onClose && closeInside && (
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="absolute right-3 top-3 z-10 flex size-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-sm hover:bg-black/40"
-          >
-            <X size={16} strokeWidth={2.25} aria-hidden />
-          </button>
-        )}
-        {onClose && !closeInside && (
+        {onClose && (
           <button
             type="button"
             aria-label="Close"
@@ -79,42 +65,44 @@ export function IntroPopup() {
     <PopupShell
       width={748}
       label="Make your dashboard fit how you coach"
-      className="overflow-hidden rounded-2xl"
-      closeInside
+      // v2 keeps the clipping inside, so the system's round × at the corner (as on every other popup) is not cut off.
+      className={TAGGING_V2 ? 'rounded-2xl' : 'overflow-hidden rounded-2xl'}
       // Client tagging v2 (the user's call, 24 Dec): the intro can be closed (round ×, Esc); the brief then shows the
       // set-up banner at the top of the to-dos (`SetupBanner`) until the setup is done.
       onClose={TAGGING_V2 ? () => setOnb({ screen: 'done', setupLater: true }) : undefined}
     >
-      <video
-        src={SETUP_VIDEO}
-        autoPlay
-        muted
-        loop
-        playsInline
-        aria-hidden
-        className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover"
-      />
-      <div className="flex flex-col items-center gap-5 pb-[30px]">
-        {TAGGING_V2 ? (
-          <V2IntroCopy />
-        ) : (
-          <div className="flex flex-col items-center gap-3 px-16 pb-5 pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
-            <h2 className="w-[488px] text-[24px] font-bold text-ink">Make your dashboard fit how you coach</h2>
-            <p className="w-[517px] text-[14px] text-ink-tertiary">
-              Tell us what you coach and how often you check in. We'll sort your clients for you to review, and you'll only get to-dos
-              that fit each client. Nothing you've done is lost.
-            </p>
-          </div>
-        )}
-        <button
-          type="button"
-          autoFocus
-          // Client tagging v2: the Client Types v2 artifact's Pick clients next.
-          onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
-          className="flex h-12 w-[200px] items-center justify-center rounded-lg bg-brand text-[16px] font-semibold leading-[1.5] tracking-[-0.32px] text-white shadow-[inset_0_0_8px_rgba(255,255,255,0.6)] hover:bg-brand/90"
-        >
-          {TAGGING_V2 ? 'Choose clients' : 'Start'}
-        </button>
+      <div className="flex flex-col overflow-hidden rounded-2xl">
+        <video
+          src={SETUP_VIDEO}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden
+          className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover"
+        />
+        <div className="flex flex-col items-center gap-5 pb-[30px]">
+          {TAGGING_V2 ? (
+            <V2IntroCopy />
+          ) : (
+            <div className="flex flex-col items-center gap-3 px-16 pb-5 pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
+              <h2 className="w-[488px] text-[24px] font-bold text-ink">Make your dashboard fit how you coach</h2>
+              <p className="w-[517px] text-[14px] text-ink-tertiary">
+                Tell us what you coach and how often you check in. We'll sort your clients for you to review, and you'll only get to-dos
+                that fit each client. Nothing you've done is lost.
+              </p>
+            </div>
+          )}
+          <button
+            type="button"
+            autoFocus
+            // Client tagging v2: the Client Types v2 artifact's Pick clients next.
+            onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
+            className="flex h-12 w-[200px] items-center justify-center rounded-lg bg-brand text-[16px] font-semibold leading-[1.5] tracking-[-0.32px] text-white shadow-[inset_0_0_8px_rgba(255,255,255,0.6)] hover:bg-brand/90"
+          >
+            {TAGGING_V2 ? 'Choose clients' : 'Start'}
+          </button>
+        </div>
       </div>
     </PopupShell>
   );
@@ -170,8 +158,20 @@ export function LoadingDots() {
 export function SortingPopup() {
   return (
     <PopupShell width={748} label="Sorting your clients" className="overflow-hidden rounded-2xl">
-      <video src="media/sorting-loop.mp4" autoPlay muted loop playsInline aria-hidden className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover" />
-      <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 px-16 pb-[50px] pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
+      <video
+        src="media/sorting-loop.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden
+        className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover"
+      />
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col items-center gap-3 px-16 pb-[50px] pt-[30px] text-center leading-[1.5] tracking-[-0.02em]"
+      >
         <h2 className="text-[24px] font-bold text-ink">
           Sorting your clients
           <LoadingDots />
