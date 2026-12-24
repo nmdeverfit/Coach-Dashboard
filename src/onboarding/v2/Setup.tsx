@@ -7,7 +7,7 @@ import v2Check from '../../assets/figma/onb/v2-check.svg';
 import v2Close from '../../assets/figma/onb/v2-close.svg';
 import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
-import { Modal } from '../../components/Modal';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Switch } from '../Notifications';
 import { Stepper } from '../parts';
 import { getOnb, setOnb, useOnb, v2Roster } from '../state';
@@ -619,32 +619,15 @@ export function SetupPage() {
           </footer>
         </div>
       </div>
+      {/* The app's warning popup (`ConfirmDialog`, as Dismiss and Delete note use), the user's call. */}
       {skipAsk && (
-        <Modal
-          title="We’ll check in daily for now"
-          width={480}
-          headerBorder={false}
-          footerBorder={false}
-          onClose={() => setSkipAsk(false)}
-          footer={
-            <>
-              <button type="button" className={btnLine} onClick={() => setSkipAsk(false)}>
-                Set check-ins
-              </button>
-              <button type="button" className={btnPrimary} autoFocus onClick={skip}>
-                Continue
-              </button>
-            </>
-          }
-        >
-          <div className="flex flex-col gap-3 px-[30px] text-[14px] leading-[1.6] text-ink">
-            <p>Your dashboard will turn on for all {plural(sel.length, 'client', 'clients')} you picked.</p>
-            <p>
-              Until you set check-ins, we’ll treat every day as a check-in day. Statuses, AI assessments and to-dos will refresh daily.
-            </p>
-            <p className="text-[13px] text-ink-tertiary">You can change this any time in Dashboard Settings.</p>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title="Skip for now"
+          body={`All ${plural(sel.length, 'client', 'clients')} you picked get a daily status, AI assessment and to-dos until you set check-ins. You can change this in Dashboard Settings.`}
+          confirmLabel="Skip for now"
+          onConfirm={skip}
+          onCancel={() => setSkipAsk(false)}
+        />
       )}
     </div>
   );
