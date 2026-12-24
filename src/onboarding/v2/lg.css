@@ -125,7 +125,7 @@
 .lg-crow-col.is-muted{color:#6b7280}
 .lg-crow-col.is-warn{font-weight:600;color:#b45309}
 .lg-empty{padding:24px;text-align:center;font-size:13px;color:#6b7280}
-.lg-clist.is-manage .lg-chead,.lg-clist.is-manage .lg-crow{display:grid;grid-template-columns:minmax(0,1fr) 290px 56px;align-items:center;gap:12px}
+.lg-clist.is-manage .lg-chead,.lg-clist.is-manage .lg-crow{display:grid;grid-template-columns:16px minmax(0,1fr) 290px 56px;align-items:center;gap:12px}
 .lg-crow.is-gone .lg-crow-who{opacity:.5}
 .lg-crow.is-gone .lg-crow-who b{text-decoration:line-through}
 .lg-crow-sched{display:flex;gap:8px}
@@ -214,3 +214,18 @@
 .lg-cin-v{font-weight:600;color:#484848}
 .lg-cin-down{visibility:hidden;flex-shrink:0}
 .lg-cin:hover .lg-cin-down,.lg-cin.is-open .lg-cin-down{visibility:visible}
+
+/* Manage clients: several at once (the user's call, 24 Dec). */
+.lg-tick{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px}
+.lg-tick:disabled{opacity:.4;cursor:default}
+.lg-tick:focus-visible{outline:2px solid #184eff;outline-offset:2px}
+.lg-crow.is-picked{background:#f5f8ff}
+.lg-bulk{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px 4px 12px;border:1px solid rgba(24,78,255,.4);border-radius:8px;background:#f5f8ff;font-size:13px;color:#202353}
+.lg-bulk-n{display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap}
+.lg-bulk-x{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;color:#6b7280}
+.lg-bulk-x:hover{background:rgba(24,78,255,.08);color:#202353}
+.lg-bulk-sep{width:1px;height:16px;background:#dfe0e5}
+.lg-bulk-k{color:#6b7280;white-space:nowrap}
+.lg-bulk .lg-sel{height:32px}
+.lg-btn.is-danger-text{border-color:transparent;background:none;color:#e5484d}
+.lg-btn.is-danger-text:hover{background:rgba(229,72,77,.08)}

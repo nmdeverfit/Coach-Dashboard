@@ -42,7 +42,7 @@ const checkIcon = <img src={v2Check} alt="" width={10.667} height={10.667} />;
  * CG/Checkbox (Figma `7085:12` / `7085:13`): 16 px, brand when on. `mixed` (the header's, when only some rows are
  * ticked) is the brand box with a white dash (no frame, the user's call).
  */
-function Checkbox16({ on, mixed }: { on: boolean; mixed?: boolean }) {
+export function Checkbox16({ on, mixed }: { on: boolean; mixed?: boolean }) {
   if (mixed && !on)
     return (
       <span aria-hidden className="flex size-4 shrink-0 items-center justify-center rounded-[3.556px] bg-brand">

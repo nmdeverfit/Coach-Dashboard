@@ -7,6 +7,7 @@ import { useStore } from '../../state/store';
 import { refreshWith, setOnb, useOnb, v2Roster } from '../state';
 import { hasDay, plural, type Cad, type Day, type Schedules, type Sched } from './model';
 import { CadSelect, CloseX, DaySelect, matches, PickList, Scrim, SearchBox, TickAll } from './parts';
+import { Checkbox16 } from './Setup';
 
 /** Add clients: the pick table, with one check-in for everyone picked in the footer. */
 function AddPanel({
@@ -73,8 +74,9 @@ function AddPanel({
 }
 
 /**
- * Clients on your dashboard (Dashboard Settings › Manage clients, the header's Manage clients, or the Not tracked tab's
- * Add clients): a row per client with its check-ins and a remove ×; Add clients; Save changes, with a confirm when it
+ * Clients on your dashboard (Dashboard Settings › Manage clients, or the Not tracked tab's Add clients): a row per client
+ * with a checkbox, its check-ins and a remove ×; ticked rows swap the search for a bulk bar (one check-in for all, or
+ * Remove); Add clients; Save changes, with a confirm when it
  * removes anyone. Nothing changes until Save; ×, Cancel or Esc drop the edits.
  */
 export function ManageDialog() {
@@ -86,6 +88,10 @@ export function ManageDialog() {
   const [added, setAdded] = useState<string[]>([]);
   const [q, setQ] = useState('');
   const [screen, setScreen] = useState<'list' | 'add' | 'confirm'>(onb.v2Dialog === 'manage-add' ? 'add' : 'list');
+  // Several clients at once (the user's call, 24 Dec): ticked rows get one check-in, or are removed, from the bulk bar.
+  const [sel, setSel] = useState<string[]>([]);
+  const [bulkCad, setBulkCad] = useState<Cad | null>(null);
+  const [bulkDay, setBulkDay] = useState<Day | null>(null);
   const close = () => setOnb({ v2Dialog: null });
   const roster = v2Roster(onb);
   const ids = Object.keys(rows);
@@ -101,6 +107,7 @@ export function ManageDialog() {
       return { ...r, [id]: v };
     });
   const remove = (id: string) => {
+    setSel((s) => s.filter((x) => x !== id));
     if (added.includes(id)) {
       setAdded((a) => a.filter((x) => x !== id));
       setRows((r) => {
@@ -109,6 +116,27 @@ export function ManageDialog() {
         return n;
       });
     } else setRemoved((r) => [...r, id]);
+  };
+  const tickable = list.filter((c) => !removed.includes(c.id));
+  const allIn = tickable.length > 0 && tickable.every((c) => sel.includes(c.id));
+  const someIn = tickable.some((c) => sel.includes(c.id));
+  const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const tickAll = () =>
+    setSel((s) => (allIn ? s.filter((id) => !tickable.some((c) => c.id === id)) : [...new Set([...s, ...tickable.map((c) => c.id)])]));
+  const clearBulk = () => {
+    setSel([]);
+    setBulkCad(null);
+    setBulkDay(null);
+  };
+  const applyBulk = () => {
+    if (!bulkCad) return;
+    const day = hasDay(bulkCad) ? bulkDay : null;
+    setRows((r) => ({ ...r, ...Object.fromEntries(sel.map((id) => [id, { cad: bulkCad, day }])) }));
+    clearBulk();
+  };
+  const removeBulk = () => {
+    sel.forEach(remove);
+    clearBulk();
   };
   const commit = () => {
     const sched: Schedules = {};
@@ -173,15 +201,55 @@ export function ManageDialog() {
             Your dashboard runs only for these {plural(live.length, 'client', 'clients')}.
             {notOn.length ? ` ${notOn.length === 1 ? '1 client isn’t' : `${notOn.length} clients aren’t`} on it.` : ''}
           </p>
-          <div className="lg-tools">
-            <SearchBox value={q} onChange={setQ} />
-            <button type="button" className="lg-btn is-sm" disabled={!notOn.length} onClick={() => setScreen('add')}>
-              <Plus size={14} />
-              Add clients
-            </button>
-          </div>
+          {sel.length ? (
+            <div className="lg-bulk" role="toolbar" aria-label="Selected clients">
+              <span className="lg-bulk-n">
+                {plural(sel.length, 'client', 'clients')} selected
+                <button type="button" className="lg-bulk-x" aria-label="Clear selection" title="Clear selection" onClick={clearBulk}>
+                  <X size={14} />
+                </button>
+              </span>
+              <span className="lg-bulk-sep" aria-hidden />
+              <span className="lg-bulk-k">Check-ins</span>
+              <CadSelect
+                value={bulkCad}
+                label="Check-ins for the selected clients"
+                onChange={(v) => {
+                  setBulkCad(v);
+                  if (!v || !hasDay(v)) setBulkDay(null);
+                }}
+              />
+              <DaySelect value={bulkDay} onChange={setBulkDay} disabled={!bulkCad || !hasDay(bulkCad)} />
+              <button type="button" className="lg-btn is-sm is-primary" disabled={!bulkCad || (hasDay(bulkCad) && !bulkDay)} onClick={applyBulk}>
+                Apply
+              </button>
+              <span className="lg-grow" />
+              <button type="button" className="lg-btn is-sm is-danger-text" onClick={removeBulk}>
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div className="lg-tools">
+              <SearchBox value={q} onChange={setQ} />
+              <button type="button" className="lg-btn is-sm" disabled={!notOn.length} onClick={() => setScreen('add')}>
+                <Plus size={14} />
+                Add clients
+              </button>
+            </div>
+          )}
           <div className="lg-clist is-manage">
             <div className="lg-chead">
+              <button
+                type="button"
+                className="lg-tick"
+                role="checkbox"
+                aria-checked={allIn ? true : someIn ? 'mixed' : false}
+                aria-label="Select all clients on show"
+                disabled={!tickable.length}
+                onClick={tickAll}
+              >
+                <Checkbox16 on={allIn} mixed={someIn} />
+              </button>
               <span>Client</span>
               <span>Check-ins</span>
               <span />
@@ -194,7 +262,18 @@ export function ManageDialog() {
                 const o = orig[c.id];
                 const ch = !isAdded && o && (o.cad !== r.cad || o.day !== r.day);
                 return (
-                  <div key={c.id} className={`lg-crow ${gone ? 'is-gone' : ''}`}>
+                  <div key={c.id} className={`lg-crow ${gone ? 'is-gone' : ''} ${sel.includes(c.id) ? 'is-picked' : ''}`}>
+                    <button
+                      type="button"
+                      className="lg-tick"
+                      role="checkbox"
+                      aria-checked={sel.includes(c.id)}
+                      aria-label={`Select ${c.name}`}
+                      disabled={gone}
+                      onClick={() => toggle(c.id)}
+                    >
+                      <Checkbox16 on={sel.includes(c.id)} />
+                    </button>
                     <span className="lg-crow-who">
                       <Avatar name={c.name} src={c.avatar} size={28} />
                       <b>{c.name}</b>
