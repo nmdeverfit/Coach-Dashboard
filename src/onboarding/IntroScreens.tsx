@@ -225,10 +225,8 @@ export function WelcomePopup() {
           <div className="flex w-full flex-col gap-5">
             <div className="flex flex-col gap-2">
               <h2 className="text-[24px] font-bold leading-[1.4] tracking-[-0.48px] text-ink">Welcome to Check-in Dashboard</h2>
-              <p className="text-[15px] leading-[1.5] tracking-[-0.3px] text-ink-tertiary">
-                Less time working out who needs attention.
-                <br />
-                More time coaching them.
+              <p className="text-[15px] font-semibold leading-[1.5] tracking-[-0.3px] text-ink-tertiary">
+                Less time working out who needs attention. More time coaching them.
               </p>
             </div>
             <FeatureList lead />
