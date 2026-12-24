@@ -129,18 +129,23 @@ the same change.
   weekday for the first three, Not set yet after Skip for now; `sched` in the onboarding state, null until saved). Clients
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
   page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
-  lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user (Beta agreement → Welcome) and Existing
-  user (the intro popup) open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
+  lg-* styles are copied into `lg.css` and injected by `V2Styles`. Flows: New user runs Beta agreement → setup → Setting up
+  → Welcome (the user's call, 24 Dec: Welcome follows the build and its button reads "Go to my dashboard", opening Today's
+  Brief with the ready toast and the bell's dot), Existing user the intro popup → setup. Both open `SetupPage`, full page beside the main sidebar (Figma `7477:419601`, the user's call; it
   replaced the reference's 1040 px dialog): the 64 px stepper (`Stepper` with `steps`: Choose clients · Set check-ins),
   then a white card (px 240 on the grey page, 16 px corners) whose body scrolls and whose footer holds the buttons.
   Step 1, Choose clients, as drawn: "Which clients do you check in with?", a 320 px Search client, then Select all
   (`7481:420402`; 36 px outline button, ticks every client on show) while nobody is ticked, or "{n}/{total} clients
   selected" with an × that clears them once anyone is; a table (16 px checkboxes, the header's ticks or clears the rows
   on show; Client 290 · Last active 240 · Last check-in form, one grid for the header and the rows so they line up at any
-  width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (back to the
-  first screen, picks dropped) · Next (160 px, waits for a pick). Step 2, Set check-ins, keeps the reference's content
-  (four cadence cards, Which day?, per-client changes, the Your dashboard summary, 240 px in the page) with Back · Skip for
-  now · Save and build my dashboard in the footer. Then `V2Building` (5 s; its own
+  width, the drawn widths at 1440 shrinking in proportion), nobody ticked to start (the user's call), Cancel (existing
+  user only, back to the intro popup, picks dropped; the new user's step 1 has none, the user's call) · Next (160 px, waits
+  for a pick). Step 2, Set check-ins (`CheckinsStep`, no frame, the user's call, 24 Dec): a 32 px back arrow beside the
+  title (no Back in the footer), one bordered section for Check-ins (four cards) and Which day? (they apply to the clients
+  picked in step 1), Different for some clients behind a `Switch` (on: search + a row per client with its own check-in and
+  day; off again: the per-client changes are dropped), and the Your dashboard summary (240 px, sticky) with View clients by
+  group (`GroupsDialog`, 640 px: each schedule with its clients); footer Skip for now · Save and build my dashboard. The
+  brief's Set your check-ins dialog keeps the reference's layout (`CadStep`). Then `V2Building` (5 s; its own
   screen after Skip for now), Today's Brief with "Your dashboard is ready. It covers N clients." and the bell's
   notification ("…is updated for the clients you picked."). Manage clients (header button, glowing in its flow, and
   Dashboard Settings) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,

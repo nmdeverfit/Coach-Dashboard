@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ArrowLeft, ChevronDown, UsersRound } from 'lucide-react';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { Avatar } from '../../components/Avatar';
 import type { Client } from '../../data/types';
@@ -7,6 +7,7 @@ import v2Check from '../../assets/figma/onb/v2-check.svg';
 import v2Close from '../../assets/figma/onb/v2-close.svg';
 import v2Search from '../../assets/figma/onb/v2-search.svg';
 import { Glyph } from '../../components/Glyph';
+import { Switch } from '../Notifications';
 import { Stepper } from '../parts';
 import { getOnb, setOnb, useOnb, v2Roster } from '../state';
 import { CADS, DAYS, clientMeta, hasDay, noDayIds, plural, schedText, type Cad, type Day, type Schedules } from './model';
@@ -160,20 +161,7 @@ function PickStep({ roster, sel, setSel }: { roster: Client[]; sel: string[]; se
 }
 
 /** Step 2 (or Set your check-ins, `later`): how often and on which day, with changes per client. */
-function CadStep({
-  picked,
-  d,
-  setD,
-  later,
-  inPage,
-}: {
-  picked: Client[];
-  d: Draft;
-  setD: Dispatch<SetStateAction<Draft>>;
-  later?: boolean;
-  /** In the setup page, whose header carries the stepper. */
-  inPage?: boolean;
-}) {
+function CadStep({ picked, d, setD, later }: { picked: Client[]; d: Draft; setD: Dispatch<SetStateAction<Draft>>; later?: boolean }) {
   const upd = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const nCustom = picked.filter((c) => (d.custom[c.id] && d.custom[c.id] !== d.def) || (d.customDay[c.id] && d.customDay[c.id] !== d.dayDef)).length;
   const mix: Record<string, number> = {};
@@ -186,14 +174,13 @@ function CadStep({
   const setDayDef = (k: Day) => upd({ dayDef: k, customDay: Object.fromEntries(Object.entries(d.customDay).filter(([, v]) => v !== k)) });
   const rows = picked.filter(matches(d.cq));
   return (
-    // In the setup page the card is narrower (896 px at 1440): the page's 30 px padding and a 240 px summary.
-    <div className={`lg-step ${inPage ? '!px-[30px] !pt-[30px]' : ''}`}>
+    <div className="lg-step">
       <div className="lg-hero">
-        {!later && !inPage && <Stepper2 cur={2} />}
+        {!later && <Stepper2 cur={2} />}
         <h3>How often do you check in with {picked.length === 1 ? 'this client' : 'these clients'}?</h3>
         <p>Pick what fits most clients. Change it for any client below.</p>
       </div>
-      <div className="lg-cadwrap" style={inPage ? { gridTemplateColumns: 'minmax(0,1fr) 240px' } : undefined}>
+      <div className="lg-cadwrap">
         <div className="lg-cadlist">
           <div className="lg-svcs is-4" role="radiogroup" aria-label="Check-ins">
             {CADS.map((c) => {
@@ -299,6 +286,206 @@ function CadStep({
   );
 }
 
+/** The clients grouped by schedule, in the order they first appear: the summary's lines and the groups popup. */
+function groupsOf(picked: Client[], d: Draft): { key: string; people: Client[] }[] {
+  const out = new Map<string, Client[]>();
+  for (const c of picked) {
+    const k = schedText(effCad(d, c.id), effDay(d, c.id));
+    out.set(k, [...(out.get(k) ?? []), c]);
+  }
+  return [...out].map(([key, people]) => ({ key, people }));
+}
+
+/** View clients by group (no frame, the user's call): each schedule with the clients on it. */
+function GroupsDialog({ groups, onClose }: { groups: { key: string; people: Client[] }[]; onClose: () => void }) {
+  return (
+    <Scrim onEsc={onClose}>
+      <div className="lg-dialog" style={{ width: 640, height: 'auto', maxHeight: 'min(680px, 100%)' }} role="dialog" aria-modal="true" aria-label="Clients by check-in">
+        <header className="lg-head">
+          <b>Clients by check-in</b>
+          <CloseX onClick={onClose} />
+        </header>
+        <div className="lg-body flex flex-col gap-5 px-7 pb-6 pt-5">
+          {groups.map((g) => (
+            <section key={g.key} className="flex flex-col gap-2">
+              <h3 className="flex items-center gap-2 text-[14px] font-bold leading-[1.5] text-ink">
+                {g.key}
+                <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">{g.people.length}</span>
+              </h3>
+              <ul className="overflow-hidden rounded-lg border border-line">
+                {g.people.map((c, i) => (
+                  <li key={c.id} className={`flex items-center gap-3 px-4 py-2 ${i ? 'border-t border-line' : ''}`}>
+                    <Avatar name={c.name} src={c.avatar} size={28} />
+                    <span className="truncate text-[14px] font-semibold leading-[1.5] text-ink">{c.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </Scrim>
+  );
+}
+
+/**
+ * Step 2, Set check-ins, in the setup page (no frame; the user's call, 24 Dec): a back arrow beside the title, one section
+ * for the check-ins and the day (they apply to the clients picked in step 1), Different for some clients behind a switch
+ * (on: a row per client with its own check-in and day; off again: back to the one choice), and the Your dashboard summary
+ * on the right with View clients by group.
+ */
+function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft; setD: Dispatch<SetStateAction<Draft>>; onBack: () => void }) {
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const upd = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const nCustom = picked.filter((c) => (d.custom[c.id] && d.custom[c.id] !== d.def) || (d.customDay[c.id] && d.customDay[c.id] !== d.dayDef)).length;
+  const setDef = (k: Draft['def']) => upd({ def: k, custom: Object.fromEntries(Object.entries(d.custom).filter(([, v]) => v !== k)) });
+  const setDayDef = (k: Day) => upd({ dayDef: k, customDay: Object.fromEntries(Object.entries(d.customDay).filter(([, v]) => v !== k)) });
+  const groups = groupsOf(picked, d);
+  const rows = picked.filter(matches(d.cq));
+  const dayOn = hasDay(d.def);
+  return (
+    <div className="flex flex-col gap-5 p-[30px]">
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to Choose clients"
+          title="Back to Choose clients"
+          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-line-light text-ink hover:bg-surface-secondary"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="text-[20px] font-bold leading-[1.3] text-ink">How often do you check in with {picked.length === 1 ? 'this client' : 'these clients'}?</h1>
+          <p className="text-[14px] leading-[1.5] text-ink-tertiary">
+            This applies to the {plural(picked.length, 'client', 'clients')} you chose. Change it for any client below.
+          </p>
+        </div>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_240px] items-start gap-5">
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* One section: how often, then on which day. */}
+          <section className="rounded-lg border border-line">
+            <div className="flex flex-col gap-3 p-4">
+              <span className="text-[13px] font-semibold leading-[1.5] text-ink">Check-ins</span>
+              <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Check-ins">
+                {CADS.map((c) => {
+                  const on = d.def === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setDef(c.key)}
+                      className={`flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors ${
+                        on ? 'border-brand bg-[#f8faff] shadow-[0_0_0_1px_#184eff]' : 'border-line bg-white hover:border-brand/35'
+                      }`}
+                    >
+                      <Check20 on={on} round />
+                      <span className="mt-1.5 text-[14px] font-bold leading-[1.4] text-ink">{c.label}</span>
+                      <span className="text-[12px] leading-[1.5] text-ink-tertiary">{c.desc}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className={`flex flex-col gap-3 border-t border-line p-4 ${dayOn ? '' : 'opacity-50'}`}>
+              <div className="flex items-center gap-2">
+                <span className="flex-1 text-[13px] font-semibold leading-[1.5] text-ink">Which day?</span>
+                {dayOn && d.dayDef && <span className="text-[12px] font-semibold text-brand">{schedText(d.def, d.dayDef)}</span>}
+                {!dayOn && <span className="text-[12px] text-ink-tertiary">No day for No set check-ins</span>}
+              </div>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Check-in day">
+                {DAYS.map((x) => (
+                  <button
+                    key={x[0]}
+                    type="button"
+                    role="radio"
+                    aria-checked={d.dayDef === x[0]}
+                    disabled={!dayOn}
+                    onClick={() => setDayDef(x[0])}
+                    className={`lg-cadopt is-day ${d.dayDef === x[0] && dayOn ? 'is-on' : ''}`}
+                  >
+                    {x[1]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+          {/* Different for some clients: a special case, behind a switch. */}
+          <section className="rounded-lg border border-line">
+            <div className="flex items-center gap-3 p-4">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-center gap-2 text-[14px] font-semibold leading-[1.5] text-ink">
+                  Different for some clients?
+                  {d.open && nCustom > 0 && <span className="lg-pill is-you">{nCustom} changed</span>}
+                </span>
+                <span className="text-[13px] leading-[1.5] text-ink-tertiary">Turn on to set check-ins for clients one by one.</span>
+              </span>
+              <Switch
+                on={d.open}
+                label="Different for some clients"
+                // Off again: everyone back on the one choice.
+                onChange={() => upd(d.open ? { open: false, custom: {}, customDay: {}, cq: '' } : { open: true })}
+              />
+            </div>
+            {d.open && (
+              <div className="flex flex-col gap-2.5 border-t border-line p-4 [&>.lg-search]:flex-none">
+                <SearchBox value={d.cq} onChange={(v) => upd({ cq: v })} />
+                <div className="lg-clist is-sched">
+                  {rows.length ? (
+                    rows.map((c) => {
+                      const v = effCad(d, c.id);
+                      return (
+                        <div key={c.id} className="lg-crow">
+                          <span className="lg-crow-who">
+                            <Avatar name={c.name} src={c.avatar} size={28} />
+                            <b>{c.name}</b>
+                          </span>
+                          <CadSelect value={v} changed={v !== d.def} onChange={(k) => k && upd({ custom: { ...d.custom, [c.id]: k } })} />
+                          <DaySelect
+                            value={effDay(d, c.id)}
+                            disabled={!hasDay(v)}
+                            changed={!!d.customDay[c.id] && d.customDay[c.id] !== d.dayDef}
+                            onChange={(k) => k && upd({ customDay: { ...d.customDay, [c.id]: k } })}
+                          />
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="lg-empty">No clients match “{d.cq}”.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+        <aside className="sticky top-0 flex flex-col gap-2.5 rounded-lg bg-surface-secondary p-4 text-[13px]">
+          <b className="text-[14px] text-ink">Your dashboard</b>
+          <ol className="flex flex-col gap-2 leading-[1.45] text-ink">
+            {groups.map((g) => (
+              <li key={g.key}>
+                <b>{plural(g.people.length, 'client', 'clients')}</b> · {g.key}
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => setGroupsOpen(true)}
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line-light bg-white px-3 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
+          >
+            <UsersRound size={14} aria-hidden />
+            View clients by group
+          </button>
+          <p className="leading-[1.5] text-ink-tertiary">Clients you didn’t pick go to Not tracked. You can add them back any time in Dashboard Settings.</p>
+        </aside>
+      </div>
+      {groupsOpen && <GroupsDialog groups={groups} onClose={() => setGroupsOpen(false)} />}
+    </div>
+  );
+}
+
 /** The page's buttons (Figma `7477:419722`): 40 px, 8 px corners, 14 px semibold. */
 const btn = 'flex h-10 shrink-0 items-center justify-center rounded-lg px-6 text-[14px] font-semibold leading-5 tracking-[-0.02em] disabled:cursor-not-allowed disabled:opacity-40';
 const btnLine = `${btn} border border-line-light bg-white text-ink hover:bg-surface-secondary`;
@@ -308,7 +495,8 @@ const btnPrimary = `${btn} border border-black/10 bg-brand text-white enabled:ho
  * The setup after its first screen, full page beside the main sidebar (Figma `7477:419601`, Setup dashboard - step 1):
  * the two-step stepper on top, then a white card on the grey page, the step's body scrolling inside it and its buttons
  * pinned at the bottom. Step 1 is Choose clients; step 2, Set check-ins, keeps the Client Types v2 artifact's content.
- * Cancel goes back to the flow's first screen (the intro popup, or Welcome) and drops the picks.
+ * The existing user's Cancel goes back to the intro popup and drops the picks; the new user's step 1 has no Cancel
+ * (the setup comes right after the Beta agreement, the user's call).
  */
 export function SetupPage() {
   const onb = useOnb();
@@ -317,7 +505,7 @@ export function SetupPage() {
   const [d, setD] = useState<Draft>(newDraft);
   const sel = onb.picks;
   const setSel: Dispatch<SetStateAction<string[]>> = (v) => setOnb((s) => ({ picks: typeof v === 'function' ? v(s.picks) : v }));
-    const cancel = () => setOnb({ screen: onb.flow === 'existing' ? 'intro' : 'welcome', picks: [] });
+    const cancel = () => setOnb({ screen: 'intro', picks: [] });
   const picked = roster.filter((c) => sel.includes(c.id));
   const needDay = picked.some((c) => hasDay(effCad(d, c.id)) && !effDay(d, c.id));
   const build = (sched: Schedules, skip: boolean) => setOnb({ sched, buildSkip: skip, remindHidden: false, picks: [], screen: 'setting-up' });
@@ -328,14 +516,20 @@ export function SetupPage() {
       <div className="flex min-h-0 flex-1 flex-col px-[240px] py-5">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white">
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {screen === 'pick' ? <PickStep roster={roster} sel={sel} setSel={setSel} /> : <CadStep picked={picked} d={d} setD={setD} inPage />}
+            {screen === 'pick' ? (
+              <PickStep roster={roster} sel={sel} setSel={setSel} />
+            ) : (
+              <CheckinsStep picked={picked} d={d} setD={setD} onBack={() => setScreen('pick')} />
+            )}
           </div>
           <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-line px-10 pb-5 pt-4">
             {screen === 'pick' ? (
               <>
-                <button type="button" className={btnLine} onClick={cancel}>
-                  Cancel
-                </button>
+                {onb.flow === 'existing' && (
+                  <button type="button" className={btnLine} onClick={cancel}>
+                    Cancel
+                  </button>
+                )}
                 <button type="button" className={`${btnPrimary} w-40`} disabled={!sel.length} onClick={() => setScreen('cadence')}>
                   Next
                 </button>
@@ -345,9 +539,6 @@ export function SetupPage() {
                 <span className="min-w-0 flex-1 text-[13px] leading-[1.5] text-ink-tertiary">
                   {needDay ? '' : 'You can change this any time in Dashboard Settings.'}
                 </span>
-                <button type="button" className={btnLine} onClick={() => setScreen('pick')}>
-                  Back
-                </button>
                 <button type="button" className={btnLine} onClick={skip}>
                   Skip for now
                 </button>

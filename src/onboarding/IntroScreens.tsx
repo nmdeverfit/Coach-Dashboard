@@ -6,7 +6,8 @@ import welcomeSignal from '../assets/figma/onb/welcome-signal.svg';
 import welcomeSparkle from '../assets/figma/onb/welcome-sparkle.svg';
 import { AppHeader } from './parts';
 import { TAGGING_V2 } from '../lib/flags';
-import { setOnb, useOnb } from './state';
+import { useStore } from '../state/store';
+import { getOnb, setOnb, useOnb } from './state';
 
 /** The product video, served next to the page (`public/media`): too large to inline in the single-file build. */
 const INTRO_VIDEO = 'media/cid-intro.mp4';
@@ -79,7 +80,8 @@ export function BetaAgreement() {
             <button
               type="button"
               disabled={!agreed}
-              onClick={() => setOnb({ screen: 'welcome' })}
+              // Client tagging v2: the setup right after the Beta agreement; Welcome comes once it is built (the user's call).
+              onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'welcome' })}
               className="flex h-9 w-40 items-center justify-center rounded-[5px] bg-brand text-[13px] font-semibold leading-[1.5] text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:bg-[#eaeef1] disabled:text-dark"
             >
               Join Now
@@ -121,6 +123,14 @@ const FEATURES = [
 
 /** Welcome to CID (Figma `7322:289201`): the Early Access banner, three features, Set up your dashboard. */
 export function Welcome() {
+  const { showToast, setView } = useStore();
+  // Client tagging v2: the dashboard is ready once the coach reaches Welcome; the toast and the bell's dot wait for it.
+  const openDashboard = () => {
+    const n = Object.keys(getOnb().sched ?? {}).length;
+    setView('brief');
+    setOnb({ screen: 'done', refreshedAt: Date.now(), notifUnread: true });
+    showToast(`Your dashboard is ready. It covers ${n} client${n === 1 ? '' : 's'}.`);
+  };
   return (
     <div className="flex h-full min-w-0 flex-1 flex-col">
       <AppHeader />
@@ -163,11 +173,11 @@ export function Welcome() {
           <div className="flex justify-center pt-2.5">
             <button
               type="button"
-              // Client tagging v2: the Client Types v2 artifact's Pick clients next, over the dashboard.
-              onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
+              // Client tagging v2: Welcome follows the setup, so its button opens the dashboard just built.
+              onClick={TAGGING_V2 ? openDashboard : () => setOnb({ screen: 'services' })}
               className="flex h-9 items-center justify-center rounded-[5px] bg-brand px-10 text-[13px] font-semibold leading-[1.5] text-white hover:bg-brand/90"
             >
-              Set up your dashboard
+              {TAGGING_V2 ? 'Go to my dashboard' : 'Set up your dashboard'}
             </button>
           </div>
         </div>

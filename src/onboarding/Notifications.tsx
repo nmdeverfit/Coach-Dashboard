@@ -54,9 +54,10 @@ export function NotificationBell({ icon, width, height }: { icon: string; width:
   );
 }
 
-function Switch({ on, onChange }: { on: boolean; onChange: () => void }) {
+/** The design's 36 × 20 switch (also Set check-ins' Different for some clients, Client tagging v2). */
+export function Switch({ on, onChange, label = 'Only show unread' }: { on: boolean; onChange: () => void; label?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label="Only show unread" onClick={onChange} className="relative h-5 w-9 shrink-0">
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className="relative h-5 w-9 shrink-0">
       {on ? (
         <span className="absolute inset-0 rounded-full bg-brand" />
       ) : (
