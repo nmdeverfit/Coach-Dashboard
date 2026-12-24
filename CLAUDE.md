@@ -142,7 +142,8 @@ the same change.
   colour per schedule, and plain text inside the client page's pill (the user's call, 24 Dec). The Flows panel lists each flow by icon and name only
   (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec), in two sections (`V2_SECTIONS`, the
   user's call, 24 Dec): 1st time setup (New user onboarding, Existing user, Coach skipped check-ins, Dashboard refreshed) and
-  Already set up (Manage clients, Edit check-ins - client details, New client joins, New clients join). Flows: New user runs Beta agreement → setup → Setting up
+  Already set up (Manage clients, Edit check-ins - client details, 1 new client join, More than 1 new clients; renamed from New
+  client joins / New clients join, the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
   the Welcome page's banner, scaled to 720 × 206 and cropped 6 px a side past the export's own rounded corners
   (`onb/welcome-banner-square.jpg`) so it meets the popup's edges, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
@@ -207,8 +208,12 @@ the same change.
   the picks, beside the count; the user's call, 24 Dec); Edit check-ins - client details is `CheckinsControl` (after the status and a 16 px divider, "Check-in:" (tertiary) and
   the schedule as text, "Every week - Monday" (13 px semibold `#484848`, `pillText`), Figma `7500:421854`; on hover or while
   open a `#f4f6fb` pill with a 16 px chevron, `7500:421899`; a Not tracked client keeps the dashed Not tracked pill; a 360 px popover,
-  Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
-  Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
+  Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (Figma `7503:421991` for one, `7503:422038` for more; the user's
+  call, 24 Dec: `surface-secondary`, 8 px corners, a brand "New" pill, 28 px avatars (overlapping by 8 px), the line in 13 px
+  semibold; one: "{Name} joined today. Add {First} to your dashboard?", then "Check-in:" with How often and Week day (184 ×
+  36 px selects, 6 px corners, the Figma chevron, muted placeholders) and a 36 px Add; more: "{N} new clients joined today.
+  Add them to your dashboard?", View all (white outline, opens `NewClientsDialog`) and Add, which puts them all on with
+  check-ins Not set yet; no Not now, as drawn); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
   `7492:420702`: `surface-secondary` with a 40 % brand edge, 8 px corners, a brand "Tips" pill before the title "Spend less
   time sorting, more time coaching", "Tell us how often you check in, and your dashboard lines up the right clients each
   day." (13 px, tertiary), a white outline Set check-ins button with the calendar icon (`onb/v2-cal-settings.svg`), and an ×

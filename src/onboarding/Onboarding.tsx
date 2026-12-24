@@ -140,14 +140,14 @@ const V2_FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode; sec
   },
   {
     key: 'new1',
-    title: 'New client joins',
+    title: '1 new client join',
     sub: 'One client joined today, not on the dashboard',
     icon: <UserPlus size={16} />,
     section: 'done',
   },
   {
     key: 'new3',
-    title: 'New clients join',
+    title: 'More than 1 new clients',
     sub: 'Three clients joined today, not on the dashboard',
     icon: <UserPlus size={16} />,
     section: 'done',

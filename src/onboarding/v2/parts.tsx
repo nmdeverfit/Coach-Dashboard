@@ -45,7 +45,7 @@ export function SearchBox({ value, onChange }: { value: string; onChange: (v: st
 export function CadSelect({ value, onChange, changed, label }: { value: Cad | null; onChange: (v: Cad | null) => void; changed?: boolean; label?: string }) {
   return (
     <select
-      className={`lg-sel ${changed ? 'is-changed' : ''}`}
+      className={`lg-sel ${changed ? 'is-changed' : ''} ${value ? '' : 'is-empty'}`}
       value={value ?? ''}
       aria-label={label ?? 'Check-ins'}
       onChange={(e) => onChange((e.target.value || null) as Cad | null)}
@@ -69,16 +69,29 @@ export function CadSelect({ value, onChange, changed, label }: { value: Cad | nu
   );
 }
 
-export function DaySelect({ value, onChange, disabled, changed }: { value: Day | null; onChange: (v: Day | null) => void; disabled?: boolean; changed?: boolean }) {
+export function DaySelect({
+  value,
+  onChange,
+  disabled,
+  changed,
+  placeholder,
+}: {
+  value: Day | null;
+  onChange: (v: Day | null) => void;
+  disabled?: boolean;
+  changed?: boolean;
+  /** The empty option's text in place of "Day" / "—" (the new client card's "Week day"). */
+  placeholder?: string;
+}) {
   return (
     <select
-      className={`lg-sel is-day ${changed ? 'is-changed' : ''}`}
+      className={`lg-sel is-day ${changed ? 'is-changed' : ''} ${!disabled && value ? '' : 'is-empty'}`}
       value={disabled ? '' : value ?? ''}
       disabled={disabled}
       aria-label="Check-in day"
       onChange={(e) => onChange((e.target.value || null) as Day | null)}
     >
-      <option value="">{disabled ? '—' : 'Day'}</option>
+      <option value="">{placeholder ?? (disabled ? '—' : 'Day')}</option>
       {DAYS.map((d) => (
         <option key={d[0]} value={d[0]}>
           {d[1]}

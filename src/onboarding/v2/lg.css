@@ -237,3 +237,9 @@
 .lg-head-sub{font-size:13px;font-weight:400;color:#6b7280}
 .lg-btn.is-quiet{border-color:transparent;background:none;color:#6b7280}
 .lg-btn.is-quiet:hover{background:rgba(32,35,83,.06);color:#202353}
+
+/* The new client card's selects (Figma 7503:421991): 184 × 36, 6 px corners, the Figma chevron, a muted placeholder. */
+.lg-newcard2 .lg-sel{width:184px;height:36px;padding:0 32px 0 12px;border-radius:6px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M5.41333 6.19333L8 8.78L10.5867 6.19333C10.8467 5.93333 11.2667 5.93333 11.5267 6.19333C11.7867 6.45333 11.7867 6.87333 11.5267 7.13333L8.46667 10.1933C8.20667 10.4533 7.78667 10.4533 7.52667 10.1933L4.46667 7.13333C4.20667 6.87333 4.20667 6.45333 4.46667 6.19333C4.72667 5.94 5.15333 5.93333 5.41333 6.19333Z' fill='%238789A8'/%3E%3C/svg%3E");background-position:right 8px center;background-size:16px 16px;color:rgba(32,35,83,.8)}
+.lg-newcard2 .lg-sel.is-empty{color:#9ca3af}
+.lg-newcard2 .lg-sel:disabled{background-color:#fff;color:#9ca3af}
+.lg-newcard2 .lg-sel option{color:#202353}

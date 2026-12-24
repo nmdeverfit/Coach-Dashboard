@@ -10,8 +10,9 @@ import { hasDay, noDayIds, type Cad, type Day } from './model';
 import { CadSelect, DaySelect } from './parts';
 
 /**
- * Over Suggested to-dos while clients who joined today are not on the dashboard (the Client Types v2 artifact's card).
- * One client: pick the check-ins right on the card and Add. Several: Review opens Add clients to your dashboard.
+ * Over Suggested to-dos while clients who joined today are not on the dashboard (Figma 7503:421991 for one client,
+ * 7503:422038 for more; the user's call, 24 Dec). One client: "Check-in:" with How often and Week day, then Add. More:
+ * View all opens Add clients to your dashboard; Add puts them all on with check-ins Not set yet.
  */
 export function NewClientCard() {
   const onb = useOnb();
@@ -26,47 +27,67 @@ export function NewClientCard() {
   }, [key]);
   if (!onb.sched || !people.length || onb.newHidden || onb.refreshing) return null;
   const one = people.length === 1 ? people[0] : null;
-  const later = () => {
-    setOnb({ newHidden: true });
-    showToast(one ? 'Not added. You can add this client from Dashboard Settings.' : 'Not added. You can add them from Dashboard Settings.');
-  };
-  const addOne = () => one && cad && refreshWith({ ...onb.sched, [one.id]: { cad, day: hasDay(cad) ? day : null } }, showToast);
+  const sched = onb.sched;
+  const addOne = () => one && cad && refreshWith({ ...sched, [one.id]: { cad, day: hasDay(cad) ? day : null } }, showToast);
+  const addAll = () => refreshWith({ ...sched, ...Object.fromEntries(people.map((c) => [c.id, { cad: 'daily' as Cad, day: null }])) }, showToast);
+  const head = (
+    <div className="flex min-w-0 flex-1 items-center gap-2">
+      <span className="flex h-[18px] shrink-0 items-center rounded-full bg-brand px-2 text-[11px] font-semibold leading-[1.5] text-white">New</span>
+      <span className="flex min-w-0 items-center gap-1.5 py-0.5 pl-0.5">
+        <span className="flex shrink-0">
+          {people.slice(0, 3).map((c, i) => (
+            <span key={c.id} className={`rounded-full ${i ? '-ml-2' : ''}`}>
+              <Avatar name={c.name} src={c.avatar} size={28} />
+            </span>
+          ))}
+        </span>
+        <span className="truncate text-[13px] font-semibold text-ink">
+          {one ? `${one.name} joined today. Add ${one.firstName} to your dashboard?` : `${people.length} new clients joined today. Add them to your dashboard?`}
+        </span>
+      </span>
+    </div>
+  );
+  const add = (onClick: () => void, disabled = false) => (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="flex h-9 shrink-0 items-center justify-center rounded-lg border border-black/10 bg-brand px-6 text-[14px] font-semibold leading-5 tracking-[-0.28px] text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      Add
+    </button>
+  );
   return (
-    <section className="lg-newcard animate-fade-in" aria-label={one ? 'New client' : 'New clients'}>
-      <span className="lg-pill is-new">New</span>
-      <span className="flex shrink-0">
-        {people.map((c, i) => (
-          <span key={c.id} className={`rounded-full ring-2 ring-white ${i ? '-ml-1.5' : ''}`}>
-            <Avatar name={c.name} src={c.avatar} size={24} />
-          </span>
-        ))}
-      </span>
-      <span className="lg-newcard-txt">
-        {one
-          ? `${one.name} joined today. Add ${one.firstName} to your dashboard?`
-          : `${people.length} new clients joined today. Add them to your dashboard?`}
-      </span>
-      {one && (
-        <CadSelect
-          value={cad}
-          onChange={(v) => {
-            setCad(v);
-            if (!hasDay(v)) setDay(null);
-          }}
-        />
+    <section className="lg-newcard2 mb-3 animate-fade-in rounded-lg bg-surface-secondary px-2" aria-label={one ? 'New client' : 'New clients'}>
+      {one ? (
+        <div className="flex flex-col justify-center gap-2 p-2">
+          {head}
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-semibold text-ink/80">Check-in:</span>
+            <CadSelect
+              value={cad}
+              onChange={(v) => {
+                setCad(v);
+                if (!v || !hasDay(v)) setDay(null);
+              }}
+            />
+            <DaySelect value={day} onChange={setDay} disabled={!cad || !hasDay(cad)} placeholder="Week day" />
+            {add(addOne, !cad || (hasDay(cad) && !day))}
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 p-2">
+          {head}
+          <button
+            type="button"
+            onClick={() => setOnb({ v2Dialog: 'review-new' })}
+            className="flex shrink-0 items-center justify-center rounded-md border border-line-light bg-white px-3 py-2 text-[13px] font-semibold text-ink/80 hover:bg-white/70 hover:text-ink"
+          >
+            View all
+          </button>
+          {add(addAll)}
+        </div>
       )}
-      {one && <DaySelect value={day} onChange={setDay} disabled={!cad || !hasDay(cad)} />}
-      <button
-        type="button"
-        className="lg-btn is-primary is-sm"
-        disabled={!!one && (!cad || (hasDay(cad) && !day))}
-        onClick={one ? addOne : () => setOnb({ v2Dialog: 'review-new' })}
-      >
-        {one ? 'Add' : 'Review'}
-      </button>
-      <button type="button" className="lg-btn is-ghost" onClick={later}>
-        Not now
-      </button>
     </section>
   );
 }
