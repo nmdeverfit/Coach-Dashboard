@@ -27,7 +27,7 @@ const DEMO_MS = 5000;
 
 /**
  * Setting up your new dashboard, after Save and build my dashboard (the reference's build screen), or its own screen
- * after Skip for now. When it ends: Today's Brief, "Updated just now", the bell's dot and a toast with the count.
+ * after Skip for now. When it ends: Today's Brief, the bell's dot and a toast with the count.
  */
 export function V2Building() {
   const { showToast, setView } = useStore();

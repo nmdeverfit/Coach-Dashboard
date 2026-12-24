@@ -209,8 +209,7 @@ export function Welcome() {
 
 /**
  * Client tagging v2's Welcome (the user's call, 24 Dec): a 720 px popup over the dashboard once the setup is built, the
- * Welcome page's banner and features. Explore now, Dashboard Tour, ×, or Esc closes it; then the brief reads "Updated just now"
- * and the ready toast shows.
+ * Welcome page's banner and features. Explore now, Dashboard Tour, ×, or Esc closes it; then the ready toast shows.
  */
 export function WelcomePopup() {
   const { showToast } = useStore();

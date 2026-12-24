@@ -291,7 +291,8 @@ export function TodayBrief() {
             )}
           </h2>
           <div className="flex items-center gap-2 text-[13px] leading-[1.4] text-ink-secondary">
-            {refreshedAt ? (
+            {/* Client tagging v2 keeps the usual line after a refresh too (the user's call, 24 Dec). */}
+            {refreshedAt && !TAGGING_V2 ? (
               <span key={refreshedAt} className="tg-sweep">
                 Updated just now
               </span>

@@ -67,7 +67,7 @@ export interface OnbState {
   reviewed: string[];
   /** Furthest setup step reached (1-3), so the stepper can go back and forth. */
   reached: number;
-  /** When the setup finished (the brief then reads "Updated just now"). */
+  /** When the setup finished ("Updated just now" on the brief, outside Client tagging v2). */
   refreshedAt: number | null;
   /** The in-app notification the setup leaves: unread until clicked or marked read; the panel open or not. */
   notifUnread: boolean;
@@ -434,7 +434,7 @@ export function startV2Skipped() {
   emit();
 }
 
-/** v2 Dashboard refreshed: the end of the build without its screen ("Updated just now", the bell's dot). */
+/** v2 Dashboard refreshed: the end of the build without its screen (the bell's dot). */
 export function startV2Refreshed() {
   state = { ...v2LongAgo(), refreshedAt: Date.now(), notifUnread: true, v2Flow: 'refreshed' };
   emit();
