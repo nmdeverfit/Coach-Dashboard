@@ -176,7 +176,7 @@ the same change.
   clients picked in step 1), Different for some clients behind a `Switch` (no description line; turning it on scrolls the rows
   into view; once a client is changed, a small "{n} changed" filter pill under the search (24 px, outline; picked: brand tint and edge
   with an × back to everyone) shows only those clients with their two selects; the user's call, 24 Dec; on: a full-width search + a row per client with its own check-in and
-  day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
+  day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list a fixed 300 px however few rows it holds, its thin scrollbar always on show (`.scroll-shown`); off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, who it covers (`PeopleLine`, the user's call: one client's avatar and name; two or three stacked
   avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines; up to `POPUP_PAST` (10) clients their names show in the dark
   tooltip on hover, past that an underlined View on hover opens `ClientsDialog` (the user's call, 24 Dec; the popup's list

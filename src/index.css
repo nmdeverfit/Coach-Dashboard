@@ -65,6 +65,22 @@ body {
   .scroll-thin:hover::-webkit-scrollbar-thumb {
     background: #d9d9d9;
   }
+  /* A thin scrollbar that always shows, so a fixed-height list reads as scrollable (the setup's per-client rows). */
+  .scroll-shown {
+    overflow-y: scroll;
+    scrollbar-width: thin;
+    scrollbar-color: #d9d9d9 transparent;
+  }
+  .scroll-shown::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scroll-shown::-webkit-scrollbar-thumb {
+    background: #d9d9d9;
+    border-radius: 2000px;
+  }
+  .scroll-shown::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
   /*
    * AI buttons (Draft with AI, Tell me more), hover state from Figma node 5654:528490: the Olly gradient fills the

@@ -557,8 +557,9 @@ function CheckinsStep({ picked, d, setD, onBack }: { picked: Client[]; d: Draft;
                     )}
                   </div>
                 )}
-                {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. */}
-                <div className="max-h-[300px] overflow-y-auto rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
+                {/* One grid per row (client · check-in · day), the selects 32 px and filling their columns. The list keeps its 300 px
+                    however few rows it holds, with its scrollbar always on show (the user's call, 24 Dec). */}
+                <div className="scroll-shown h-[300px] rounded-lg border border-line [&_.lg-sel]:h-8 [&_.lg-sel]:w-full">
                   {rows.length ? (
                     rows.map((c, i) => {
                       const v = effCad(d, c.id);
