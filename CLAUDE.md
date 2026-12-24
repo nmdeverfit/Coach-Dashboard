@@ -169,8 +169,8 @@ the same change.
   beside the name, a short line under it) and Which day? (behind a divider inset 16 px each side, so it reads as part of
   the same choice) (they apply to the
   clients picked in step 1), Different for some clients behind a `Switch` (no description line; turning it on scrolls the rows
-  into view; once a client is changed, a "{n} changed" filter chip beside the search (38 px, outline; on: brand tint and edge with an
-  × that goes back to everyone) shows only those clients with their two selects; the user's call, 24 Dec; on: a full-width search + a row per client with its own check-in and
+  into view; once a client is changed, two filter chips beside the search, "All clients (N)" and "{n} changed" (38 px, outline; the
+  picked one in the brand tint and edge; All clients picked to start), the second showing only those clients with their two selects; the user's call, 24 Dec; on: a full-width search + a row per client with its own check-in and
   day, one grid per row, client · 146 px check-in · 88 px day, the selects 32 px with a drawn chevron 10 px from the right edge (`.lg-sel`; the native arrow sat on the edge, the user's call), the list capped at 300 px and scrolling; off again: the per-client changes are dropped), and the Your dashboard summary (300 px, sticky, so no card line wraps): a white
   card per schedule, who it covers (`PeopleLine`, the user's call: one client's avatar and name; two or three stacked
   avatars and first names, "Aima, Ali and Anabella"; more, stacked avatars and "{N} clients"; semibold) and the check-in on two lines; up to `POPUP_PAST` (10) clients their names show in the dark
