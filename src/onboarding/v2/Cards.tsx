@@ -1,4 +1,6 @@
-import { Info, X } from 'lucide-react';
+import { Info } from 'lucide-react';
+import calSettings from '../../assets/figma/onb/v2-cal-settings.svg';
+import bannerClose from '../../assets/figma/onb/v2-banner-close.svg';
 import { useEffect, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { clients } from '../../data/mock';
@@ -75,29 +77,41 @@ export function RemindCard() {
   const { showToast } = useStore();
   if (!onb.sched || onb.remindHidden || onb.refreshing || !noDayIds(onb.sched).length) return null;
   return (
-    // Brand card (the new-client card's tint and edge), a benefit title, one line of why, and × instead of Not now (the
-    // user's call, 24 Dec).
-    <section className="lg-newcard animate-fade-in !gap-4 !py-3 !pl-4 !pr-3" aria-label="Set your check-ins">
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[1.5]">
-        <b className="text-[14px] font-semibold text-ink">Check in with the right clients on the right day</b>
-        <span className="text-[13px] text-ink-tertiary">Set how often and on which day. Until then, every client is assessed daily.</span>
-      </span>
-      {/* The button and × sit close together (the user's call): one group, 4 px apart. */}
-      <div className="flex shrink-0 items-center gap-1">
-        <button type="button" className="lg-btn is-primary is-sm shrink-0" onClick={() => setOnb({ v2Dialog: 'checkins' })}>
+    // Figma 7492:420702 (the user's call, 24 Dec): a Tips pill and a benefit title, one line of why, a white Set check-ins
+    // button with the calendar icon, and × in place of Not now.
+    <section
+      className="flex animate-fade-in items-center gap-2 overflow-hidden rounded-lg border border-brand/40 bg-surface-secondary py-1.5 pl-2 pr-1.5"
+      aria-label="Set your check-ins"
+    >
+      <div className="flex w-full items-center gap-2 p-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-[18px] shrink-0 items-center rounded-full bg-brand px-1.5 text-[11px] font-semibold leading-[1.5] text-white">
+              Tips
+            </span>
+            <b className="truncate text-[14px] font-semibold text-ink">Spend less time sorting, more time coaching</b>
+          </div>
+          <p className="m-0 text-[13px] text-ink-tertiary">Tell us how often you check in, and your dashboard lines up the right clients each day.</p>
+        </div>
+        <button
+          type="button"
+          className="flex shrink-0 items-center justify-center gap-2 rounded-md border border-line-light bg-white px-3 py-2 text-[13px] font-semibold text-ink hover:bg-surface-secondary"
+          onClick={() => setOnb({ v2Dialog: 'checkins' })}
+        >
+          <img src={calSettings} alt="" width={20} height={20} className="shrink-0" />
           Set check-ins
         </button>
         <button
           type="button"
           aria-label="Close"
           title="Close"
-          className="flex size-7 shrink-0 items-center justify-center rounded-md text-ink-tertiary hover:bg-brand/10 hover:text-ink"
+          className="flex shrink-0 items-center rounded p-1.5 hover:bg-brand/10"
           onClick={() => {
             setOnb({ remindHidden: true });
             showToast('We’ll ask again in tomorrow’s Brief.');
           }}
         >
-          <X size={16} aria-hidden />
+          <img src={bannerClose} alt="" width={16} height={16} />
         </button>
       </div>
     </section>

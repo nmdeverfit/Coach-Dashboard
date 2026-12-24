@@ -175,10 +175,11 @@ the same change.
   Dashboard Settings) opens `ManageDialog` (900 px: schedules per client, remove with Undo and a confirm, Add clients,
   Save changes); Edit check-ins - client details is `CheckinsControl` (a schedule pill after the status, a 360 px popover,
   Remove from dashboard / Add to dashboard); New client(s) join get `NewClientCard` (one: selects on the card; three:
-  Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec: the
-  new-client card's brand tint and edge, the title "Check in with the right clients on the right day", "Set how often and on which day.
-  Until then, every client is assessed daily.", Set check-ins, and an × in place of Not now (4 px from the button), which still
-  toasts "We’ll ask again in tomorrow’s Brief.") and `CheckinsDialog`; Dashboard refreshed is
+  Review opens `NewClientsDialog`); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
+  `7492:420702`: `surface-secondary` with a 40 % brand edge, 8 px corners, a brand "Tips" pill before the title "Spend less
+  time sorting, more time coaching", "Tell us how often you check in, and your dashboard lines up the right clients each
+  day." (13 px, tertiary), a white outline Set check-ins button with the calendar icon (`onb/v2-cal-settings.svg`), and an ×
+  (`onb/v2-banner-close.svg`) in place of Not now, which still toasts "We’ll ask again in tomorrow’s Brief.") and `CheckinsDialog`; Dashboard refreshed is
   the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts "Dashboard refreshed."
   (`refreshWith`). The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
   5 s (the reference 30 s), and the client page's save toast keeps the weekday's capital (the reference lower-cases it).
