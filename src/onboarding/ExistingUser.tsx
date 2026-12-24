@@ -72,13 +72,17 @@ export function IntroPopup() {
         className="block h-[240px] w-[748px] shrink-0 bg-[#0b55da] object-cover"
       />
       <div className="flex flex-col items-center gap-5 pb-[30px]">
-        <div className="flex flex-col items-center gap-3 px-16 pb-5 pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
-          <h2 className="w-[488px] text-[24px] font-bold text-ink">Make your dashboard fit how you coach</h2>
-          <p className="w-[517px] text-[14px] text-ink-tertiary">
-            Tell us what you coach and how often you check in. We'll sort your clients for you to review, and you'll only get to-dos
-            that fit each client. Nothing you've done is lost.
-          </p>
-        </div>
+        {TAGGING_V2 ? (
+          <V2IntroCopy />
+        ) : (
+          <div className="flex flex-col items-center gap-3 px-16 pb-5 pt-[30px] text-center leading-[1.5] tracking-[-0.02em]">
+            <h2 className="w-[488px] text-[24px] font-bold text-ink">Make your dashboard fit how you coach</h2>
+            <p className="w-[517px] text-[14px] text-ink-tertiary">
+              Tell us what you coach and how often you check in. We'll sort your clients for you to review, and you'll only get to-dos
+              that fit each client. Nothing you've done is lost.
+            </p>
+          </div>
+        )}
         <button
           type="button"
           autoFocus
@@ -86,10 +90,44 @@ export function IntroPopup() {
           onClick={() => setOnb({ screen: TAGGING_V2 ? 'pick' : 'services' })}
           className="flex h-12 w-[200px] items-center justify-center rounded-lg bg-brand text-[16px] font-semibold leading-[1.5] tracking-[-0.32px] text-white shadow-[inset_0_0_8px_rgba(255,255,255,0.6)] hover:bg-brand/90"
         >
-          Start
+          {TAGGING_V2 ? 'Choose clients' : 'Start'}
         </button>
       </div>
     </PopupShell>
+  );
+}
+
+/**
+ * Client tagging v2's intro copy (the user's call, 24 Dec): the Client Types v2 artifact's "Set up your dashboard" popup,
+ * its steps rewritten to the setup's two (Choose clients · Set check-ins; Save is a button, not a step).
+ */
+function V2IntroCopy() {
+  const steps: [string, string][] = [
+    ['Choose clients.', 'Only the ones you check in with. Leave out self-serve clients.'],
+    ['Set check-ins.', 'How often and on which day. You can skip this for now.'],
+  ];
+  return (
+    <div className="flex w-[560px] flex-col items-center gap-5 pt-[30px] leading-[1.5] tracking-[-0.02em]">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <h2 className="text-[24px] font-bold text-ink">Set up your dashboard</h2>
+        <p className="text-[14px] text-ink-tertiary [text-wrap:balance]">
+          Your dashboard runs only for the clients you choose. Each gets a daily status, an AI assessment and to-dos.
+        </p>
+      </div>
+      <ol className="flex w-full flex-col gap-3">
+        {steps.map(([lead, rest], i) => (
+          <li key={lead} className="flex items-start gap-3 text-[14px] text-ink-tertiary">
+            <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-[#e8efff] text-[12px] font-bold text-brand">
+              {i + 1}
+            </span>
+            <span>
+              <b className="font-semibold text-ink">{lead}</b> {rest}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-[13px] text-ink-tertiary">You can add or remove clients any time in Dashboard Settings.</p>
+    </div>
   );
 }
 
