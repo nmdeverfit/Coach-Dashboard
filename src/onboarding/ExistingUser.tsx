@@ -5,7 +5,9 @@ import { TAGGING_V2 } from '../lib/flags';
 import { setOnb, useOnb } from './state';
 
 /** The intro popup's banner: the "Set up your dashboard" motion, served next to the page like the other videos. */
-const SETUP_VIDEO = 'media/setup-intro.mp4';
+// Client tagging v2 plays its own export of the motion (schedules for badges, Check-in Dashboard on the laptop; the user's
+// file of 24 Dec, re-encoded silent); the onboarding artifact keeps the client-types one.
+const SETUP_VIDEO = TAGGING_V2 ? 'media/setup-intro-v2.mp4' : 'media/setup-intro.mp4';
 
 /** Popup frame: the dimmed page, the white card and the round close at its top-right corner (Close Action). */
 export function PopupShell({

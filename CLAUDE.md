@@ -140,7 +140,8 @@ the same change.
   page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
   13 px (`FeatureList lead`; the user's call); Go to my dashboard, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
-  intro popup (Figma `7494:421416`, the user's call, 24 Dec; `V2IntroCopy`: the motion on top, then, left-aligned,
+  intro popup (Figma `7494:421416`, the user's call, 24 Dec; `V2IntroCopy`: the motion on top (`public/media/setup-intro-v2.mp4`,
+  the user's export of the "Set up your dashboard motion" artifact, re-encoded silent at CRF 24), then, left-aligned,
   "Choose which clients your dashboard covers" (24 px) and three lines each after a 24 px brand check on a pale circle
   (`onb/v2-intro-check.svg`): "Your dashboard now runs only for the clients you pick.", "For those clients, nothing you’ve
   done is lost: completed to-dos, reviews and statuses you changed all stay.", "Clients you don’t pick move to Not tracked,
