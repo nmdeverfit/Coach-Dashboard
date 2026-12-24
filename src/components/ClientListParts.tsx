@@ -76,11 +76,12 @@ function StatusDot({ client }: { client: Client }) {
 }
 
 /** Status dot, 40 px avatar, name, and "Program ends Nd" when the program ends within the week. */
-export function ClientCell({ client, className }: { client: Client; className: string }) {
+export function ClientCell({ client, className, noStatus = false }: { client: Client; className: string; noStatus?: boolean }) {
   const ends = client.programEndsInDays;
   return (
     <div className={`${className} flex items-center gap-3 p-3`}>
-      <StatusDot client={client} />
+      {/* A Not tracked client (Client tagging v2) has no status, so no dot; the space keeps the names lined up. */}
+      {noStatus ? <span aria-hidden className="size-2 shrink-0" /> : <StatusDot client={client} />}
       <Avatar name={client.name} src={client.avatar} size={40} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-[14px] font-bold leading-[1.5] text-ink">{client.name}</span>

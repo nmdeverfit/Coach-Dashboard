@@ -19,7 +19,18 @@ const ICON_BUTTON = `${ICON_BASE} bg-white hover:bg-surface-secondary`;
  * can be taken back; on the detail page it is one-way, as drawn. `onToggleReview` lets the list animate the row out
  * before the review lands.
  */
-export function ClientActions({ client, where, onToggleReview }: { client: Client; where: 'panel' | 'list'; onToggleReview?: () => void }) {
+export function ClientActions({
+  client,
+  where,
+  onToggleReview,
+  untracked = false,
+}: {
+  client: Client;
+  where: 'panel' | 'list';
+  onToggleReview?: () => void;
+  /** Client tagging v2's Not tracked row: no AI draft and no check-in review, only Send message and More. */
+  untracked?: boolean;
+}) {
   const { state, showToast, reviewClient, toggleReview, reviewedNow, openOlly, openInbox } = useStore();
   // The list follows the week selector; the detail page is always this week's.
   const reviewed = where === 'list' ? reviewedNow(client.id) : Boolean(state.reviewed[client.id]);
@@ -28,36 +39,40 @@ export function ClientActions({ client, where, onToggleReview }: { client: Clien
   return (
     <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
       {/* The AI button clips its own light sweep, so its tooltip hangs off a wrapper. */}
-      <span className="group/tip relative">
-        <button
-          type="button"
-          aria-label="Draft with AI"
-          onClick={() => openOlly(client.id, { mode: 'draft' })}
-          className="ai-btn flex size-8 items-center justify-center rounded-[4px] border border-black/15 bg-white shadow-[inset_0_0_8px_rgba(222,172,231,0.6)]"
-        >
-          <img src={iconPencilAi} alt="" width={20} height={20} />
-        </button>
-        <Tooltip label="Draft with AI" />
-      </span>
+      {!untracked && (
+        <span className="group/tip relative">
+          <button
+            type="button"
+            aria-label="Draft with AI"
+            onClick={() => openOlly(client.id, { mode: 'draft' })}
+            className="ai-btn flex size-8 items-center justify-center rounded-[4px] border border-black/15 bg-white shadow-[inset_0_0_8px_rgba(222,172,231,0.6)]"
+          >
+            <img src={iconPencilAi} alt="" width={20} height={20} />
+          </button>
+          <Tooltip label="Draft with AI" />
+        </span>
+      )}
       <button type="button" aria-label="Send message" onClick={() => openInbox(client.id)} className={ICON_BUTTON}>
         <img src={iconMessage} alt="" width={16.2} height={16.2} />
         <Tooltip label="Send message" />
       </button>
-      <button
-        type="button"
-        aria-label={reviewed ? (canToggle ? 'Undo review' : 'Reviewed') : 'Mark as reviewed'}
-        aria-pressed={reviewed}
-        disabled={reviewed && !canToggle}
-        onClick={() => (canToggle ? (onToggleReview ?? (() => toggleReview(client.id)))() : reviewClient(client.id))}
-        className={reviewed ? `${ICON_BASE} bg-checked ${canToggle ? 'hover:brightness-110' : 'cursor-default'}` : ICON_BUTTON}
-      >
-        <span className="relative size-4">
-          <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
-            <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
+      {!untracked && (
+        <button
+          type="button"
+          aria-label={reviewed ? (canToggle ? 'Undo review' : 'Reviewed') : 'Mark as reviewed'}
+          aria-pressed={reviewed}
+          disabled={reviewed && !canToggle}
+          onClick={() => (canToggle ? (onToggleReview ?? (() => toggleReview(client.id)))() : reviewClient(client.id))}
+          className={reviewed ? `${ICON_BASE} bg-checked ${canToggle ? 'hover:brightness-110' : 'cursor-default'}` : ICON_BUTTON}
+        >
+          <span className="relative size-4">
+            <span className="absolute bottom-[25.73%] left-[16.64%] right-[16.67%] top-1/4">
+              <img src={reviewed ? iconMarkDoneChecked : iconMarkDone} alt="" className="block size-full max-w-none" />
+            </span>
           </span>
-        </span>
-        <Tooltip label={reviewed ? (canToggle ? 'Undo review' : 'Reviewed this week') : 'Mark as reviewed'} />
-      </button>
+          <Tooltip label={reviewed ? (canToggle ? 'Undo review' : 'Reviewed this week') : 'Mark as reviewed'} />
+        </button>
+      )}
       <button type="button" aria-label="More" onClick={() => showToast(MORE_ACTIONS_TOAST)} className={ICON_BUTTON}>
         <img src={iconMore} alt="" width={16} height={16} />
         <Tooltip label="More" />

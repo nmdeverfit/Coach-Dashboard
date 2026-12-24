@@ -417,7 +417,7 @@ function ClientRow({ row, arriving, onMoved, untracked }: { row: Row; arriving: 
 
   return (
     <div ref={ref} {...rowProps(client, selected, selectClient)}>
-      <ClientCell client={client} className={COL.client} />
+      <ClientCell client={client} className={COL.client} noStatus={untracked} />
       <div className={`${COL.status} flex flex-col items-start gap-1 px-4 py-3`}>
         {untracked ? (
           <span className="inline-flex h-6 items-center rounded-full bg-[#eceef3] px-2.5 text-[12px] font-semibold text-[#4b5563]">Not tracked</span>
@@ -429,11 +429,12 @@ function ClientRow({ row, arriving, onMoved, untracked }: { row: Row; arriving: 
         )}
       </div>
       <div className={`${COL.activity} px-4 py-3`}>
-        {change ? <StatusChangeLine change={change} /> : row.activity && <Activity client={client} line={row.activity} />}
+        {/* Not tracked: no check-in activity line (the user's call, 24 Dec). */}
+        {untracked ? null : change ? <StatusChangeLine change={change} /> : row.activity && <Activity client={client} line={row.activity} />}
       </div>
       <div className={`${COL.last} px-4 py-3 text-[13px] leading-[1.5] text-ink/60`}>{row.lastActive}</div>
       <div className={`${COL.action} flex justify-center px-3 py-2`}>
-        <ClientActions client={client} where="list" onToggleReview={moveOut} />
+        <ClientActions client={client} where="list" onToggleReview={moveOut} untracked={untracked} />
       </div>
     </div>
   );

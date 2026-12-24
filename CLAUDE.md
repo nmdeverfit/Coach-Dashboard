@@ -133,7 +133,10 @@ the same change.
   how often, and on which day, they check in (`model.ts`: Every week / Every 2 weeks / Every month / No set check-ins, a
   weekday for the first three, Not set yet after Skip for now; `sched` in the onboarding state, null until saved). Clients
   not picked are Not tracked: no to-dos on the brief, no group-card or highlight rows, no AI assessment on their client
-  page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`). The reference's
+  page, and a Not tracked tab and section on the client list (`isTracked` / `isUntracked` in `state.ts`; the section sits under
+  Review Completed on All clients and alone on its tab, with `UntrackedNote` above it; its rows show a grey Not tracked chip
+  in place of the status, no status dot, no activity line, and only Send message and More, no Draft with AI or Mark as
+  reviewed; the user's call, 24 Dec). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. The Flows panel lists each flow by icon and name only
   (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
