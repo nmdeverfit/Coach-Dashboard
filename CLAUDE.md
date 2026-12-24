@@ -32,6 +32,11 @@ the same change.
   artifact's "Pick clients (23 Dec)" flows; no Snooze, Star to-do flow, though the rows keep the star and snooze icons, as
   the reference does; written to `dist-single/tagging-v2/` with `media/`, published as "Client tagging v2",
   https://claude.ai/artifact/7Nth2R3YsYvh9JoDbBfQGE). See `src/onboarding/v2/` below.
+  "Body Metrics & Progress Photo" (https://claude.ai/artifact/7zjZwJXKRGSCxNhFSMc3Ui, the user's call, 24 Dec) is not
+  built from this repo: it is a copy of the user's "Clients Tagging" artifact page (`SGMRFBTmZa8EBW3CAmjNuD`, whose source
+  is not here) with five edits: What's changed lists only Body Metrics & Progress Photo, the page opens on Clint Jacobi's
+  client details on Metrics & Photos, the header's Client Groups button and the "Group your N clients" to-do are off,
+  and the title. To change it, download that page again with `read_file` and redo the edits.
   Each build empties `dist-single/`, so publish right after building.
   Keep the page small: the artifact service rejected the page once it passed about 3.5 MB (it read it as a
   "review page, too large"). Photos go in as JPEG (the banner `hero-2.jpg` is 177 KB), and `mock.ts` globs every
