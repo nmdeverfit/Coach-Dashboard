@@ -140,7 +140,9 @@ the same change.
   user's call, 24 Dec). The reference's
   lg-* styles are copied into `lg.css` and injected by `V2Styles`; its check-in chips (`lg-cad`) are one neutral grey, not a
   colour per schedule, and plain text inside the client page's pill (the user's call, 24 Dec). The Flows panel lists each flow by icon and name only
-  (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
+  (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec), in two sections (`V2_SECTIONS`, the
+  user's call, 24 Dec): 1st time setup (New user onboarding, Existing user, Coach skipped check-ins, Dashboard refreshed) and
+  Already set up (Manage clients, Edit check-ins - client details, New client joins, New clients join). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
   the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
   Check-in Dashboard that gives you:" under it (15 px semibold, tertiary, `AiLead`; the tagline was dropped, the user's

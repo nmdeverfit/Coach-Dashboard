@@ -1,4 +1,18 @@
-import { ArrowUpRight, ChevronDown, ChevronUp, Clock, Eye, EyeOff, RefreshCw, RotateCcw, Sparkles, Star, UserCheck, UserPlus, UsersRound } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Star,
+  UserCheck,
+  UserPlus,
+  UsersRound,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { TAGGING_V2 } from '../lib/flags';
@@ -60,25 +74,84 @@ const ALL_FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode }[]
   { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, setup', icon: <Sparkles size={16} /> },
   { key: 'existing', title: 'Existing user', sub: 'Already on the dashboard: the setup in popups', icon: <UserCheck size={16} /> },
   { key: 'edit', title: 'Edit client types', sub: 'Already set up: Settings › Edit client types', icon: <UsersRound size={16} /> },
-  { key: 'ctype', title: 'Edit client type - client details', sub: 'Already set up: Clint Jacobi’s client details', icon: <UsersRound size={16} /> },
+  {
+    key: 'ctype',
+    title: 'Edit client type - client details',
+    sub: 'Already set up: Clint Jacobi’s client details',
+    icon: <UsersRound size={16} />,
+  },
   { key: 'new1', title: 'New client joins', sub: 'One client joined today, no type yet', icon: <UserPlus size={16} /> },
   { key: 'new3', title: 'New clients join', sub: 'Three clients joined today, no type yet', icon: <UserPlus size={16} /> },
   { key: 'marks', title: 'Snooze, Star to-do', sub: 'Already set up: one to-do starred, one snoozed', icon: <Star size={16} /> },
+];
+
+/** Client tagging v2's two sections in the Flows panel (the user's call, 24 Dec). */
+const V2_SECTIONS: { key: 'first' | 'done'; title: string }[] = [
+  { key: 'first', title: '1st time setup' },
+  { key: 'done', title: 'Already set up' },
 ];
 
 /**
  * Client tagging v2 (the user's call): each flow keeps its entry point and first screen, then follows the Client Types
  * v2 artifact's "Pick clients (23 Dec)" flows; no Snooze, Star to-do.
  */
-const V2_FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode }[] = [
-  { key: 'new', title: 'New user onboarding', sub: 'Beta agreement, Welcome, pick clients and check-ins', icon: <Sparkles size={16} /> },
-  { key: 'existing', title: 'Existing user', sub: 'Intro popup, then pick clients and check-ins', icon: <UserCheck size={16} /> },
-  { key: 'edit', title: 'Manage clients', sub: 'Already set up: Settings › Manage clients', icon: <UsersRound size={16} /> },
-  { key: 'ctype', title: 'Edit check-ins - client details', sub: 'Already set up: Clint Jacobi’s client details', icon: <UsersRound size={16} /> },
-  { key: 'new1', title: 'New client joins', sub: 'One client joined today, not on the dashboard', icon: <UserPlus size={16} /> },
-  { key: 'new3', title: 'New clients join', sub: 'Three clients joined today, not on the dashboard', icon: <UserPlus size={16} /> },
-  { key: 'skipped', title: 'Coach skipped check-ins', sub: 'Clients picked, check-ins not set yet', icon: <Clock size={16} /> },
-  { key: 'refreshed', title: 'Dashboard refreshed', sub: 'The end of the setup, without the build', icon: <RefreshCw size={16} /> },
+const V2_FLOWS: { key: FlowKey; title: string; sub: string; icon: ReactNode; section?: 'first' | 'done' }[] = [
+  {
+    key: 'new',
+    title: 'New user onboarding',
+    sub: 'Beta agreement, Welcome, pick clients and check-ins',
+    icon: <Sparkles size={16} />,
+    section: 'first',
+  },
+  {
+    key: 'existing',
+    title: 'Existing user',
+    sub: 'Intro popup, then pick clients and check-ins',
+    icon: <UserCheck size={16} />,
+    section: 'first',
+  },
+  {
+    key: 'skipped',
+    title: 'Coach skipped check-ins',
+    sub: 'Clients picked, check-ins not set yet',
+    icon: <Clock size={16} />,
+    section: 'first',
+  },
+  {
+    key: 'refreshed',
+    title: 'Dashboard refreshed',
+    sub: 'The end of the setup, without the build',
+    icon: <RefreshCw size={16} />,
+    section: 'first',
+  },
+  {
+    key: 'edit',
+    title: 'Manage clients',
+    sub: 'Already set up: Settings › Manage clients',
+    icon: <UsersRound size={16} />,
+    section: 'done',
+  },
+  {
+    key: 'ctype',
+    title: 'Edit check-ins - client details',
+    sub: 'Already set up: Clint Jacobi’s client details',
+    icon: <UsersRound size={16} />,
+    section: 'done',
+  },
+  {
+    key: 'new1',
+    title: 'New client joins',
+    sub: 'One client joined today, not on the dashboard',
+    icon: <UserPlus size={16} />,
+    section: 'done',
+  },
+  {
+    key: 'new3',
+    title: 'New clients join',
+    sub: 'Three clients joined today, not on the dashboard',
+    icon: <UserPlus size={16} />,
+    section: 'done',
+  },
 ];
 
 const FLOWS = TAGGING_V2 ? V2_FLOWS : ALL_FLOWS;
@@ -138,7 +211,10 @@ export function FlowsPanel() {
     } else if (flow === 'marks') {
       startMarksFlow();
       // Sam Rivera's form review starred, Leo Midgett's reminder snoozed (hover any row for both).
-      seedMarks(['t9'], state.todos.filter((t) => t.id === 't8'));
+      seedMarks(
+        ['t9'],
+        state.todos.filter((t) => t.id === 't8'),
+      );
     } else if (flow === 'new' || flow === 'existing') startFlow(flow);
   };
   if (hidden) {
@@ -171,7 +247,10 @@ export function FlowsPanel() {
   );
   if (!open) {
     return (
-      <div data-keep-open className="fixed bottom-4 left-[80px] z-[45] flex h-9 items-center rounded-xl bg-ink pr-1 text-white shadow-[0_8px_24px_rgba(32,35,83,0.28)]">
+      <div
+        data-keep-open
+        className="fixed bottom-4 left-[80px] z-[45] flex h-9 items-center rounded-xl bg-ink pr-1 text-white shadow-[0_8px_24px_rgba(32,35,83,0.28)]"
+      >
         <button
           type="button"
           aria-expanded={false}
@@ -197,9 +276,13 @@ export function FlowsPanel() {
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 text-[16px] font-bold leading-[1.4]">
             {TAGGING_V2 ? 'Client tagging v2' : 'Client tagging'}
-            <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">{FLOWS.length}</span>
+            <span className="rounded bg-surface-secondary px-1.5 text-[12px] font-semibold tabular-nums text-ink-tertiary">
+              {FLOWS.length}
+            </span>
           </h2>
-          {!TAGGING_V2 && <p className="mt-0.5 text-[12px] leading-[1.5] text-ink-secondary">Pick a flow; it starts from its first screen.</p>}
+          {!TAGGING_V2 && (
+            <p className="mt-0.5 text-[12px] leading-[1.5] text-ink-secondary">Pick a flow; it starts from its first screen.</p>
+          )}
         </div>
         <div className="-mr-1 -mt-0.5 flex items-center">
           {hide(false)}
@@ -215,49 +298,63 @@ export function FlowsPanel() {
           </button>
         </div>
       </header>
-      <ol className="flex flex-col divide-y divide-line px-4">
-        {FLOWS.map((f) => {
-          const active =
-            f.key === 'edit'
-              ? onb.editFlow
-              : f.key === 'ctype'
-                ? onb.clientTypeFlow
-                : f.key === 'marks'
-                  ? onb.marksFlow
-              : f.key === 'skipped' || f.key === 'refreshed'
-                ? onb.v2Flow === f.key
-              : f.key === 'new1' || f.key === 'new3'
-                ? onb.newFlow === f.key
-                : onb.flow === f.key && !onb.editFlow && !onb.newFlow && !onb.clientTypeFlow && !onb.marksFlow && !onb.v2Flow && onb.screen !== 'done';
-          return (
-            <li key={f.key} className={`flex items-center gap-2.5 ${TAGGING_V2 ? 'py-2' : 'py-2.5'}`}>
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">{f.icon}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] font-semibold leading-[1.5]">{f.title}</span>
-                {/* Client tagging v2 lists the flows by name alone (the user's call, 24 Dec). */}
-                {!TAGGING_V2 && <span className="block text-[12px] leading-[1.5] text-ink-secondary">{f.sub}</span>}
-              </span>
-              <button
-                type="button"
-                onClick={() => go(f.key)}
-                className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-semibold text-brand hover:bg-brand/10"
-              >
-                {active ? (
-                  <>
-                    Restart
-                    <RotateCcw size={13} aria-hidden />
-                  </>
-                ) : (
-                  <>
-                    View
-                    <ArrowUpRight size={14} aria-hidden />
-                  </>
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      {/* Client tagging v2 splits the flows into 1st time setup and Already set up (the user's call, 24 Dec). */}
+      {(TAGGING_V2 ? V2_SECTIONS : [null]).map((sec) => (
+        <div key={sec?.key ?? 'all'} className={sec ? 'pt-2.5 [&+&]:border-t [&+&]:border-line' : ''}>
+          {sec && (
+            <h3 className="px-4 text-[12px] font-semibold leading-[1.5] text-ink-secondary">{sec.title}</h3>
+          )}
+          <ol className="flex flex-col divide-y divide-line px-4">
+            {FLOWS.filter((f) => !sec || ('section' in f && f.section === sec.key)).map((f) => {
+              const active =
+                f.key === 'edit'
+                  ? onb.editFlow
+                  : f.key === 'ctype'
+                    ? onb.clientTypeFlow
+                    : f.key === 'marks'
+                      ? onb.marksFlow
+                      : f.key === 'skipped' || f.key === 'refreshed'
+                        ? onb.v2Flow === f.key
+                        : f.key === 'new1' || f.key === 'new3'
+                          ? onb.newFlow === f.key
+                          : onb.flow === f.key &&
+                            !onb.editFlow &&
+                            !onb.newFlow &&
+                            !onb.clientTypeFlow &&
+                            !onb.marksFlow &&
+                            !onb.v2Flow &&
+                            onb.screen !== 'done';
+              return (
+                <li key={f.key} className={`flex items-center gap-2.5 ${TAGGING_V2 ? 'py-2' : 'py-2.5'}`}>
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">{f.icon}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold leading-[1.5]">{f.title}</span>
+                    {/* Client tagging v2 lists the flows by name alone (the user's call, 24 Dec). */}
+                    {!TAGGING_V2 && <span className="block text-[12px] leading-[1.5] text-ink-secondary">{f.sub}</span>}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => go(f.key)}
+                    className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-semibold text-brand hover:bg-brand/10"
+                  >
+                    {active ? (
+                      <>
+                        Restart
+                        <RotateCcw size={13} aria-hidden />
+                      </>
+                    ) : (
+                      <>
+                        View
+                        <ArrowUpRight size={14} aria-hidden />
+                      </>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
     </section>
   );
 }
