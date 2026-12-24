@@ -123,19 +123,24 @@ const FEATURES = [
 ];
 
 /** The three features, in their grey box (`lead` adds the "A new, AI-powered…" line on top, as in the popup). */
+/** "A new, AI-powered Check-in Dashboard that gives you:", the sparkle first and "AI-powered" in the Olly gradient. */
+function AiLead({ className }: { className: string }) {
+  return (
+    <p className={`flex items-center gap-2 font-semibold leading-[1.5] ${className}`}>
+      <img src={welcomeSparkle} alt="" width={14} height={14} />
+      <span>
+        A new,{' '}
+        <span className="bg-[linear-gradient(26deg,#f2617d_-64.5%,#8f51d6_7.5%,#0071fd_42.5%)] bg-clip-text text-transparent">AI-powered</span>{' '}
+        Check-in Dashboard that gives you:
+      </span>
+    </p>
+  );
+}
+
 function FeatureList({ lead }: { lead?: boolean }) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-[#f6f7fc] p-4">
-      {lead && (
-        <p className="flex items-center gap-2 text-[13px] font-semibold leading-[1.5] tracking-[-0.26px] text-ink/80">
-          <img src={welcomeSparkle} alt="" width={14} height={14} />
-          <span>
-            A new,{' '}
-            <span className="bg-[linear-gradient(26deg,#f2617d_-64.5%,#8f51d6_7.5%,#0071fd_42.5%)] bg-clip-text text-transparent">AI-powered</span>{' '}
-            Check-in Dashboard that gives you:
-          </span>
-        </p>
-      )}
+      {lead && <AiLead className="text-[13px] tracking-[-0.26px] text-ink/80" />}
       <ul className="flex flex-col gap-4">
         {FEATURES.map((f) => (
           <li key={f.title} className="flex items-start gap-3">
@@ -225,11 +230,10 @@ export function WelcomePopup() {
           <div className="flex w-full flex-col gap-5">
             <div className="flex flex-col gap-2">
               <h2 className="text-[24px] font-bold leading-[1.4] tracking-[-0.48px] text-ink">Welcome to Check-in Dashboard</h2>
-              <p className="text-[15px] font-semibold leading-[1.5] tracking-[-0.3px] text-ink-tertiary">
-                Less time working out who needs attention. More time coaching them.
-              </p>
+              {/* The tagline is gone (the user's call, 24 Dec); the "A new, AI-powered…" line takes its place, over the box. */}
+              <AiLead className="text-[15px] tracking-[-0.3px] text-ink-tertiary" />
             </div>
-            <FeatureList lead />
+            <FeatureList />
           </div>
           {/* Two buttons (the user's call, 24 Dec): Dashboard Tour (outline; the tour is not in the demo, so it closes the
               popup and says so) and Explore now. */}

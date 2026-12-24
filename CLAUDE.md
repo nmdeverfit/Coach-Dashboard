@@ -140,9 +140,9 @@ the same change.
   lg-* styles are copied into `lg.css` and injected by `V2Styles`. The Flows panel lists each flow by icon and name only
   (no description line, nor the panel's "Pick a flow…" line; the user's call, 24 Dec). Flows: New user runs Beta agreement → setup → Setting up
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
-  the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with the
-  page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
-  13 px (`FeatureList lead`; the user's call); two buttons, Dashboard Tour (outline; the tour is not in the demo, so it
+  the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with "A new, AI-powered
+  Check-in Dashboard that gives you:" under it (15 px semibold, tertiary, `AiLead`; the tagline was dropped, the user's
+  call, 24 Dec), then the features box; two buttons, Dashboard Tour (outline; the tour is not in the demo, so it
   closes the popup and toasts "Dashboard Tour is coming in a later build", as the header's does) and Explore now (the user's call,
   24 Dec); either, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
