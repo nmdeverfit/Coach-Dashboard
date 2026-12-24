@@ -204,7 +204,7 @@ export function Welcome() {
 
 /**
  * Client tagging v2's Welcome (the user's call, 24 Dec): a 720 px popup over the dashboard once the setup is built, the
- * Welcome page's banner and features. Go to my dashboard, ×, or Esc closes it; then the brief reads "Updated just now"
+ * Welcome page's banner and features. Explore now, Dashboard Tour, ×, or Esc closes it; then the brief reads "Updated just now"
  * and the ready toast shows.
  */
 export function WelcomePopup() {
@@ -231,9 +231,21 @@ export function WelcomePopup() {
             </div>
             <FeatureList lead />
           </div>
-          <div className="flex justify-center pt-2.5">
+          {/* Two buttons (the user's call, 24 Dec): Dashboard Tour (outline; the tour is not in the demo, so it closes the
+              popup and says so) and Explore now. */}
+          <div className="flex justify-center gap-3 pt-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                showToast('Dashboard Tour is coming in a later build');
+              }}
+              className="flex h-9 items-center justify-center rounded-[5px] border border-line-light bg-white px-6 text-[13px] font-semibold leading-[1.5] text-ink hover:bg-surface-secondary"
+            >
+              Dashboard Tour
+            </button>
             <button type="button" autoFocus onClick={close} className={welcomeButton}>
-              Go to my dashboard
+              Explore now
             </button>
           </div>
         </div>

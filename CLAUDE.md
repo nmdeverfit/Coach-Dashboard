@@ -139,7 +139,9 @@ the same change.
   → Today's Brief with Welcome as a 720 px popup over it (`WelcomePopup` in `IntroScreens.tsx`, the user's call, 24 Dec:
   the Welcome page's banner, scaled to 720 × 206, then the title "Welcome to Check-in Dashboard" (24 px) with the
   page's tagline under it on one line (15 px semibold, tertiary), and the features box with "A new, AI-powered … gives you:" moved inside it,
-  13 px (`FeatureList lead`; the user's call); Go to my dashboard, the round × or Esc close it, then the
+  13 px (`FeatureList lead`; the user's call); two buttons, Dashboard Tour (outline; the tour is not in the demo, so it
+  closes the popup and toasts "Dashboard Tour is coming in a later build", as the header's does) and Explore now (the user's call,
+  24 Dec); either, the round × or Esc close it, then the
   brief reads "Updated just now" and the ready toast shows; the bell's dot is set when the build ends), Existing user the
   intro popup (Figma `7494:421416`, the user's call, 24 Dec; `V2IntroCopy`: the motion on top (`public/media/setup-intro-v2.mp4`,
   the user's export of the "Set up your dashboard motion" artifact, re-encoded silent at CRF 24), then, left-aligned,
