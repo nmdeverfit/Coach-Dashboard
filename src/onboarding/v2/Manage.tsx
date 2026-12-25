@@ -49,10 +49,11 @@ function AddPanel({
   // (the user's call, 24 Dec); the footer keeps only the buttons.
   return (
     <>
-      <header className="lg-head is-sub">
+      {/* No lead on the brief's new clients popup (the user's call, 24 Dec): the title alone, in the usual 60 px header. */}
+      <header className={`lg-head ${lead ? 'is-sub' : ''}`}>
         <span className="lg-head-t">
           <b>{title}</b>
-          <span className="lg-head-sub">{lead}</span>
+          {lead && <span className="lg-head-sub">{lead}</span>}
         </span>
         <CloseX onClick={onBack} />
       </header>
@@ -396,7 +397,7 @@ export function NewClientsDialog() {
         <AddPanel
           pool={people}
           title="Add clients to your dashboard"
-          lead={`${plural(people.length, 'new client', 'new clients')} joined today. Pick how often you check in with them.`}
+          lead=""
           preselect
           backLabel="Cancel"
           onBack={close}

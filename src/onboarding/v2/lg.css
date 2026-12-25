@@ -243,3 +243,6 @@
 .lg-newcard2 .lg-sel.is-empty{color:#9ca3af}
 .lg-newcard2 .lg-sel:disabled{background-color:#fff;color:#9ca3af}
 .lg-newcard2 .lg-sel option{color:#202353}
+
+/* Room under the last row, so a short table does not run into the footer's rule (the user's call, 24 Dec). */
+.lg-body.is-pad{padding-bottom:20px}

@@ -219,7 +219,7 @@ the same change.
   semibold; one: "{Name} joined today. Add {First} to your dashboard?", then "Check-in:" with How often and Week day (184 ×
   36 px selects, 6 px corners, the Figma chevron, muted placeholders) and a 36 px Add; more: "{N} new clients joined today.
   Add them to your dashboard?" and one Add (View all and Add merged, the user's call, 24 Dec) opening `NewClientsDialog`
-  with every new client ticked, its bulk bar asking for the check-in; no Not now, as drawn); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
+  (the title alone, no lead line) with every new client ticked, its bulk bar asking for the check-in; no Not now, as drawn); Coach skipped check-ins gets `RemindCard` (the user's call, 24 Dec; Figma
   `7492:420702`: `surface-secondary` with a 40 % brand edge, 8 px corners, a brand "Tips" pill before the title "Spend less
   time sorting, more time coaching", "Tell us how often you check in, and your dashboard lines up the right clients each
   day." (13 px, tertiary), a white outline Set check-ins button with the calendar icon (`onb/v2-cal-settings.svg`), and an ×
