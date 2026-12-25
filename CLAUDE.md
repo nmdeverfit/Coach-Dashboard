@@ -206,7 +206,9 @@ the same change.
   Save changes; a 16 px checkbox per row and in the header (indeterminate while only some are ticked) picks several clients,
   and the search row turns into a bulk bar, "{N} clients selected" with an × that clears them, Check-ins + day + Apply
   (one schedule for all of them) and Remove (grey text), all held until Save like single-row edits; a row's × has the
-  tooltip "Remove from dashboard"; no lead line under the title and no note in the footer, only Cancel · Save changes;
+  tooltip "Remove from dashboard"; beside the search, two filters over the saved schedules (an added client's by its own, so an edited row stays on show; All check-ins · Every week ·
+  Every 2 weeks · Every month · No set check-ins, plus Not set yet when any row has it; All days · Monday…Sunday, off for
+  a cadence without a day), brand-edged while set, with Clear filters (the user's call, 25 Dec); no lead line under the title and no note in the footer, only Cancel · Save changes;
   the dialog keeps one height (720 px) on its list and on Add clients. Add clients puts its lead under the title, the
   picks in a bulk bar where the search was ("{N} clients selected" ×; the header's checkbox ticks them all, as in step 1),
   and asks for no check-in: Add N clients drops them at the top of the list, tagged Added (green; an edited row's Changed tag is brand-tinted like

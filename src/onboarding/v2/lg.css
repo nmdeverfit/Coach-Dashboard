@@ -247,3 +247,7 @@
 
 /* Room under the last row, so a short table does not run into the footer's rule (the user's call, 24 Dec). */
 .lg-body.is-pad{padding-bottom:20px}
+
+/* Manage clients' filters beside the search (the user's call, 25 Dec). */
+.lg-tools .lg-filter{flex:none;width:150px;height:36px}
+.lg-tools .lg-filter.is-day{width:132px}

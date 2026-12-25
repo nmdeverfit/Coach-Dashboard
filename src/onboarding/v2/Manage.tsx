@@ -5,7 +5,7 @@ import { clients } from '../../data/mock';
 import type { Client } from '../../data/types';
 import { useStore } from '../../state/store';
 import { refreshWith, setOnb, useOnb, v2Roster } from '../state';
-import { hasDay, plural, type Cad, type Day, type Schedules, type Sched } from './model';
+import { CADS, DAILY, DAYS, hasDay, plural, type Cad, type Day, type Schedules, type Sched } from './model';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Tooltip } from '../../components/Tooltip';
 import { CadSelect, Checkbox16, CloseX, DaySelect, matches, PickList, Scrim, SearchBox } from './parts';
@@ -120,6 +120,9 @@ export function ManageDialog() {
   const [removed, setRemoved] = useState<string[]>([]);
   const [added, setAdded] = useState<string[]>([]);
   const [q, setQ] = useState('');
+  // Filter by how often and on which day (the user's call, 25 Dec).
+  const [fCad, setFCad] = useState<Cad | ''>('');
+  const [fDay, setFDay] = useState<Day | ''>('');
   const [screen, setScreen] = useState<'list' | 'add' | 'confirm'>(onb.v2Dialog === 'manage-add' ? 'add' : 'list');
   // Several clients at once (the user's call, 24 Dec): ticked rows get one check-in, or are removed, from the bulk bar.
   const [sel, setSel] = useState<string[]>([]);
@@ -135,7 +138,16 @@ export function ManageDialog() {
   );
   const dirty = added.length > 0 || removed.length > 0 || changedIds.length > 0;
   // Clients just added lead the list, newest first, so their Not set yet check-ins are in view to set (the user's call, 24 Dec).
-  const onList = roster.filter((c) => rows[c.id]).filter(matches(q));
+  const onList = roster
+    .filter((c) => rows[c.id])
+    .filter(matches(q))
+    // Filtered by the saved schedule (an added client's by its own), so a row being edited does not vanish mid-edit.
+    .filter((c) => {
+      const s = orig[c.id] ?? rows[c.id];
+      return (!fCad || s.cad === fCad) && (!fDay || s.day === fDay);
+    });
+  const filtering = Boolean(q || fCad || fDay);
+  const hasUnset = Object.keys(rows).some((id) => (orig[id] ?? rows[id]).cad === 'daily');
   const list = [
     ...[...added].reverse().flatMap((id) => onList.filter((c) => c.id === id)),
     ...onList.filter((c) => !added.includes(c.id)),
@@ -252,6 +264,50 @@ export function ManageDialog() {
           ) : (
             <div className="lg-tools">
               <SearchBox value={q} onChange={setQ} />
+              <select
+                className={`lg-sel lg-filter ${fCad ? 'is-changed' : ''}`}
+                value={fCad}
+                aria-label="Filter by check-ins"
+                onChange={(e) => {
+                  const v = e.target.value as Cad | '';
+                  setFCad(v);
+                  if (v && !hasDay(v)) setFDay('');
+                }}
+              >
+                <option value="">All check-ins</option>
+                {CADS.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+                {(hasUnset || fCad === 'daily') && <option value="daily">{DAILY.label}</option>}
+              </select>
+              <select
+                className={`lg-sel lg-filter is-day ${fDay ? 'is-changed' : ''}`}
+                value={fDay}
+                aria-label="Filter by check-in day"
+                disabled={!!fCad && !hasDay(fCad)}
+                onChange={(e) => setFDay(e.target.value as Day | '')}
+              >
+                <option value="">All days</option>
+                {DAYS.map((d) => (
+                  <option key={d[0]} value={d[0]}>
+                    {d[2]}
+                  </option>
+                ))}
+              </select>
+              {(fCad || fDay) && (
+                <button
+                  type="button"
+                  className="lg-link is-inline"
+                  onClick={() => {
+                    setFCad('');
+                    setFDay('');
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
               <button type="button" className="lg-btn is-sm" disabled={!notOn.length} onClick={() => setScreen('add')}>
                 <Plus size={14} />
                 Add clients
@@ -337,7 +393,9 @@ export function ManageDialog() {
                 );
               })
             ) : (
-              <p className="lg-empty">{q ? `No clients match “${q}”.` : 'No clients on your dashboard yet.'}</p>
+              <p className="lg-empty">
+                {filtering ? (fCad || fDay ? 'No clients match these filters.' : `No clients match “${q}”.`) : 'No clients on your dashboard yet.'}
+              </p>
             )}
           </div>
         </div>
