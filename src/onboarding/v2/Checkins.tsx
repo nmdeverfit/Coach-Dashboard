@@ -60,7 +60,7 @@ export function CheckinsControl({ client }: { client: Client }) {
     delete n[client.id];
     setOnb({ sched: n });
     setOpen(false);
-    showToast(`${client.name} removed from your dashboard`);
+    showToast(`${client.name} removed from your dashboard.`);
   };
   return (
     <span ref={ref} className="lg-ctype items-center gap-3" data-keep-open>

@@ -445,11 +445,32 @@ let refreshTimer = 0;
  * v2: saves schedules that add clients. The brief and the rail dim for a moment while the dashboard reruns, then show
  * them, with one toast (the reference's 2.2 s).
  */
-export function refreshWith(sched: Schedules, toast: (m: string) => void, patch: Partial<OnbState> = {}) {
+/**
+ * The toast once the dashboard has refreshed (the user's call, 25 Dec: "Dashboard refreshed." said nothing): who was
+ * added (by name when one), anyone removed in the same save, how many clients it covers now, and when check-in changes
+ * or unset check-ins matter. E.g. "Dashboard updated: Layla Mitchell added. It now covers 33 clients."
+ */
+export function refreshToast(before: Schedules, after: Schedules, changed = 0): string {
+  const added = Object.keys(after).filter((id) => !before[id]);
+  const removed = Object.keys(before).filter((id) => !after[id]).length;
+  const parts: string[] = [];
+  if (added.length === 1) parts.push(`${clients.find((c) => c.id === added[0])?.name ?? '1 client'} added`);
+  else if (added.length) parts.push(`${added.length} clients added`);
+  if (removed) parts.push(`${removed} removed`);
+  const total = Object.keys(after).length;
+  let msg = `Dashboard updated: ${parts.join(', ') || 'no changes'}. It now covers ${total} ${total === 1 ? 'client' : 'clients'}.`;
+  const unset = added.filter((id) => after[id].cad === 'daily').length;
+  if (unset) msg += ` Set check-ins for ${unset === 1 ? 'the new client' : `the ${unset} new clients`} in Manage clients.`;
+  if (changed) msg += ` ${changed === 1 ? '1 check-in change applies' : `${changed} check-in changes apply`} from tomorrow’s Brief.`;
+  return msg;
+}
+
+export function refreshWith(sched: Schedules, toast: (m: string) => void, patch: Partial<OnbState> = {}, changed = 0) {
   window.clearTimeout(refreshTimer);
+  const before = state.sched ?? {};
   setOnb({ ...patch, refreshing: true, v2Dialog: null });
   refreshTimer = window.setTimeout(() => {
     setOnb((s) => ({ sched, refreshing: false, newClients: s.newClients.filter((id) => !sched[id]) }));
-    toast('Dashboard refreshed.');
+    toast(refreshToast(before, sched, changed));
   }, 2200);
 }

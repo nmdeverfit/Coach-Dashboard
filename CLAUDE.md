@@ -225,8 +225,11 @@ the same change.
   day." (13 px, tertiary), a white outline Set check-ins button with the calendar icon (`onb/v2-cal-settings.svg`), and an ×
   (`onb/v2-banner-close.svg`) in place of Not now, which still toasts "We’ll ask again in tomorrow’s Brief."; 20 px under the Updated line, 24 px
   over Suggested to-dos) and `CheckinsDialog`; Dashboard refreshed is
-  the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts "Dashboard refreshed."
-  (`refreshWith`). The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
+  the build's end without its screen. Adding clients dims the brief and rail for 2.2 s, then toasts what changed (`refreshWith` / `refreshToast`, the
+  user's call, 25 Dec; it used to say only "Dashboard refreshed."): "Dashboard updated: {Name} added." or "{N} clients
+  added", ", {R} removed" when the same Manage save removed some, then "It now covers {T} clients.", plus "Set check-ins for
+  the new client(s) in Manage clients." when they were added with check-ins Not set yet, and "{C} check-in change(s) apply
+  from tomorrow’s Brief." when the save changed schedules. The seeded long-ago setup is the reference's (32 on, 8 off). Differences kept on purpose: the build runs
   5 s (the reference 30 s), and the client page's save toast keeps the weekday's capital (the reference lower-cases it).
 - `src/data/types.ts`: domain types (`ClientStatus`, `TodoType`, `Todo`, `Highlight`, `GroupKey`).
 - `src/data/details.ts`: raw panel inputs by to-do id, one `TodoDetail` per Phase 1 type: `t3` Check-in (Clint,

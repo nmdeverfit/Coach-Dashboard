@@ -181,7 +181,7 @@ export function ManageDialog() {
   const commit = () => {
     const sched: Schedules = {};
     live.forEach((id) => (sched[id] = rows[id]));
-    if (added.length) return refreshWith(sched, showToast);
+    if (added.length) return refreshWith(sched, showToast, {}, changedIds.length);
     setOnb({ sched, v2Dialog: null });
     const parts: string[] = [];
     if (removed.length) parts.push(`${removed.length} removed`);
