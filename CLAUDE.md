@@ -209,7 +209,8 @@ the same change.
   tooltip "Remove from dashboard"; no lead line under the title and no note in the footer, only Cancel · Save changes;
   the dialog keeps one height (720 px) on its list and on Add clients. Add clients puts its lead under the title, the
   picks in a bulk bar where the search was ("{N} clients selected" ×; the header's checkbox ticks them all, as in step 1),
-  and asks for no check-in: Add N clients drops them at the top of the list, tagged Added, with check-ins Not set yet, to
+  and asks for no check-in: Add N clients drops them at the top of the list, tagged Added (green; an edited row's Changed tag is brand-tinted like
+  its changed selects, the user's call, 25 Dec), with check-ins Not set yet, to
   set there row by row or with Apply. The brief's New clients join Review (`NewClientsDialog`) still sets one check-in for
   the picks, beside the count; the user's call, 24 Dec); Edit check-ins - client details is `CheckinsControl` (after the status and a 16 px divider, "Check-in:" (tertiary) and
   the schedule as text, "Every week - Monday" (13 px semibold `#484848`, `pillText`), Figma `7500:421854`; on hover or while

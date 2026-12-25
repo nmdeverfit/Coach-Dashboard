@@ -68,7 +68,8 @@
 .lg-crow{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #f0f1f4}
 .lg-crow:first-child{border-top:0}
 .lg-pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700}
-.lg-pill.is-you{background:#dcfae6;color:#067647}
+/* Changed reads in the brand tint, like the changed selects beside it; Added stays green (the user's call, 25 Dec). */
+.lg-pill.is-you{background:#e8efff;color:#184eff}
 .lg-pill.is-new{background:#184eff;color:#fff}
 .lg-crow:hover .lg-movebtn,.lg-crow:focus-within .lg-movebtn,.lg-crow.is-open .lg-movebtn{opacity:1}
 .lg-crow:hover{background:#fafbfd}
