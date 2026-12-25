@@ -12,7 +12,7 @@ import { CadSelect, DaySelect } from './parts';
 /**
  * Over Suggested to-dos while clients who joined today are not on the dashboard (Figma 7503:421991 for one client,
  * 7503:422038 for more; the user's call, 24 Dec). One client: "Check-in:" with How often and Week day, then Add. More:
- * View all opens Add clients to your dashboard; Add puts them all on with check-ins Not set yet.
+ * Add opens Add clients to your dashboard with all of them ticked, to pick the check-in.
  */
 export function NewClientCard() {
   const onb = useOnb();
@@ -29,7 +29,6 @@ export function NewClientCard() {
   const one = people.length === 1 ? people[0] : null;
   const sched = onb.sched;
   const addOne = () => one && cad && refreshWith({ ...sched, [one.id]: { cad, day: hasDay(cad) ? day : null } }, showToast);
-  const addAll = () => refreshWith({ ...sched, ...Object.fromEntries(people.map((c) => [c.id, { cad: 'daily' as Cad, day: null }])) }, showToast);
   const head = (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <span className="flex h-[18px] shrink-0 items-center rounded-full bg-brand px-2 text-[11px] font-semibold leading-[1.5] text-white">New</span>
@@ -78,14 +77,8 @@ export function NewClientCard() {
       ) : (
         <div className="flex items-center gap-2 p-2">
           {head}
-          <button
-            type="button"
-            onClick={() => setOnb({ v2Dialog: 'review-new' })}
-            className="flex shrink-0 items-center justify-center rounded-md border border-line-light bg-white px-3 py-2 text-[13px] font-semibold text-ink/80 hover:bg-white/70 hover:text-ink"
-          >
-            View all
-          </button>
-          {add(addAll)}
+          {/* One Add (the user's call, 24 Dec; it was View all + Add): the popup, every new client ticked, asks for the check-in. */}
+          {add(() => setOnb({ v2Dialog: 'review-new' }))}
         </div>
       )}
     </section>

@@ -19,6 +19,7 @@ function AddPanel({
   onBack,
   onAdd,
   withCheckins = true,
+  preselect = false,
 }: {
   pool: Client[];
   title: string;
@@ -31,9 +32,11 @@ function AddPanel({
    * list with check-ins Not set yet, to set there, row by row or with the bulk bar.
    */
   withCheckins?: boolean;
+  /** Start with every client in the pool ticked (the brief's new clients card: Add opens it to pick the check-in). */
+  preselect?: boolean;
 }) {
   const [q, setQ] = useState('');
-  const [sel, setSel] = useState<string[]>([]);
+  const [sel, setSel] = useState<string[]>(() => (preselect ? pool.map((c) => c.id) : []));
   const [cad, setCad] = useState<Cad | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const list = pool.filter(matches(q));
@@ -393,7 +396,8 @@ export function NewClientsDialog() {
         <AddPanel
           pool={people}
           title="Add clients to your dashboard"
-          lead={`${plural(people.length, 'new client', 'new clients')} joined today. Tick the ones you check in with.`}
+          lead={`${plural(people.length, 'new client', 'new clients')} joined today. Pick how often you check in with them.`}
+          preselect
           backLabel="Cancel"
           onBack={close}
           onAdd={(picked, cad, day) => {
