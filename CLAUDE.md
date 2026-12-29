@@ -50,6 +50,16 @@ the same change.
 
 ### Structure
 
+- `src/whatsnew/` (the Form to review artifact only, `FORMS_FLOWS` = `START_ON_FORMS` without the onboarding; the user's
+  call, 29 Dec): a Flows panel at the bottom left built like the onboarding's (Alt + Shift + H hides it), two flows: Form to
+  review tab (Dashboard › Form to review, as the artifact opens) and What's new, the Form to review tab's update after the
+  Star & Snooze What's new frames of Dec 29 (Figma section `7531:308991`): the news popup at the bottom left over Today's
+  Brief (`7531:309199`; "New Updates", "Review forms in one tab", two bullets, Explore now), two step popups over a 60 %
+  black page (`7531:309449` / `7532:312439`; "Find forms to review" · Next, then "Review a form" · Back · Got it; each with
+  an inline icon in its line and a 498 × 280 picture, stills of the real screens, `wn/forms-step1.jpg` / `-step2.jpg`, where
+  the Star & Snooze steps play videos), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
+  What's new panel (`7531:309965`, 320 px under the header: Form to review tab, Updated Dec 29, tinted, a click replays the
+  steps; then the frame's Meeting notes, Grouped to-dos and Welcome items). ×, Esc or a click outside close it.
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
   flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; seven flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join, Snooze, Star to-do): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is

@@ -37,3 +37,9 @@ export const TAGGING_V2 = import.meta.env.VITE_TAGGING_V2 === '1';
  * the to-do panels (the user's call, 24 Dec, "for now"). On in the Client tagging v2 build only.
  */
 export const CLASSIC_LOGS = TAGGING_V2;
+
+/**
+ * The Form to review artifact's own extras (the user's call, 29 Dec): a Flows panel (Form to review tab, What's new)
+ * and the What's new flow for the Form to review tab (`src/whatsnew/`). Only in `npm run build:artifact:forms`.
+ */
+export const FORMS_FLOWS = START_ON_FORMS && !TAGGING_ONBOARDING;

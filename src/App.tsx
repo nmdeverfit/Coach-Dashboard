@@ -15,7 +15,8 @@ import { Sidebar } from './components/Sidebar';
 import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
-import { STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
+import { FORMS_FLOWS, STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
+import { WhatsNewLayer } from './whatsnew/WhatsNew';
 import { NewClientsDialog, ManageDialog } from './onboarding/v2/Manage';
 import { V2Styles } from './onboarding/v2/parts';
 import { CheckinsDialog } from './onboarding/v2/Setup';
@@ -145,6 +146,7 @@ function DashboardApp() {
       <SidePanel />
       <ComparePage />
       {state.customize && <CustomizeCards initialTab={state.customize} />}
+      {FORMS_FLOWS && <WhatsNewLayer />}
       <Toast />
     </div>
   );

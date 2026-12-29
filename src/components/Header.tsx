@@ -1,4 +1,5 @@
-import { TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
+import { FORMS_FLOWS, TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
+import { openWhatsNewPanel } from '../whatsnew/WhatsNew';
 import iconClientTypes from '../assets/figma/onb/icon-client-types.svg';
 import { NotificationBell } from '../onboarding/Notifications';
 import { setOnb, useOnb } from '../onboarding/state';
@@ -248,7 +249,16 @@ export function Header() {
             TAGGING_ONBOARDING && label === 'Notifications' ? (
               <NotificationBell key={label} icon={icon} width={width} height={height} />
             ) : (
-              <button key={label} type="button" title={label} aria-label={label} className="rounded hover:opacity-70">
+              <button
+                key={label}
+                type="button"
+                title={label}
+                aria-label={label}
+                // The Form to review artifact: the lightbulb opens the What's new panel.
+                onClick={FORMS_FLOWS && label === 'What’s new' ? openWhatsNewPanel : undefined}
+                data-whats-new={FORMS_FLOWS && label === 'What’s new' ? '' : undefined}
+                className="rounded hover:opacity-70"
+              >
                 <img src={icon} alt="" width={width} height={height} />
               </button>
             ),
