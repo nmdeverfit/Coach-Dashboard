@@ -6,7 +6,7 @@ import { GROUPED_TODOS, groupByClient } from '../data/groupedTodos';
 import { COACH_FIRST_NAME, DEMO_TODAY, GENERATED_AT } from '../data/mock';
 import type { Todo } from '../data/types';
 import { ageLabel, formatMonthDay, parseDay } from '../lib/dates';
-import { TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
+import { BRIEF_V2, TAGGING_ONBOARDING, TAGGING_V2 } from '../lib/flags';
 import { NewClientCard, RemindCard, SetupBanner } from '../onboarding/v2/Cards';
 import { TreeGroupCard, TreeTodoRow } from '../onboarding/BriefRows';
 import { SnoozedList, useMarks } from '../onboarding/marks';
@@ -202,7 +202,7 @@ export function TodayBrief() {
   const previousList = useRef<HTMLUListElement>(null);
   // The onboarding artifact's Star and Snooze: snoozed to-dos leave every list (and the headline); starred ones move
   // from Suggested and Previous to Starred, above Suggested, and still count in the headline.
-  const marks = TAGGING_ONBOARDING ? useMarks() : null;
+  const marks = BRIEF_V2 ? useMarks() : null;
   // Client tagging v2: only the clients the dashboard runs for (not tracked clients get no to-dos).
   const tracked = (list: Todo[]) => (TAGGING_V2 && onb ? list.filter((t) => isTracked(t.clientId, onb)) : list);
   const awake = (list: Todo[]) => tracked(marks ? list.filter((t) => !marks.snoozed.has(t.id)) : list);
@@ -247,7 +247,7 @@ export function TodayBrief() {
     });
 
   const rowsOf = (items: Item[], past: boolean) =>
-    TAGGING_ONBOARDING ? treeRowsOf(items, past) : items.map(({ key, todos }) => {
+    BRIEF_V2 ? treeRowsOf(items, past) : items.map(({ key, todos }) => {
       const row = (todo: Todo, inCard?: boolean, fullAction?: boolean) => (
         <TodoRow
           key={todo.id}
@@ -351,7 +351,7 @@ export function TodayBrief() {
               Nothing new today. Your next brief arrives tomorrow morning.
             </p>
           )}
-          {TAGGING_ONBOARDING && <SnoozedList />}
+          {BRIEF_V2 && <SnoozedList />}
         </div>
 
         {previous.length > 0 && (

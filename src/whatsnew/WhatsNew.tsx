@@ -14,6 +14,7 @@ import panelClose from '../assets/figma/wn/panel-close.svg';
 import updatesBadge from '../assets/figma/wn/updates-badge.svg';
 import updatesDot from '../assets/figma/wn/updates-badge-dot.svg';
 import updatesFrame from '../assets/figma/wn/updates-frame.svg';
+import { resetMarks } from '../onboarding/marks';
 import { useStore } from '../state/store';
 
 /**
@@ -348,6 +349,7 @@ function FormsFlowsPanel() {
     selectTodo(null);
     selectClient(null);
     if (state.weekOffset !== 0) resetWeek();
+    resetMarks();
     if (flow === 'tab') {
       set({ stage: null, panel: false });
       setView('dashboard');

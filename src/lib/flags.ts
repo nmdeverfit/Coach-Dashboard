@@ -43,3 +43,10 @@ export const CLASSIC_LOGS = TAGGING_V2;
  * and the What's new flow for the Form to review tab (`src/whatsnew/`). Only in `npm run build:artifact:forms`.
  */
 export const FORMS_FLOWS = START_ON_FORMS && !TAGGING_ONBOARDING;
+
+/**
+ * Today's Brief as the Clients Tagging draft draws it (the onboarding and Client tagging v2 artifacts): grouped to-dos as
+ * a tree with one-line titles, Star and Snooze on the rows, and the brief two thirds wide beside a one-column rail. The
+ * Form to review artifact takes it too (the user's call, 29 Dec: "the Client tagging v2 brief").
+ */
+export const BRIEF_V2 = TAGGING_ONBOARDING || FORMS_FLOWS;

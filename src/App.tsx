@@ -15,7 +15,7 @@ import { Sidebar } from './components/Sidebar';
 import { SidePanel } from './components/side/SidePanel';
 import { TodayBrief } from './components/TodayBrief';
 import { Toast } from './components/Toast';
-import { FORMS_FLOWS, STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
+import { BRIEF_V2, FORMS_FLOWS, STAR_SNOOZE, TAGGING_ONBOARDING, TAGGING_V2 } from './lib/flags';
 import { WhatsNewLayer } from './whatsnew/WhatsNew';
 import { NewClientsDialog, ManageDialog } from './onboarding/v2/Manage';
 import { V2Styles } from './onboarding/v2/parts';
@@ -111,12 +111,12 @@ function DashboardApp() {
                   className={`grid min-h-full ${
                     sideIsSidebar(state)
                       ? 'grid-cols-[minmax(0,1fr)_360px]'
-                      : TAGGING_ONBOARDING
+                      : BRIEF_V2
                         ? 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
                         : 'grid-cols-2'
                   }`}
                 >
-                  {TAGGING_ONBOARDING && !sideIsSidebar(state) ? (
+                  {BRIEF_V2 && !sideIsSidebar(state) ? (
                     <StickyColumn className="z-[1] bg-white shadow-column">
                       <TodayBrief />
                     </StickyColumn>
@@ -125,7 +125,7 @@ function DashboardApp() {
                       <TodayBrief />
                     </div>
                   )}
-                  <RightRail narrow={TAGGING_ONBOARDING} />
+                  <RightRail narrow={BRIEF_V2} />
                 </div>
               ) : (
                 // A past week has no to-do list (BL AC10.6): the group cards and highlights take the full width.

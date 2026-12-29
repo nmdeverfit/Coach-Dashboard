@@ -1,5 +1,5 @@
 import { statusLine } from '../lib/dashboard';
-import { GROUPED_TODOS, TAGGING_ONBOARDING } from '../lib/flags';
+import { BRIEF_V2, GROUPED_TODOS } from '../lib/flags';
 import { titleOf } from '../onboarding/titles';
 import { respondForms, rowReasonFor } from '../lib/todos';
 import { todoDetails } from './details';
@@ -19,7 +19,7 @@ export { GROUPED_TODOS };
  * Spec 4 BL3's type priority, which orders a client's to-dos and the groups themselves. The onboarding artifact puts
  * Check-in first, as the Clients Tagging draft and its frame `7431:357771` do (Aisha: Check-in, then her form).
  */
-export const TYPE_PRIORITY: TodoType[] = [...((TAGGING_ONBOARDING ? ['checkin', 'respond'] : ['respond', 'checkin']) as TodoType[]), 'build', 'remind', 'unblock', 'prepare', 'acknowledge', 'congratulate', 'kudos', 'adjust'];
+export const TYPE_PRIORITY: TodoType[] = [...((BRIEF_V2 ? ['checkin', 'respond'] : ['respond', 'checkin']) as TodoType[]), 'build', 'remind', 'unblock', 'prepare', 'acknowledge', 'congratulate', 'kudos', 'adjust'];
 export const byPriority = (a: Todo, b: Todo) => TYPE_PRIORITY.indexOf(a.type) - TYPE_PRIORITY.indexOf(b.type);
 
 /** Unblock and Prepare panels read the client's own bookings and credits, so every surface agrees (AC4). */
@@ -49,7 +49,7 @@ const ONBOARDING_EXTRA: Extra[] = [
 ];
 
 const EXTRA: Extra[] = [
-  ...(TAGGING_ONBOARDING ? ONBOARDING_EXTRA : []),
+  ...(BRIEF_V2 ? ONBOARDING_EXTRA : []),
   { after: 't3', todos: [{ id: 'g1', clientId: 'wade-warren', type: 'checkin', action: 'Check in with' }] },
   {
     after: 't5',
@@ -76,7 +76,7 @@ function withGroups(base: Todo[]): Todo[] {
     });
     out.splice(out.findIndex((t) => t.id === after) + 1, 0, ...made);
   }
-  if (!TAGGING_ONBOARDING) return out;
+  if (!BRIEF_V2) return out;
   // The draft's one-line rows: each to-do carries its title, and a Respond reads "Review the form(s) from".
   return out.map((t) => {
     const d = todoDetails[t.id];

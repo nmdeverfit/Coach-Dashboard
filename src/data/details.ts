@@ -1,5 +1,5 @@
 import type { FoodEntry, FormAnswer, MealKey, NutritionLog, RespondDetail, SessionType, TodoDetail, TrainingDay } from './types';
-import { TAGGING_ONBOARDING } from '../lib/flags';
+import { BRIEF_V2 } from '../lib/flags';
 import { dayWorkouts } from './workouts';
 
 /** Nothing assigned that day (no calendar entry at all). */
@@ -542,7 +542,7 @@ for (const f of MORE_FORMS) todoDetails[f.id] = f.detail;
  * The onboarding artifact's brief (the Clients Tagging draft's, the user's call): Aisha Doyle's Weekly Check-in waits on
  * review beside her Check-in, so she has two to-dos (`g8`, `g9` in `groupedTodos.ts`).
  */
-if (TAGGING_ONBOARDING)
+if (BRIEF_V2)
   todoDetails.g9 = {
     kind: 'respond',
     form: 'Weekly Check-in',
