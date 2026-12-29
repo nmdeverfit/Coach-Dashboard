@@ -7,8 +7,7 @@ import btnCheck from '../assets/figma/wn/btn-check.svg';
 import close32 from '../assets/figma/wn/close-32.svg';
 import doneCheck from '../assets/figma/wn/done-check.svg';
 import doneCircle from '../assets/figma/wn/done-circle.svg';
-import step1 from '../assets/figma/wn/forms-step1.jpg';
-import step2 from '../assets/figma/wn/forms-step2.jpg';
+import stepStill from '../assets/figma/wn/forms-step.jpg';
 import lightbulb from '../assets/figma/wn/lightbulb.svg';
 import panelClose from '../assets/figma/wn/panel-close.svg';
 import updatesBadge from '../assets/figma/wn/updates-badge.svg';
@@ -19,11 +18,12 @@ import { useStore } from '../state/store';
 
 /**
  * The Form to review artifact's What's new (the user's call, 29 Dec), after the Star & Snooze frames of Dec 29
- * (Figma section `7531:308991`): the news popup at the bottom left (`7531:309199`), two step popups over a dim page
- * (`7531:309449` / `7532:312439`), "You're all caught up!" (`7531:309682`), and the What's new panel under the header's
- * lightbulb (`7531:309965`). The steps show stills of the real screens where the Star & Snooze steps play videos.
+ * (Figma section `7531:308991`): the news popup at the bottom left (`7531:309199`), one step popup over a dim page
+ * (`7532:312439`'s layout; the two drawn steps merged into one, the user's call), "You're all caught up!"
+ * (`7531:309682`), and the What's new panel under the header's lightbulb (`7531:309965`). The step shows a still of the
+ * real screen where the Star & Snooze steps play videos.
  */
-type Stage = 'news' | 'step1' | 'step2' | 'done' | null;
+type Stage = 'news' | 'step' | 'done' | null;
 type WnState = { stage: Stage; panel: boolean };
 
 let wn: WnState = { stage: null, panel: false };
@@ -94,7 +94,7 @@ function NewsPopup() {
     <Card
       className="bottom-[15px] left-[81px]"
       footer={
-        <Primary onClick={() => set({ stage: 'step1' })} className="w-[122px] whitespace-nowrap px-4">
+        <Primary onClick={() => set({ stage: 'step' })} className="w-[122px] whitespace-nowrap px-4">
           Explore now
         </Primary>
       }
@@ -130,61 +130,38 @@ function NewsPopup() {
   );
 }
 
-const STEPS = {
-  step1: {
-    title: 'Find forms to review',
-    body: (
-      <>
-        <span>Open Dashboard and click</span>
-        <img src={statFormReview} alt="" width={20} height={20} />
-        <span>
-          <b className="font-semibold">Form to review</b>. Forms waiting longest come first; overdue forms sit below.
-        </span>
-      </>
-    ),
-    media: step1,
-    alt: 'The Dashboard with the Form to review tab open',
-  },
-  step2: {
-    title: 'Review a form',
-    body: (
-      <>
-        <span>Click a client to open their forms, then click</span>
-        <img src={iconMarkDone} alt="" width={20} height={20} />
-        <span>
-          <b className="font-semibold">Mark form as reviewed</b>. The next form opens on its own.
-        </span>
-      </>
-    ),
-    media: step2,
-    alt: 'Form details open beside the Form to review tab',
-  },
-} as const;
-
-/** The step popups (Figma `7531:309449` / `7532:312439`): centred over a dim page, Next, then Back · Got it. */
-function StepPopup({ step }: { step: 'step1' | 'step2' }) {
-  const s = STEPS[step];
+/** The step popup: centred over a dim page, one Got it (the two drawn steps merged into one, the user's call). */
+function StepPopup() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && set({ stage: null });
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  const title = 'Find and review forms';
   return createPortal(
     <div className="fixed inset-0 z-[60] flex animate-fade-in items-center justify-center bg-black/60 p-2">
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={s.title}
+        aria-label={title}
         className="flex animate-pop-in flex-col drop-shadow-[0_16px_24px_rgba(0,0,0,0.25)]"
       >
         <div className="relative flex flex-col gap-4 rounded-t-lg bg-white p-5">
           <div className="flex w-[498px] flex-col gap-2 text-ink">
-            <h2 className="text-[20px] font-bold leading-[1.5] tracking-[-0.02em]">{s.title}</h2>
-            <p className="text-[14px] leading-[1.5] [&_img]:mx-1 [&_img]:inline-block [&_img]:align-[-4px]">{s.body}</p>
+            <h2 className="text-[20px] font-bold leading-[1.5] tracking-[-0.02em]">{title}</h2>
+            <p className="text-[14px] leading-[1.5] [&_img]:mx-1 [&_img]:inline-block [&_img]:align-[-4px]">
+              <span>On the Dashboard, open</span>
+              <img src={statFormReview} alt="" width={20} height={20} />
+              <span>
+                <b className="font-semibold">Form to review</b> and click a client to see their forms. Pick a form, then click
+              </span>
+              <img src={iconMarkDone} alt="" width={20} height={20} />
+              <b className="font-semibold">Mark form as reviewed</b>.
+            </p>
           </div>
           <img
-            src={s.media}
-            alt={s.alt}
+            src={stepStill}
+            alt="Form details open beside the Form to review tab"
             width={498}
             height={280}
             className="h-[280px] w-[498px] rounded-xl border border-line object-cover"
@@ -192,17 +169,8 @@ function StepPopup({ step }: { step: 'step1' | 'step2' }) {
           <CloseX onClick={() => set({ stage: null })} />
         </div>
         <div className="flex items-center justify-end gap-2 rounded-b-lg border-t border-[#cccfd4]/20 bg-white px-4 pb-[14px] pt-2.5">
-          {step === 'step2' && (
-            <button
-              type="button"
-              onClick={() => set({ stage: 'step1' })}
-              className="flex h-8 items-center rounded-lg border border-black/10 px-5 text-[14px] font-semibold tracking-[-0.01em] text-ink hover:bg-surface-secondary"
-            >
-              Back
-            </button>
-          )}
-          <Primary onClick={() => set({ stage: step === 'step1' ? 'step2' : 'done' })} className="px-6">
-            {step === 'step1' ? 'Next' : 'Got it'}
+          <Primary onClick={() => set({ stage: 'done' })} className="px-6">
+            Got it
           </Primary>
         </div>
       </div>
@@ -261,7 +229,7 @@ const UPDATES = [
   },
 ];
 
-/** The What's new panel (Figma `7531:309965`) under the header's lightbulb; the newest update replays its steps. */
+/** The What's new panel (Figma `7531:309965`) under the header's lightbulb; the newest update replays its step. */
 function WhatsNewPanel() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -307,7 +275,7 @@ function WhatsNewPanel() {
         );
         const cls = `flex w-full flex-col gap-1.5 border-b border-line px-4 pb-4 pt-3 text-left last:border-b-0 ${i === 0 ? 'bg-[#f4f6fb]/80' : 'bg-white'}`;
         return u.replay ? (
-          <button key={u.title} type="button" onClick={() => set({ panel: false, stage: 'step1' })} className={`${cls} hover:bg-[#eef1f8]`}>
+          <button key={u.title} type="button" onClick={() => set({ panel: false, stage: 'step' })} className={`${cls} hover:bg-[#eef1f8]`}>
             {inner}
           </button>
         ) : (
@@ -323,7 +291,7 @@ function WhatsNewPanel() {
 type FormsFlow = 'tab' | 'whatsnew';
 const FLOWS: { key: FormsFlow; title: string; sub: string; icon: ReactNode }[] = [
   { key: 'tab', title: 'Form to review tab', sub: 'Dashboard › Form to review, as the artifact opens', icon: <ClipboardCheck size={16} /> },
-  { key: 'whatsnew', title: 'What’s new', sub: 'News popup, two steps, all caught up', icon: <Lightbulb size={16} /> },
+  { key: 'whatsnew', title: 'What’s new', sub: 'News popup, one step, all caught up', icon: <Lightbulb size={16} /> },
 ];
 
 /** The Form to review artifact's flow picker, built like the onboarding artifact's Flows panel. */
@@ -479,7 +447,7 @@ export function WhatsNewLayer() {
   return (
     <>
       {w.stage === 'news' && <NewsPopup />}
-      {(w.stage === 'step1' || w.stage === 'step2') && <StepPopup step={w.stage} />}
+      {w.stage === 'step' && <StepPopup />}
       {w.stage === 'done' && <CaughtUp />}
       {w.panel && <WhatsNewPanel />}
       <FormsFlowsPanel />

@@ -54,19 +54,21 @@ the same change.
   call, 29 Dec): a Flows panel at the bottom left built like the onboarding's (Alt + Shift + H hides it), two flows: Form to
   review tab (Dashboard › Form to review, as the artifact opens) and What's new, the Form to review tab's update after the
   Star & Snooze What's new frames of Dec 29 (Figma section `7531:308991`): the news popup at the bottom left over Today's
-  Brief (`7531:309199`; "New Updates", "Review forms in one tab", two bullets, Explore now), two step popups over a 60 %
-  black page (`7531:309449` / `7532:312439`; "Find forms to review" · Next, then "Review a form" · Back · Got it; each with
-  an inline icon in its line and a 498 × 280 picture, stills of the real screens, `wn/forms-step1.jpg` / `-step2.jpg`, where
-  the Star & Snooze steps play videos), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
+  Brief (`7531:309199`; "New Updates", "Review forms in one tab", two bullets, Explore now), one step popup over a 60 %
+  black page (the frames' two steps, `7531:309449` / `7532:312439`, merged into one, the user's call, 29 Dec: "Find and
+  review forms", "On the Dashboard, open [icon] Form to review and click a client to see their forms. Pick a form, then
+  click [icon] Mark form as reviewed.", a 498 × 280 still of the real screen, `wn/forms-step.jpg`, where the Star & Snooze
+  steps play videos, and one Got it), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
   What's new panel (`7531:309965`, 320 px under the header: Form to review tab, Updated Dec 29, tinted, a click replays the
-  steps; then the frame's Meeting notes, Grouped to-dos and Welcome items). ×, Esc or a click outside close it.
+  step; then the frame's Meeting notes, Grouped to-dos and Welcome items). ×, Esc or a click outside close it.
   The artifact's Today's Brief is Client tagging v2's (the user's call, 29 Dec; `BRIEF_V2` in `lib/flags.ts` =
   onboarding or this build, and the forms build sets `VITE_GROUPED_TODOS=1`): grouped to-dos as a tree with one-line
   titles, Star and Snooze on the rows, the brief two thirds wide beside the one-column rail, Aisha Doyle's Weekly Check-in
-  (`g9`) waiting, so the Form to review tab counts 9 clients. The steps' videos are two Motion films in the Star / Snooze
-  style, "Form to review" (https://claude.ai/artifact/KptGTm1sHZDgbEVo9sk1Lp) and "Review a form"
-  (https://claude.ai/artifact/SgRiHATAJoMh1ydkF5ua4H), lifted from this build; the popups keep the stills until their MP4
-  exports come back (the title is Inter Display: the frames' Denim face cannot be read through the Figma tools).
+  (`g9`) waiting, so the Form to review tab counts 9 clients. The step's video is the Motion film "Form to review · What's
+  new" (https://claude.ai/artifact/6T6SB7KDNNtAMY7GhYmvg8), the two films "Form to review"
+  (https://claude.ai/artifact/KptGTm1sHZDgbEVo9sk1Lp) and "Review a form" (https://claude.ai/artifact/SgRiHATAJoMh1ydkF5ua4H)
+  played one after the other, in the Star / Snooze style, lifted from this build; the popup keeps the still until its MP4
+  export comes back (the title is Inter Display: the frames' Denim face cannot be read through the Figma tools).
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
   flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; seven flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join, Snooze, Star to-do): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is
