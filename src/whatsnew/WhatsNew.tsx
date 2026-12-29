@@ -1,8 +1,6 @@
 import { ChevronDown, ChevronUp, ClipboardCheck, Eye, EyeOff, Lightbulb, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import iconMarkDone from '../assets/figma/icon-markdone.svg';
-import statFormReview from '../assets/figma/stat-form-review.svg';
 import btnCheck from '../assets/figma/wn/btn-check.svg';
 import close32 from '../assets/figma/wn/close-32.svg';
 import doneCheck from '../assets/figma/wn/done-check.svg';
@@ -157,14 +155,9 @@ function StepPopup() {
         <div className="relative flex flex-col gap-4 rounded-t-lg bg-white p-5">
           <div className="flex w-[498px] flex-col gap-2 text-ink">
             <h2 className="text-[20px] font-bold leading-[1.5] tracking-[-0.02em]">{title}</h2>
-            <p className="text-[14px] leading-[1.5] [&_img]:mx-1 [&_img]:inline-block [&_img]:align-[-4px]">
-              <span>On the Dashboard, open</span>
-              <img src={statFormReview} alt="" width={20} height={20} />
-              <span>
-                <b className="font-semibold">Form to review</b> and click a client to see their forms. Pick a form, then click
-              </span>
-              <img src={iconMarkDone} alt="" width={20} height={20} />
-              <b className="font-semibold">Mark form as reviewed</b>.
+            <p className="text-[14px] leading-[1.5]">
+              On the Dashboard, open <b className="font-semibold">Form to review</b> and click a client to see their forms. Pick a form,
+              then click <b className="font-semibold">Mark form as reviewed</b>.
             </p>
           </div>
           <video

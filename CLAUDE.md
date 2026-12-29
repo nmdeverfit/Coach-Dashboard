@@ -56,8 +56,8 @@ the same change.
   Star & Snooze What's new frames of Dec 29 (Figma section `7531:308991`): the news popup at the bottom left over Today's
   Brief (`7531:309199`; "New Updates", "Review forms in one tab", two bullets, Explore now), one step popup over a 60 %
   black page (the frames' two steps, `7531:309449` / `7532:312439`, merged into one, the user's call, 29 Dec: "Find and
-  review forms", "On the Dashboard, open [icon] Form to review and click a client to see their forms. Pick a form, then
-  click [icon] Mark form as reviewed.", the video `public/media/forms-whats-new.mp4` at 498 × 280 (autoplay, muted, loop;
+  review forms", "On the Dashboard, open Form to review and click a client to see their forms. Pick a form, then
+  click Mark form as reviewed." (no inline icons, the user's call), the video `public/media/forms-whats-new.mp4` at 498 × 280 (autoplay, muted, loop;
   `wn/forms-step.jpg` as its poster), and one Got it), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
   What's new panel (`7531:309965`, 320 px under the header: Form to review tab, Updated Dec 29, tinted, a click replays the
   step; then the frame's Meeting notes, Grouped to-dos and Welcome items). ×, Esc or a click outside close it.
