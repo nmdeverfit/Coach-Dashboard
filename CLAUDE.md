@@ -57,8 +57,8 @@ the same change.
   Brief (`7531:309199`; "New Updates", "Review forms in one tab", two bullets, Explore now), one step popup over a 60 %
   black page (the frames' two steps, `7531:309449` / `7532:312439`, merged into one, the user's call, 29 Dec: "Find and
   review forms", "On the Dashboard, open [icon] Form to review and click a client to see their forms. Pick a form, then
-  click [icon] Mark form as reviewed.", a 498 × 280 still of the real screen, `wn/forms-step.jpg`, where the Star & Snooze
-  steps play videos, and one Got it), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
+  click [icon] Mark form as reviewed.", the video `public/media/forms-whats-new.mp4` at 498 × 280 (autoplay, muted, loop;
+  `wn/forms-step.jpg` as its poster), and one Got it), then "You're all caught up!" (`7531:309682`, Done). The header's lightbulb opens the
   What's new panel (`7531:309965`, 320 px under the header: Form to review tab, Updated Dec 29, tinted, a click replays the
   step; then the frame's Meeting notes, Grouped to-dos and Welcome items). ×, Esc or a click outside close it.
   The artifact's Today's Brief is Client tagging v2's (the user's call, 29 Dec; `BRIEF_V2` in `lib/flags.ts` =
@@ -67,8 +67,10 @@ the same change.
   (`g9`) waiting, so the Form to review tab counts 9 clients. The step's video is the Motion film "Form to review · What's
   new" (https://claude.ai/artifact/6T6SB7KDNNtAMY7GhYmvg8), the two films "Form to review"
   (https://claude.ai/artifact/KptGTm1sHZDgbEVo9sk1Lp) and "Review a form" (https://claude.ai/artifact/SgRiHATAJoMh1ydkF5ua4H)
-  played one after the other, in the Star / Snooze style, lifted from this build; the popup keeps the still until its MP4
-  export comes back (the title is Inter Display: the frames' Denim face cannot be read through the Figma tools).
+  played one after the other, in the Star / Snooze style, lifted from this build; the popup plays the user's MP4 export of it, re-encoded silent at
+  996 px, 30 fps, CRF 24 (1.1 MB), a file beside the page, so this artifact is published with `publish_files` (index.html
+  + `media/forms-whats-new.mp4`). The news popup's icon is Figma `7531:309203` (the white ellipse under the badge shows
+  through its "!", two brand drop shadows) (the title is Inter Display: the frames' Denim face cannot be read through the Figma tools).
 - `src/onboarding/` (the onboarding artifact only, `TAGGING_ONBOARDING`; the user's call): Client tagging setup in two
   flows, picked from the bottom-left Flows pill (`FlowsPanel`, Alt + Shift + H hides it; seven flows: New user, Existing user, Edit client types, Edit client type - client details, New client joins, New clients join, Snooze, Star to-do): New user onboarding = Beta
   agreement (Figma `7321:288057`, the intro video `public/media/cid-intro.mp4`, Join Now disabled until the box is

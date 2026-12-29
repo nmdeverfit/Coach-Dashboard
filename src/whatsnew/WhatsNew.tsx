@@ -16,6 +16,10 @@ import updatesFrame from '../assets/figma/wn/updates-frame.svg';
 import { resetMarks } from '../onboarding/marks';
 import { useStore } from '../state/store';
 
+// The step's video: the user's MP4 export of the Motion film "Form to review · What's new", re-encoded silent at 996 px.
+// It is a file beside the page (too large to inline), so the artifact is published with it.
+const STEP_VIDEO = 'media/forms-whats-new.mp4';
+
 /**
  * The Form to review artifact's What's new (the user's call, 29 Dec), after the Star & Snooze frames of Dec 29
  * (Figma section `7531:308991`): the news popup at the bottom left (`7531:309199`), one step popup over a dim page
@@ -101,12 +105,16 @@ function NewsPopup() {
     >
       <div className="relative size-[72px] overflow-hidden">
         <img src={updatesFrame} alt="" width={64} height={46.222} className="absolute left-1/2 top-[10.66px] -translate-x-1/2" />
-        <div className="absolute left-[55.71%] right-[5.4%] top-[36.53px] aspect-square drop-shadow-[0_2px_2.5px_rgba(24,78,255,0.28)]">
-          <div className="absolute inset-[7.46%_5.56%_7.45%_5.55%]">
-            <img src={updatesBadge} alt="" className="absolute inset-0 block size-full max-w-none" />
-          </div>
+        {/* Figma `7531:309203`: the white ellipse sits under the badge and shows through its "!". */}
+        <div
+          className="absolute left-[55.71%] right-[5.4%] top-[36.53px] aspect-square overflow-clip"
+          style={{ filter: 'drop-shadow(0 2px 2.5px rgba(24,78,255,0.28)) drop-shadow(0 0.751px 1.5px rgba(24,78,255,0.55))' }}
+        >
           <div className="absolute inset-[24.61%_40.08%_24.24%_36.44%]">
             <img src={updatesDot} alt="" className="absolute inset-0 block size-full max-w-none" />
+          </div>
+          <div className="absolute inset-[7.46%_5.56%_7.45%_5.55%]">
+            <img src={updatesBadge} alt="" className="absolute inset-0 block size-full max-w-none" />
           </div>
         </div>
       </div>
@@ -159,11 +167,16 @@ function StepPopup() {
               <b className="font-semibold">Mark form as reviewed</b>.
             </p>
           </div>
-          <img
-            src={stepStill}
-            alt="Form details open beside the Form to review tab"
+          <video
+            src={STEP_VIDEO}
+            poster={stepStill}
+            aria-label="Opening a client's forms from the Form to review tab and marking one reviewed"
             width={498}
             height={280}
+            autoPlay
+            muted
+            loop
+            playsInline
             className="h-[280px] w-[498px] rounded-xl border border-line object-cover"
           />
           <CloseX onClick={() => set({ stage: null })} />
