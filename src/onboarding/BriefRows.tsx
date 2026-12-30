@@ -16,7 +16,19 @@ import { TodoMarks } from './marks';
  * to-dos under it as a tree, each with its short title.
  */
 
-function Check({ done, label, tip, onClick, centred }: { done: boolean; label: string; tip?: string; onClick: (e: MouseEvent) => void; centred: boolean }) {
+function Check({
+  done,
+  label,
+  tip,
+  onClick,
+  centred,
+}: {
+  done: boolean;
+  label: string;
+  tip?: string;
+  onClick: (e: MouseEvent) => void;
+  centred: boolean;
+}) {
   return (
     <div className="relative h-8 w-6 shrink-0">
       <button
@@ -91,8 +103,13 @@ export function TreeTodoRow({ todo, age, selected, onOpen, onToggle, onDismiss, 
         age || oneLine ? 'items-center' : 'items-start'
       } ${surface}`}
     >
-      {/* The branch from the group's trunk to this row. */}
-      {nested && <span aria-hidden className="pointer-events-none absolute left-5 top-1/2 z-[1] h-px w-[22px] -translate-x-px bg-line-light" />}
+      {/* The branch from the group's trunk to this row, bending off it on a soft corner (the user's call, 30 Dec). */}
+      {nested && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-[19.5px] top-[calc(50%-11px)] z-[1] h-3 w-[22px] rounded-bl-lg border-b border-l border-line-light"
+        />
+      )}
       <div className={`flex min-w-0 flex-1 gap-2 ${oneLine ? 'items-center' : 'items-start'}`}>
         <Check
           done={done}
@@ -172,8 +189,8 @@ export function TreeGroupCard({
   return (
     <li data-todo-id={groupKey} className="border-b border-line">
       <ul aria-label={`${todos.length} to-dos for ${client.name}`} className="relative pb-1.5">
-        {/* The trunk, from under the header's checkbox down to the last branch. */}
-        <span aria-hidden className="pointer-events-none absolute bottom-6 left-5 top-[38px] z-[1] w-px -translate-x-1/2 bg-line-light" />
+        {/* The trunk, from under the header's checkbox down into the last branch's bend, so its corner stays round. */}
+        <span aria-hidden className="pointer-events-none absolute bottom-8 left-5 top-[38px] z-[1] w-px -translate-x-1/2 bg-line-light" />
         <li className="flex items-center gap-2 px-2 pb-1.5 pt-[10px]">
           <Check
             done={done}
@@ -185,7 +202,9 @@ export function TreeGroupCard({
           <span className={`flex shrink-0 ${done ? 'opacity-60' : ''}`}>
             <Avatar name={client.name} src={client.avatar} size={26} />
           </span>
-          <div className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-semibold leading-[1.5] text-ink ${done ? 'opacity-60' : ''}`}>
+          <div
+            className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-semibold leading-[1.5] text-ink ${done ? 'opacity-60' : ''}`}
+          >
             <span className="shrink-0 whitespace-nowrap py-0.5">{client.name}</span>
             <span className="min-w-0 truncate">{summary}</span>
           </div>

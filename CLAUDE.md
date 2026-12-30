@@ -101,7 +101,10 @@ the same change.
   a client's to-dos are grouped; each to-do carries a one-line `title` (`onboarding/titles.ts`, from the same panel
   data as its reason) drawn by `TreeTodoRow` (avatar on the left, "Review Sidney Goyette-Kihn’s 2 check-in forms, …",
   no reason line) and a client's group by `TreeGroupCard` ("Aisha Doyle has 2 to-dos to look at today" with a
-  complete-all checkbox, then the to-dos as a tree with their short titles; Check-in ranks first here, as drawn).
+  complete-all checkbox, then the to-dos as a tree with their short titles; Check-in ranks first here, as drawn; each branch bends off the
+  trunk on an 8 px rounded corner and the trunk ends inside the last bend, the user's call, 30 Dec; the Star & Snooze,
+  Client tagging v2 and Body Metrics & Progress Photo pages got the same change by editing their live pages, as inline
+  styles, since their CSS lacks the new classes).
   Aisha Doyle gets a Weekly Check-in waiting (`g9` in `details.ts`) beside her Check-in (`g8`). Once the setup is
   done the brief reads "Updated just now" (`tg-sweep`); the "Your dashboard has been refreshed." banner
   (`RefreshedBanner`) was dropped by an edit made in the page, carried into the code.
